@@ -31,6 +31,7 @@ DOCS = [
     ('L3', 'A', 'APPENDIX_A_balance.md'),
     ('L3', 'D', 'APPENDIX_D_art_audio.md'),
     ('L3', 'F', 'APPENDIX_F_testing.md'),
+    ('L3', 'K', 'DECISIONS.md'),
 ]
 
 # 还没写的附录：登记了但文件可以不存在
@@ -149,7 +150,8 @@ def check(docs, allow_pending):
         for i, line in enumerate(d.lines, 1):
             if fence[i - 1]:
                 continue
-            skip_r1 = any(a <= i <= b for a, b in spans)
+            # K 是历史台账：数字是当时的记录，现值以 A 为准，不做 R1 检查
+            skip_r1 = d.code == 'K' or any(a <= i <= b for a, b in spans)
             # R1
             if not skip_r1:
                 for label, owner, pat in NUM_RULES:
