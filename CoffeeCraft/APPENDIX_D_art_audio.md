@@ -41,10 +41,10 @@
 
 ### 2.1 尺寸、判格与「脚印」
 
-- 格大小 `16 px`：`int gridSize = UISettings.current.gridSize`（`GameItem.cs:399`）。
-- 尺寸**必须被 16 整除**：`num = rect.width / gridSize`、`num2 = rect.height / gridSize`（`GameItem.cs:400-401`）。
+- 格大小 `16 px`：`int gridSize = UISettings.current.gridSize`（`GameItem.SetSpriteAndShapeFromMod`）。
+- 尺寸**必须被 16 整除**：`num = rect.width / gridSize`、`num2 = rect.height / gridSize`（`GameItem.SetSpriteAndShapeFromMod`）。
   除不尽的边不会报错，直接被截掉——多画的那几列等于没画。
-- 形状是**逐格取样**出来的：格心 `(16k+8, H−16k−8)`，`GetPixel(x,y).a > 0` 就让该格算占格（`GameItem.cs:403-415`）。
+- 形状是**逐格取样**出来的：格心 `(16k+8, H−16k−8)`，`GetPixel(x,y).a > 0` 就让该格算占格（`GameItem.SetSpriteAndShapeFromMod`）。
 - 所以「判格 12/12」不是审美指标，是**机器的网格脚印**：48×64 的机器在网格上占 3×4 一整块。
 - 三台机器的脚印都是**实心矩形**（没有缺口）——这是刻意的：机器摆在网格上就该是一整块，不做 L 形。
 
@@ -52,14 +52,14 @@
 
 | 值 | 用在哪 | 说明 |
 |---|---|---|
-| **3** | 机器、生豆、手册封面的背景 | 原版 `hydroponic.png` 的背景就是 3；`ModLoader.cs:1742` 走 `LoadImage`，alpha 原样保留 |
-| **1** | `cc_coffee` 的背景 | 沿用原版 `water_ration_small` 的 1。判格只看 `a > 0`（`GameItem.cs:409`），1 与 3 等效 |
+| **3** | 机器、生豆、手册封面的背景 | 原版 `hydroponic.png` 的背景就是 3；`ModLoader.LoadTexturesFromFolder` 走 `LoadImage`，alpha 原样保留 |
+| **1** | `cc_coffee` 的背景 | 沿用原版 `water_ration_small` 的 1。判格只看 `a > 0`（`GameItem.SetSpriteAndShapeFromMod`），1 与 3 等效 |
 | **255** | 所有不透明像素 | — |
 | **0** | **一张都没有** | 早期文档写的「alpha 0/3/255」是设计意图；实际 `background_alpha()` 把没盖到的像素全填成 3，`0` 一个不剩。见 §10 |
 
 ### 2.3 加载与过滤
 
-- `Textures/Items/*.png|jpg` → `LoadTexturesFromFolder(..., "Items/", pixelArt: true)`（`ModLoader.cs:1726`）
+- `Textures/Items/*.png|jpg` → `LoadTexturesFromFolder(..., "Items/", pixelArt: true)`（`ModLoader.LoadTextures`）
   → `filterMode = Point` + `wrapMode = Clamp` + `Apply()`（`:1746-1748`）
   → `Sprite.Create(整图, pivot 0.5, 100 ppu)`（`:1749`）。
 - **sprite key = 文件名**（`:1743`），所以文件名就是物品定义里引用的 key，改名前先搜代码。
@@ -95,7 +95,7 @@
 青条       #8A5A3B   5   ← 原版的青条换成 cc_light（琥珀），这才是「咖啡」的那条色带
 ```
 
-- 底图 = 原版 `water_ration_small`（`Items/items_food`，`FoodItemDirectory.cs:546`）：把两档青绿 `#2F756F` / `#67AAA5` 整片换掉——
+- 底图 = 原版 `water_ration_small`（`Items/items_food`，`FoodItemDirectory.WaterRationSmall`）：把两档青绿 `#2F756F` / `#67AAA5` 整片换掉——
   上半（y ≤ 15）是标签奶油 `#D6D2B7`，下半是 `cc_light` 琥珀 `#8A5A3B`。
 - 标签窗 `x3..x11, y8..y16` 里贴一颗豆：原版 `coffee_bean.png` 的 (3,1)–(8,7) 那 6×7 矩阵，**去掉黑描边**（在奶油底上像一圈粗边），
   折痕改 `#392E3C`，右下角那颗多余的像素也去掉。
@@ -157,7 +157,7 @@
 灰调      #5F6868 34   #4F464B 28   #79746E 22   #A8AEA5 17   #80929B 10
 ```
 
-- 底图 = 原版 `book2`（`Items/items_misc`，`MiscItemDirectory.cs:523`，32×48 = 2×3 格）。
+- 底图 = 原版 `book2`（`Items/items_misc`，`MiscItemDirectory.ChemistryGuide`，32×48 = 2×3 格）。
 - **只 remap 3 个封面色**到咖啡棕，奶油标签、灰调、描边全部保持原版——书还是那本书，一眼能认出是手册。
 - 三个新色正好是液体色：主体 `cc_medium`、色带 `cc_light`、书脊取两者之间。翻开的内页走原版 `notebook_manual`，不另画。
 
@@ -169,9 +169,9 @@
 
 | 项 | 值 | 出处 |
 |---|---|---|
-| 控件尺寸 | **10×10 px**（`forceWidth = forceHeight = 10`，`canResize => false`） | `IndicatorElement.cs:34,141-142` |
+| 控件尺寸 | **10×10 px**（`forceWidth = forceHeight = 10`，`canResize => false`） | `IndicatorElement` |
 | 灯珠 | **6×6 px**，放在 10×10 的框里 | 图集切片实测 |
-| 边框 | `indicator_frame`，10×10，自带亮/暗两态 | `IndicatorElement.cs:144` |
+| 边框 | `indicator_frame`，10×10，自带亮/暗两态 | `IndicatorElement` |
 | 状态 | `SetColor()` + `Light()` / `Dark()`，二态 | `:161,181,191` |
 | 可选色 | `Red / Orange / Yellow / Green / Cyan / Purple`（+ `None`） | `:7-16` |
 | 图源 | `Window/elements_inner`，每色两张：`light_*` / `dark_*` | `ColorString()` `:60-85` |

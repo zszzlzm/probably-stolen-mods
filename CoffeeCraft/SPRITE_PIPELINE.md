@@ -56,8 +56,8 @@
 
 ## 5. 游戏侧硬约束（Probably Stolen 0.46D）
 
-- **占格**：GameItem.cs:386-417，每格中心 (16k+8, H-16k-8) 采样 alpha > 0。
-- **背景 alpha = 3**：原版 hydroponic.png 就是这个值，不是 0。ModLoader.cs:1737 用 Texture2D.LoadImage，alpha 原样保留，抄它不违规。
+- **占格**：GameItem.SetSpriteAndShapeFromMod，每格中心 (16k+8, H-16k-8) 采样 alpha > 0。
+- **背景 alpha = 3**：原版 hydroponic.png 就是这个值，不是 0。ModLoader.LoadTexturesFromFolder 用 Texture2D.LoadImage，alpha 原样保留，抄它不违规。
 - **色数**：原版机器 12–16 色（不是旧文档写的 ≤8）。三台机器分别是 16 / 16 / 14。
 - **自检脚本**必写：尺寸、色数、alpha 档位、判格数、可见格心数。每次改完跑一遍，比肉眼靠得住。
 

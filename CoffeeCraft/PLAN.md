@@ -24,11 +24,11 @@
 
 | 事实 | 出处 | 含义 |
 |---|---|---|
-| 原版咖啡豆带 `BLENDABLE_TAG`（`InitChemItem(item, isBlendable: true)`） | `HydroponicDirectory.cs:103`、`ChemicalHelper.cs:44-49` | **搅拌机就能把豆变成液体**，不需要我们做「生豆液」 |
-| 一颗豆 80 g，其中 `coffee_mush` 16.15 / 50 g | `ChemicalCompositionHelper.cs:53-59` | 一颗豆 ≈ **25.8 ml 咖啡浆**，做一杯（18.5 ml）刚好一颗多一点 |
-| 官方 `ModHelper` 里确实**没有**加液体的方法，但 `Liquid` 的字段全是 public，`Liquid.Liquids` / `LiquidDict` / `IngestableLiquids` 都是 `public static` | `Liquid.cs:3-60,123-129`、`ModHelper.cs` | **模组可以自己造液体**：`new Liquid{...}` → `Liquid.Liquids.Add` → 重建 `LiquidDict`。ChemX（`3836660755`）就是这么加进去 30 种液体的 |
-| 蒸发器就是「左瓶子槽进、右瓶子槽出」的双容器结构 | `MachineEvaporator.cs:9-30` | 三台机器照它抄结构即可 |
-| `Liquid` 有 `color`（瓶子着色）、`particleSize`、`euphoria`（上头）、`lethality`、`metabolismRatePerDay`（可饮）、`boilingPoint` | `Liquid.cs:3-60` | 烘焙度做成液体后，**瓶子颜色自己就会变深**；咖啡因/上头感走原版代谢，不用自己写 |
+| 原版咖啡豆带 `BLENDABLE_TAG`（`InitChemItem(item, isBlendable: true)`） | `HydroponicDirectory.CoffeeBean`、`ChemicalHelper.InitChemItem` | **搅拌机就能把豆变成液体**，不需要我们做「生豆液」 |
+| 一颗豆 80 g，其中 `coffee_mush` 16.15 / 50 g | `ChemicalCompositionHelper.SetCoffeeBeanComposition` | 一颗豆 ≈ **25.8 ml 咖啡浆**，做一杯（18.5 ml）刚好一颗多一点 |
+| 官方 `ModHelper` 里确实**没有**加液体的方法，但 `Liquid` 的字段全是 public，`Liquid.Liquids` / `LiquidDict` / `IngestableLiquids` 都是 `public static` | `Liquid`、`ModHelper.cs` | **模组可以自己造液体**：`new Liquid{...}` → `Liquid.Liquids.Add` → 重建 `LiquidDict`。ChemX（`3836660755`）就是这么加进去 30 种液体的 |
+| 蒸发器就是「左瓶子槽进、右瓶子槽出」的双容器结构 | `MachineEvaporator.Evaporator` | 三台机器照它抄结构即可 |
+| `Liquid` 有 `color`（瓶子着色）、`particleSize`、`euphoria`（上头）、`lethality`、`metabolismRatePerDay`（可饮）、`boilingPoint` | `Liquid` | 烘焙度做成液体后，**瓶子颜色自己就会变深**；咖啡因/上头感走原版代谢，不用自己写 |
 
 **结论**：不要熟豆和咖啡粉这两个中间物品；烘焙度直接做成**液体种类**（浅/中/深/焦各一种液体），
 研磨度与用量作为过程参数记在瓶子上。这样只有 4 张机器图 + 1 张杯 + 1 张手册，没有中间物，也没有克重记账。
@@ -66,7 +66,7 @@
 >
 > **为什么叫「反向水配给」**：原版 `water_ration`（水配给 750 ml，小号 375 ml）是一件**固体物品**，
 > 拖到瓶子/杯子上就变成液体（`mayThisTargetItemFunc` / `onItemTargetItemFunc` → `WaterHelper.AddBaseWater(t, ml*1000)`，
-> 然后物品自毁；`FoodItemDirectory.cs:532-580`）。净水片走的是另一条：`SOLUBLE_TAG` 溶进容器（`AmenitiesItemDirectory.cs:357-368`）。
+> 然后物品自毁；`FoodItemDirectory.WaterRation–SetupWaterRationPour`）。净水片走的是另一条：`SOLUBLE_TAG` 溶进容器（`AmenitiesItemDirectory.WaterPurificationTablet`）。
 > 咖啡机走**相反方向**：瓶里的液体 → 在输出格压成一件**固体成品**，`unitValue` 直接刻在物品上，
 > 卖的时候不依赖「容器里装了多少」怎么算——成型机（`ChemFinisherRecipe` + `TransferLiquidToChem`）就是这个套路。
 >
@@ -84,7 +84,7 @@
 
 > 咖啡机不再产出液体：它消耗浆、产出固体成品 `cc_coffee`（品质决定价值），所以不需要 `cc_brew`。
 
-注册要做的三件事（照原版 `InitLiquid` 的写法，`Liquid.cs:132-145`）：
+注册要做的三件事（照原版 `InitLiquid` 的写法，`Liquid.InitLiquid`）：
 
 ```csharp
 var l = new Liquid();
@@ -192,9 +192,9 @@ d = 剂量滑条：下限 = min(该档标准剂量, 瓶内浆量)，上限 = min
 | 下层区（`FACTION_LOWER_LEVEL`） | −30% | 0 | **+30%** | −50% |
 | 其他/游客 | 0 | 0 | 0 | −50% |
 
-- 通道：**自己造一个 `ValueStage.Market` 的 `ItemFeature`，`valueModifier` = ±30**，它会被加进 `marketMult`（`GameItem.cs:1719-1721`）；
-  不要用 `ItemFeatureList.Discount()`——它只设 `preExposeValueModifier`，被顾客「识破」后 `GetCurrentValueMod()` 返回 0（`ItemFeature.cs:380-392`）。
-- 成交价 = `ComposeStagedValue`：`unitValue × (1 + marketMult/100)`（`GameItem.cs:1733-1738`）；`StoreClient.OnItemSold` 只是 `Action<GameItem,int>` 回调，不带价（`StoreClient.cs:904`）。
+- 通道：**自己造一个 `ValueStage.Market` 的 `ItemFeature`，`valueModifier` = ±30**，它会被加进 `marketMult`（`GameItem.AccumulateFeatureStages`）；
+  不要用 `ItemFeatureList.Discount()`——它只设 `preExposeValueModifier`，被顾客「识破」后 `GetCurrentValueMod()` 返回 0（`ItemFeature.GetCurrentValueMod`）。
+- 成交价 = `ComposeStagedValue`：`unitValue × (1 + marketMult/100)`（`GameItem.ComposeStagedValue`）；`StoreClient.OnItemSold` 只是 `Action<GameItem,int>` 回调，不带价（`StoreClient.OnItemSold`）。
 - 咖啡成品的基础价值 = round(22 + 2 × Q) → 22–222，再叠上面的区域修正（成品是固体，卖多少钱一眼可见）。
 
 ---
@@ -219,27 +219,27 @@ d = 剂量滑条：下限 = min(该档标准剂量, 瓶内浆量)，上限 = min
 | 用途 | 接口 | 出处 |
 |---|---|---|
 | 机器注册 | `ModHelper.AddNetworkUpgrade(...)`（可设前置链） | `ModHelper.cs` |
-| 双容器槽结构 | `SetupWaterSlot(slot)` + `mayInventoryAddItemFunc = IsTag("LIQUID_CONTAINER_TAG")` | `MachineEvaporator.cs:9-30`、`MachineChemFinisher.cs:146-150` |
-| 液体转移/扣减 | `ChemicalHelper.TransferLiquidToChem`、`RemoveAllLiquid`、`WaterHelper.GetWaterPurity` | `MachineChemFinisher.cs:73-74`、`WaterHelper.cs:557` |
-| 每秒 tick | `GameItem.onOneSecondItemFunc`（全场每秒回调，只做环境刷新） | 实际派发 `EmporiumEntry.cs:546-557`；夜间快进连跑 360 次 `ChemicalHelper.cs:1200-1219` |
-| 机器窗口/面板 | `MachineHelper.CreateMachineryWindow / Panel / PowerPanel / SetupBatterySlot / GetBodyStorage` | `MachineHelper.cs:41-133` |
-| 面板控件 | 机器原生控件：`MachineHelper.Panel` + `MachineryStack` / `MachineryText` / `MachinerySlider` / `MachineryProgressBar` / `MachineryButton` / `IndicatorElement` | `MachineHelper.cs:70`、`MachineryStack.cs:57`、`MachinerySlider.cs:65`、`MachineryProgressBar.cs:29`、`IndicatorElement.cs:7` |
-| 音效 | `Sounds/*.wav` → `ModHelper.PlaySound(modId, key)` | `ModLoader.cs:1839`、`ModHelper.cs:157` |
+| 双容器槽结构 | `SetupWaterSlot(slot)` + `mayInventoryAddItemFunc = IsTag("LIQUID_CONTAINER_TAG")` | `MachineEvaporator.Evaporator`、`MachineChemFinisher.SetupWaterSlot` |
+| 液体转移/扣减 | `ChemicalHelper.TransferLiquidToChem`、`RemoveAllLiquid`、`WaterHelper.GetWaterPurity` | `MachineChemFinisher.ChemFinisher`、`WaterHelper.GetWaterPurity` |
+| 每秒 tick | `GameItem.onOneSecondItemFunc`（全场每秒回调，只做环境刷新） | 实际派发 `EmporiumEntry.Update`；夜间快进连跑 360 次 `ChemicalHelper.RunNightlyChemicalSimulation` |
+| 机器窗口/面板 | `MachineHelper.CreateMachineryWindow / Panel / PowerPanel / SetupBatterySlot / GetBodyStorage` | `MachineHelper.SetupBatterySlot–GetBatterySlot` |
+| 面板控件 | 机器原生控件：`MachineHelper.Panel` + `MachineryStack` / `MachineryText` / `MachinerySlider` / `MachineryProgressBar` / `MachineryButton` / `IndicatorElement` | `MachineHelper.Panel`、`MachineryStack.Vertical`、`MachinerySlider`、`MachineryProgressBar`、`IndicatorElement.IndicatorColor` |
+| 音效 | `Sounds/*.wav` → `ModHelper.PlaySound(modId, key)` | `ModLoader.LoadSoundsCoroutine`、`ModHelper.PlaySound` |
 | 物品标签 | `ModifyTag / GetTagReadonly`（`CC_GRIND`/`CC_DOSE`/`CC_QUALITY`） | 通用 |
-| **新增液体** | `new Liquid{...}`（字段全 public）→ `Liquid.Liquids.Add` → `Liquid.LiquidDict = Liquid.InitLiquidDict()`；可饮的再加进 `IngestableLiquids`；`part`/`currentPart` 要按 `PART_*`/`CURRENT_PART_*` 大写自拼（`SetIdentifier` 是 private） | `Liquid.cs:3-60,123-129,530-535`、ChemX `3836660755` 的 `LiquidRegistry` |
-| 顾客/定价 | `StoreClient.buyPriceModifier`、`OnItemSold`，派系 `FACTION_UPPER_LEVEL`/`FACTION_LOWER_LEVEL` | `StoreClient.cs:36-66,904` |
+| **新增液体** | `new Liquid{...}`（字段全 public）→ `Liquid.Liquids.Add` → `Liquid.LiquidDict = Liquid.InitLiquidDict()`；可饮的再加进 `IngestableLiquids`；`part`/`currentPart` 要按 `PART_*`/`CURRENT_PART_*` 大写自拼（`SetIdentifier` 是 private） | `Liquid`、ChemX `3836660755` 的 `LiquidRegistry` |
+| 顾客/定价 | `StoreClient.buyPriceModifier`、`OnItemSold`，派系 `FACTION_UPPER_LEVEL`/`FACTION_LOWER_LEVEL` | `StoreClient` |
 | 生豆改色 | Harmony postfix `HydroponicDirectory.CoffeeBean` → `SetSpriteAndShapeFromMod` | 本仓库既有做法 |
 
 ### 7.2 风险与已有解法
 
-1. **实时驱动**：原版机器的工序是**一天一步**（`onCycleEndSlotItemFunc`，`PlayerStore.cs:1760`）；`onOneSecondItemFunc`
-   （`EmporiumEntry.cs:546-557`）只做环境刷新。两者都给不了「40 s 连续」，所以 **mod 自建每帧时钟**（自己的 `MonoBehaviour` + `DontDestroyOnLoad`，不 patch 原版）。详见 R§3.5。
+1. **实时驱动**：原版机器的工序是**一天一步**（`onCycleEndSlotItemFunc`，`PlayerStore.EndNight`）；`onOneSecondItemFunc`
+   （`EmporiumEntry.Update`）只做环境刷新。两者都给不了「40 s 连续」，所以 **mod 自建每帧时钟**（自己的 `MonoBehaviour` + `DontDestroyOnLoad`，不 patch 原版）。详见 R§3.5。
 2. **面板实时刷新**：`3842333957`（RealtimeFurnace 0.6.9）已证明可行——它用 Harmony 把 10 台原版机器改成实时，
    并靠 `CustomUIManager/CustomUIElement/PixelWindow` + `TextMeshProUGUI` + `MaterialProgressText` 实时读表。
    我们只驱动自己三台机器，不动原版类；面板用机器原生控件（`MachineryStack/ProgressBar/Slider/Button` + `IndicatorElement`，见 G§7.1），不用 CustomUI。**风险解除**。
 3. **定价符号**：`Discount` 正负号待实测，M0 一并验证。
 4. **液体标签会不会丢**：烘焙度/研磨度记在**瓶子上**（物品标签），随物品走。
-   **已核实**：存读档不丢（`SaveItemNode.cs:60-78`）；换槽/换机器不丢；
+   **已核实**：存读档不丢（`SaveItemNode.OnBeforeSerialize–OnAfterDeserialize`）；换槽/换机器不丢；
    **倒浆就清**（`WaterHelper.TransferLiquid` + `EmptyContainer` 两处 postfix，两端都清），
    所以「磨好的浆倒进别的瓶」= 记录作废、等同未研磨。`Remove`/`RemoveMl`（机器扣料）不清。
 
@@ -274,7 +274,7 @@ d = 剂量滑条：下限 = min(该档标准剂量, 瓶内浆量)，上限 = min
 | `cc_book.png` | 32×48 | 手册封面（已落盘：10 色、判格 2×3；原版 `book2` 只改 3 个封面色 → `cc_medium` / `cc_light` / 中间色，标签与描边保持原版；脚本 `scripts/make_book_item.py`） |
 | ~~`Textures/Paper/cc_book_page.png`~~ | 314×402 | **不用画**：直接拿原版 `notebook_manual` 当纸张底图 |
 
-**已落盘（2026-11-29 复核）**：6 张全部通过技术校验——`Textures/Items/` 下自动走 Point 过滤（`ModLoader.cs:1726/1746`），文件名即 sprite key（`ModLoader.cs:1749`），判格依次 1×1 / 1×2 / 3×4 / 2×3 / 3×4 / 2×3（`GameItem.cs:398-415`，`gridSize=16`），每张各有自检脚本；背景 alpha 用 3（咖啡成品那张沿用原版的 1 —— 判格只看 alpha>0，两者等效），全部判成整块矩形，正是设计想要的。
+**已落盘（2026-11-29 复核）**：6 张全部通过技术校验——`Textures/Items/` 下自动走 Point 过滤（`ModLoader.LoadTextures/1746`），文件名即 sprite key（`ModLoader.LoadTexturesFromFolder`），判格依次 1×1 / 1×2 / 3×4 / 2×3 / 3×4 / 2×3（`GameItem.SetSpriteAndShapeFromMod`，`gridSize=16`），每张各有自检脚本；背景 alpha 用 3（咖啡成品那张沿用原版的 1 —— 判格只看 alpha>0，两者等效），全部判成整块矩形，正是设计想要的。
 
 **美术上已定的取舍**
 - 不做调色板收敛：原版 `turbo_booster_hypertech` 本身就白，咖啡机保持现在的亮度；

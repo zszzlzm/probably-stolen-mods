@@ -26,8 +26,8 @@
 | 防误判 | `MODULE_UPGRADE_STAGE_INT = 2` | A§2.2 |
 
 **为什么 2×3 的机身能放 3 个槽**：机器窗口的尺寸与贴图格数无关。原版蒸发器同一套
-`CreateMachineInventoryWindow(width, height)` 里 `width/height` 根本没被用到（`MachineEvaporator.cs:189-197`），
-窗口是一排 `MachineryPanel`（`MachineHelper.CreateMachineryWindow`，`MachineHelper.cs:56-68`）。
+`CreateMachineInventoryWindow(width, height)` 里 `width/height` 根本没被用到（`MachineEvaporator.CreateMachineInventoryWindow`），
+窗口是一排 `MachineryPanel`（`MachineHelper.CreateMachineryWindow`，`MachineHelper.CreateMachineryWindow`）。
 所以 2×3 的研磨机照样开「电 / 原料 / 成品 / 控制」四个面板。
 
 **它是唯一不换液体的机器**：进去是 `cc_light`，出来还是 `cc_light`，只多两个标签。这也是它比烘焙机便宜、比烘焙机小的原因。
@@ -38,16 +38,16 @@
 
 | 槽位 | 收什么 | 说明 |
 |---|---|---|
-| 左·原料 | 1 格容器槽，收带 `LIQUID_CONTAINER_TAG` 的瓶子 | 与蒸发器同款 `SetupWaterSlot`（`MachineEvaporator.cs:151-155`） |
+| 左·原料 | 1 格容器槽，收带 `LIQUID_CONTAINER_TAG` 的瓶子 | 与蒸发器同款 `SetupWaterSlot`（`MachineEvaporator.SetupWaterSlot`） |
 | 右·成品 | 1 格容器槽，收**空瓶** | 同上 |
-| 电池 | 1 格 | `MachineHelper.SetupBatterySlot`（`MachineHelper.cs:41-54`） |
+| 电池 | 1 格 | `MachineHelper.SetupBatterySlot`（`MachineHelper.SetupBatterySlot`） |
 
 - **槽位只筛 `LIQUID_CONTAINER_TAG`**，不按液体种类筛。瓶里装的是什么，放到「按研磨」时再查，理由见 §7 状态机——
   瓶子拖不进去的失败体验很差，不如让它进去、在面板上说清楚为什么不能磨。
 - **不做整瓶转移**（与烘焙机相反）：从原料瓶里**舀**走一部分，剩下的留在原料瓶里。
   一颗豆 25.84 ml（A§6），浅烘最佳剂量 18.5 ml，剩 7.34 ml 留在瓶里。
 - **研磨中锁三槽**，结束后解锁。
-- 右瓶必须**空**（`WaterHelper.IsEmpty`，`WaterHelper.cs:641`）：不能往已装浆的瓶里续装第二锅，
+- 右瓶必须**空**（`WaterHelper.IsEmpty`，`WaterHelper.IsEmpty`）：不能往已装浆的瓶里续装第二锅，
   否则一瓶里会出现两个不同的研磨度标签。详见 §10-3。
 
 ---
@@ -75,7 +75,7 @@
 - **「连续研磨」开关**：打开后按「研磨」不再按预设时长自停，**也没有任何截止时间**——只有按「停止」、原料见底、成品瓶满这三种停法。
   适合「看着读数停」的玩法（§4.6）。
 - 窗口关掉继续磨；机器被拖走/卖掉则作废（浆留在原料瓶）。
-- 瓶内液面每 0.10 s 刷一次（`WaterHelper.AddLiquid` 内部会调 `SpriteHelper.UpdateWaterContainerSprite`，`WaterHelper.cs:916`）；
+- 瓶内液面每 0.10 s 刷一次（`WaterHelper.AddLiquid` 内部会调 `SpriteHelper.UpdateWaterContainerSprite`，`WaterHelper.AddLiquid`）；
   读数文本同理每 0.10 s 刷一次，别每帧改 `TagElement`。
 
 ### 3.3 结束时
@@ -110,8 +110,8 @@
 
 ### 3.6 时间驱动（自建时钟）
 
-原版机器只有「一天一次」（`onCycleEndSlotItemFunc`，`PlayerStore.cs:1760`）和「一秒一次」
-（`onOneSecondItemFunc`，`EmporiumEntry.cs:546-557`）两种时间源，**没有每帧回调**——完整论证见
+原版机器只有「一天一次」（`onCycleEndSlotItemFunc`，`PlayerStore.EndNight`）和「一秒一次」
+（`onOneSecondItemFunc`，`EmporiumEntry.Update`）两种时间源，**没有每帧回调**——完整论证见
 R§3.5。本机的差异：
 
 | 项 | 做法 |
@@ -277,10 +277,10 @@ share = 原料瓶 cc_* ÷ 原料瓶液体总量
 | 每次 `GetTotalVolume` / `IsEmpty` / 倒空的遍历 | 36 | 36 | 76 |
 | 存档里每瓶的 tag 条目 | ~42 | 42（磨过才 +2） | ~82 |
 
-- 原版 36 种液体（`Liquid.cs:129-481`），全代码 **54 处** `foreach (Liquid liquid in Liquid.Liquids)`，
+- 原版 36 种液体（`Liquid.InitLiquid`），全代码 **54 处** `foreach (Liquid liquid in Liquid.Liquids)`，
   `WaterHelper.cs` 占 28 处，`GetTotalVolume`/`IsEmpty`/`GetWaterPurity`/`EmptyContainer`/`Remove`/`TransferLiquid` 全在里面。
-- 每次遍历里 `GetTagReadonly` 都会 `Clone()` 一个 `TagState`（`GameItem.cs:690-692`），所以一遍是 **N 次字典查找 + N 次分配**。
-- 建瓶子更贵：`InitLiquidContainerItem` 对**每一种液体**调一次 `ModifyTag`（`WaterHelper.cs:86-92`），
+- 每次遍历里 `GetTagReadonly` 都会 `Clone()` 一个 `TagState`（`GameItem.GetTagReadonly`），所以一遍是 **N 次字典查找 + N 次分配**。
+- 建瓶子更贵：`InitLiquidContainerItem` 对**每一种液体**调一次 `ModifyTag`（`WaterHelper.InitLiquidContainerItem`），
   而 `ModifyTag` 默认会 `ValidateShapeState()` → `state.Clone()` 复制**整张表**，所以是 **O(N²)**。
 - 这不是「40 种会卡」，而是「每种遍历、每个瓶子、每次存盘都要多付一倍」，而且是**跨模组累加**的
   （ChemX 已经加了 30 种）。我们的贡献压到 +4。
@@ -310,7 +310,7 @@ d = 滑条值，下限 min(d*, 瓶内浆量)、上限 min(瓶内浆量, 55)     
 那时「这一个烘焙度」就没有了，评分公式失去输入 → 拒绝开工，提示「瓶里混了两种浆，先倒空再做」。
 
 **水、`fat`、`protein`、`caffeine`、`physical_contaminant` 一律不算混液。** 它们是生豆自己的化学成分
-（`ChemicalCompositionHelper.cs:53-63`：一颗 80 g 豆 = `coffee_mush` 25.84 + `fat` 8 + `protein` 8 +
+（`ChemicalCompositionHelper.SetCoffeeBeanComposition`：一颗 80 g 豆 = `coffee_mush` 25.84 + `fat` 8 + `protein` 8 +
 物理杂质 8 + `caffeine` 4.4 + `water` 3.2 ml），烘焙只把 `coffee_mush` 换成 `cc_*`，其余原样留在瓶里
 （R§3.3.1）。所以烘焙出来的瓶子本来就是一杯**悬浮液**，不是纯浆：
 
@@ -327,29 +327,29 @@ d = 滑条值，下限 min(d*, 瓶内浆量)、上限 min(瓶内浆量, 55)     
 
 **一条规则：浆一旦离开它被磨的那个瓶子，研磨记录就作废。**
 
-**已核实（读代码）：原版不会动我们的标签。** `TransferLiquid`（`WaterHelper.cs:297-313`）和
-`EmptyContainer`（`WaterHelper.cs:618-631`）都只改 `PART_*`，自定义 key 一律不碰。所以清标签必须自己写：
+**已核实（读代码）：原版不会动我们的标签。** `TransferLiquid`（`WaterHelper.TransferLiquid`）和
+`EmptyContainer`（`WaterHelper.EmptyContainer`）都只改 `PART_*`，自定义 key 一律不碰。所以清标签必须自己写：
 
 | 挂在哪 | 覆盖的动作 | 依据 |
 |---|---|---|
-| `WaterHelper.TransferLiquid` postfix | 玩家把一瓶浆倒进另一个瓶子 | `WaterHelper.cs:98-118`（`onThisTargetItemFunc` 里调 `TransferLiquid`，配倒水音效） |
-| `WaterHelper.EmptyContainer` postfix | 玩家把浆倒进下水道 / 水槽 | `WaterHelper.cs:144-149`；全代码只有这一处调它（`WaterHelper.cs:146`） |
+| `WaterHelper.TransferLiquid` postfix | 玩家把一瓶浆倒进另一个瓶子 | `WaterHelper.InitLiquidContainerItem`（`onThisTargetItemFunc` 里调 `TransferLiquid`，配倒水音效） |
+| `WaterHelper.EmptyContainer` postfix | 玩家把浆倒进下水道 / 水槽 | `WaterHelper.InitLiquidContainerItem`；全代码只有这一处调它（`WaterHelper.InitLiquidContainerItem`） |
 
 - **两端都清**：倒出去的瓶子和接住的瓶子都清。一个空了、一个混了，两份记录都不可信。
 - 清法：`ModifyTag(key, st => { st.Reset(); st.Disable(); })` —— 值归零 + 关掉 Enable，
-  这样连存档里都不会再留这一条（`SaveItemNode.cs:63`）。
-- **先判断真的搬了东西**：两瓶都满时 `TransferLiquid` 直接 return（`WaterHelper.cs:280-284`），
+  这样连存档里都不会再留这一条（`SaveItemNode.OnBeforeSerialize`）。
+- **先判断真的搬了东西**：两瓶都满时 `TransferLiquid` 直接 return（`WaterHelper.TransferLiquid`），
   什么都不搬。用 Harmony 的 `__state`：prefix 记下两瓶倒之前的体积，postfix 比对，没变就不清。
-- **不碰 `Remove` / `RemoveMl`**：那两个是机器在扣料（`ChemicalHelper.cs:146`、`MachineHydroponic.cs:172`），
+- **不碰 `Remove` / `RemoveMl`**：那两个是机器在扣料（`ChemicalHelper.DissolveInto`、`MachineHydroponic.HandleWaterConsumption`），
   由机器自己维护记录，一刀清掉会把咖啡机刚记好的东西也清没。
 
 ### 5.5 标签的存续规则（已逐条读代码核实）
 
 | 动作 | 标签会怎样 | 依据 |
 |---|---|---|
-| 存档 → 读档 | **保留** | 存档取 `item.state.Clone()`（`SaveManager.cs:58`）；`SaveItemNode.OnBeforeSerialize` 把「任何一个值非零 / 已 Enable」的标签全写进 `_keys/_values`（`SaveItemNode.cs:60-68`），读档时逐个还原（`SaveItemNode.cs:71-78`），并同时写回 `state` 和 `modifiedState`（`SaveManager.cs:163-164`） |
+| 存档 → 读档 | **保留** | 存档取 `item.state.Clone()`（`SaveManager.EncodeNode`）；`SaveItemNode.OnBeforeSerialize` 把「任何一个值非零 / 已 Enable」的标签全写进 `_keys/_values`（`SaveItemNode.OnBeforeSerialize`），读档时逐个还原（`SaveItemNode.OnAfterDeserialize`），并同时写回 `state` 和 `modifiedState`（`SaveManager.DecodeNodesInternal`） |
 | 换个槽位 / 换台机器 / 挪到别处 | **保留** | 标签挂在 `GameItem.state` 上，搬动不动它 |
-| **倒进另一个瓶子** | 原瓶留着旧记录、新瓶没有，所以两端一起清（§5.4） | `TransferLiquid` 只改 `PART_*`（`WaterHelper.cs:297-313`） |
+| **倒进另一个瓶子** | 原瓶留着旧记录、新瓶没有，所以两端一起清（§5.4） | `TransferLiquid` 只改 `PART_*`（`WaterHelper.TransferLiquid`） |
 | **倒进一个已经有标签的瓶** | 同样两端清掉，不会留下对不上的旧记录 | §5.4 |
 | **倒空复用** | 清掉（§5.4） | `EmptyContainer` 只清 `PART_*` |
 | 卖掉 / 喝掉 | 无所谓，物品消失 | — |
@@ -358,10 +358,10 @@ d = 滑条值，下限 min(d*, 瓶内浆量)、上限 min(瓶内浆量, 55)     
 **写标签的两条硬规则**（不照做会出 bug）：
 
 1. **必须用默认的 `ModifyTag(name, st => ...)`，不能传 `skipValidate: true`。**
-   标签写在 `state`，读却走 `modifiedState`；`state.Clone()` 是浅拷贝（`TagSystem.cs:15`），
+   标签写在 `state`，读却走 `modifiedState`；`state.Clone()` 是浅拷贝（`TagSystem`），
    **只有克隆时就存在的 key 才共享**。新 key 只有靠 `ModifyTag` 末尾的 `ValidateShapeState()`
    重新克隆过去，否则 `GetTagReadonly` 会在 `modifiedState` 里造一个默认值，读出来永远是 0。
-2. **同时 `Enable()`。** `IsTag()` 看的是 `valueEnabled`（`TagSystem.cs:29-32`）；而且
+2. **同时 `Enable()`。** `IsTag()` 看的是 `valueEnabled`（`TagSystem.IsTag`）；而且
    `SaveItemNode` 会丢掉「值全为 0 且未 Enable」的标签——`Enable()` 之后才不会因为值为 0 被存丢。
    写法统一为 `state.Enable().SetInt(v)` / `state.Enable().SetFloat(v)`。
 
@@ -371,7 +371,7 @@ d = 滑条值，下限 min(d*, 瓶内浆量)、上限 min(瓶内浆量, 55)     
 「按实际取料量算分」（§5.2）兜一层，所以即便标签和瓶里对不上也不会多给分。
 
 **洞 2（纯咖啡浆瓶的显示名会变成「脏水」）。**
-`WaterHelper.GetWaterPurity`（`WaterHelper.cs:557-574`）算的是 **water 占比**，
+`WaterHelper.GetWaterPurity`（`WaterHelper.GetWaterPurity`）算的是 **water 占比**，
 纯 `cc_light` 瓶的水占比是 0 → 瓶名显示成最脏那一档 +「0 Purity」（`WaterFeatureHelper.GetWaterDisplayName`）。
 这不影响数值，但玩家会以为自己的咖啡浆变质了。
 
@@ -456,15 +456,15 @@ d = 滑条值，下限 min(d*, 瓶内浆量)、上限 min(瓶内浆量, 55)     
 
 | 控件 | 能力 | 出处 |
 |---|---|---|
-| `MachineryStack.Vertical(...)` / `.Horizontal(...)` | 面板里排控件 | `MachineryStack.cs:57-75` |
-| `MachineryText(text, size)` / `.Status(label, value)` | 文本 /「标题 + 数值」两段式读数 | `MachineryText.cs:29,55` |
-| `MachineryProgressBar` / `.SetValue` / `.SetColor` | **原生进度条**（0–1） | `MachineryProgressBar.cs:29,43,50` |
-| `IndicatorElement` | 绿/橙/黄/红/青/紫 + `Light()/Dark()`，10×10 px | `IndicatorElement.cs:7-16,181-199` |
-| `MachinerySlider` / `.SetRange(min,max,step)` / `.SetInt` / `.onChanged` | **带档位吸附的滑条** | `MachinerySlider.cs:65,163,191` |
-| `MachineryButton(text, callback)` / `.SetText` / `.SetDisabled` / `.SetDescription` | 按钮，可禁用、可挂 tooltip，自带点击音 | `MachineryButton.cs:43,95` |
-| `MachineryRadioList(captions, selected, onChanged)` | 竖排单选 | `MachineryRadioList.cs:10` |
+| `MachineryStack.Vertical(...)` / `.Horizontal(...)` | 面板里排控件 | `MachineryStack.Vertical–Horizontal` |
+| `MachineryText(text, size)` / `.Status(label, value)` | 文本 /「标题 + 数值」两段式读数 | `MachineryText` |
+| `MachineryProgressBar` / `.SetValue` / `.SetColor` | **原生进度条**（0–1） | `MachineryProgressBar` |
+| `IndicatorElement` | 绿/橙/黄/红/青/紫 + `Light()/Dark()`，10×10 px | `IndicatorElement.IndicatorColor` |
+| `MachinerySlider` / `.SetRange(min,max,step)` / `.SetInt` / `.onChanged` | **带档位吸附的滑条** | `MachinerySlider` |
+| `MachineryButton(text, callback)` / `.SetText` / `.SetDisabled` / `.SetDescription` | 按钮，可禁用、可挂 tooltip，自带点击音 | `MachineryButton` |
+| `MachineryRadioList(captions, selected, onChanged)` | 竖排单选 | `MachineryRadioList` |
 
-原版自己就用这套搭过带灯带按钮的机器窗口（`FurnitureItemDirectory.cs:41-93`，Test Gizmo）。
+原版自己就用这套搭过带灯带按钮的机器窗口（`FurnitureItemDirectory.CreateTestGizmo`，Test Gizmo）。
 
 **因此推翻 R§7 的两条**：
 
@@ -518,23 +518,9 @@ d = 滑条值，下限 min(d*, 瓶内浆量)、上限 min(瓶内浆量, 55)     
 
 ---
 
-## 8. 数值常量（`Balance.cs`）
+## 8. 数值常量
 
-| 常量 | 默认 | 影响 |
-|---|---|---|
-| `GrindMlPerSecond` | 5 | **上游内容物**的流速（不分相，§4.2.1） |
-| `GrindMaxMl` | 55 | **预设模式**单次上限，单位是内容物（= 11.00 s；45 % 时 24.74 ml 浆）。连续模式不受它约束 |
-| `GrindMaxSeconds` | 11.00 | **预设模式**的时间输入上限（0.50 s 的循环音正好除尽） |
-| `GrindStepSeconds` | 0.01 | 数据层步长 |
-| `GrindButtonStep` | 0.10 | 按钮步长（三个最佳剂量都是它的整数倍） |
-| `GrindLevels` | 10 | 研磨度档数 |
-| `GrindDefaultLevel` | 5 | 默认研磨度（中烘最佳） |
-| `DoseDefaultSeconds` | 8.00 | 默认剂量（40 ml 内容物 = 18.0 ml 浆，中烘最佳） |
-| `PowerGrind` | 8 | 每次耗电（开始即扣，不退） |
-| `GrindStartVolume` / `GrindRunVolume` | 0.65 / 0.65 | 起转 / 循环音量 |
-| `GrindPitchMin` / `GrindPitchMax` | 0.85 / 1.15 | 10 档 / 1 档的音高 |
-| `GrindDoneVolume` / `GrindPuffVolume` | 0.60 / 0.50 | 完成音 / 风箱音量 |
-| `GrindEmptySeconds` / `GrindEmptyVolume` | 1.50 / 0.65 | 空转时长 / 空转音音量 |
+全部见 A§7.2（唯一的常量表）。本文件不重复数字：正文里凡是常量都写符号名。
 
 ---
 

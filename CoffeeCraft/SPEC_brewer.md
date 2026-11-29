@@ -28,7 +28,7 @@
 
 **它是唯一一台「出去的东西不是液体」的机器。** 前面两台进出的都是浆瓶，这一台把浆变成固体物品 `cc_coffee`。
 
-**它自带加热。** 原版里「热水冲咖啡」的判据是容器 ≥ 80 °C（`ChemicalHelper.HandleCoffeeBeanExtractionWater` 的门槛，`ChemicalHelper.cs:416`——
+**它自带加热。** 原版里「热水冲咖啡」的判据是容器 ≥ 80 °C（`ChemicalHelper.HandleCoffeeBeanExtractionWater` 的门槛，`ChemicalHelper.HandleCoffeeBeanExtractionWater`——
 我们并不调用它，只是沿用「得是热水」这个事实）。本机内置加热棒、恒温 90 °C，**玩家不需要先把水烧热**，
 否则每杯都要先过一遍加热板，这台机器就没有存在的意义。详见 §9-7。
 
@@ -38,10 +38,10 @@
 
 | 槽位 | 收什么 | 说明 |
 |---|---|---|
-| 左·浆瓶 | 1 格容器槽，收 `LIQUID_CONTAINER_TAG` 瓶 | 与蒸发器同款 `SetupWaterSlot`（`MachineEvaporator.cs:151-155`） |
-| 水槽 | 1 格容器槽，收 `LIQUID_CONTAINER_TAG` 瓶 | 同上；`slotPriorityFunc` 给 5（`MachineChemFinisher.cs:150`） |
-| 输出 | 4×4 输出格，放 `cc_coffee`（1 格宽 × 2 格高） | 照成型机的 `outputGrid`（`MachineChemFinisher.cs:157` 是 6×4，我们缩到 4×4） |
-| 电池 | 1 格 | `MachineHelper.SetupBatterySlot`（`MachineHelper.cs:41-54`） |
+| 左·浆瓶 | 1 格容器槽，收 `LIQUID_CONTAINER_TAG` 瓶 | 与蒸发器同款 `SetupWaterSlot`（`MachineEvaporator.SetupWaterSlot`） |
+| 水槽 | 1 格容器槽，收 `LIQUID_CONTAINER_TAG` 瓶 | 同上；`slotPriorityFunc` 给 5（`MachineChemFinisher.SetupWaterSlot`） |
+| 输出 | 4×4 输出格，放 `cc_coffee`（1 格宽 × 2 格高） | 照成型机的 `outputGrid`（`MachineChemFinisher.CreateMachineInventoryWindow` 是 6×4，我们缩到 4×4） |
+| 电池 | 1 格 | `MachineHelper.SetupBatterySlot`（`MachineHelper.SetupBatterySlot`） |
 
 - **两个槽都只筛 `LIQUID_CONTAINER_TAG`，不筛内容物**：瓶子拖不进去的失败体验很差，让它进去、在面板上说清楚为什么不能萃（同 G§2）。
 - **输出格 4×4 = 最多 8 件**（`cc_coffee` 是 1×2）。
@@ -59,7 +59,7 @@
 **为什么是「恰好一种 `cc_*`」而不是「唯一液体」或「≥ 95 %」。** 这个游戏里的液体天生就是混合物，两层原因：
 
 1. **水**：原版灌水是往瓶里同时倒水和杂质的，自来水（grade 2 / base water）纯度 9800–9899
-   （`WaterHelper.cs:981-1001`，`RollNearLowerEdge` 还偏向低端），剩下 1–2 % 是
+   （`WaterHelper.AddWater`，`RollNearLowerEdge` 还偏向低端），剩下 1–2 % 是
    `WaterPremadeHelper.baseWaterContaminantDistribution` 里的几种杂质液体。
 2. **咖啡浆**：烘焙只把 `coffee_mush` 换成 `cc_*`，生豆的脂肪 / 蛋白 / 咖啡因 / 物理杂质原样留在瓶里
    （R§3.3.1）。一颗豆的 `cc_*` 只占瓶内豆类物质总量的 **45 %**（25.84 / 57.44 ml）。
@@ -100,7 +100,7 @@
 
 1. 按 §4 算出 `Q`；
 2. 造一件 `cc_coffee`：`unitValue = round(22 + 2 × Q)`、`CC_QUALITY = Q`、`CC_ROAST = 档位`、化学成分见 §4.3；
-3. `GraphUtils.TryAcceptAll(outputGrid, item)` 放进输出格（`MachineChemFinisher.cs:76`）；
+3. `GraphUtils.TryAcceptAll(outputGrid, item)` 放进输出格（`MachineChemFinisher.ChemFinisher`）；
 4. 放完成音（§6）。
 
 ### 3.4 干烧（按了，但机器里没可萃的东西）
@@ -134,7 +134,7 @@
 
 | 时机 | 做法 | 失败处理 |
 |---|---|---|
-| 开始 | `outputGrid.HasFreeCell()`（`GameGridInventory.cs:99`）快检 | 没空格 → 锁按钮，「输出格放不下」 |
+| 开始 | `outputGrid.HasFreeCell()`（`GameGridInventory.HasFreeCell`）快检 | 没空格 → 锁按钮，「输出格放不下」 |
 | 结束 | `GraphUtils.TryAcceptAll(outputGrid, item)` | 返回 0 → **把 `d ÷ share` 的悬浮液和 30 ml 水倒回原瓶**（用 `WaterHelper.AddLiquid`，容量够，因为刚从这里扣的）+ 提示「输出格满了，料退回来了」 |
 
 - 为什么快检只是 `HasFreeCell` 不够准：`cc_coffee` 是 1×2，有空格子但可能没有竖着相邻的两个。结束时的真放 + 退料是兜底。
@@ -142,8 +142,8 @@
 
 ### 3.7 时间驱动（自建时钟）
 
-原版机器只有「一天一次」（`onCycleEndSlotItemFunc`，`PlayerStore.cs:1760`）和「一秒一次」
-（`onOneSecondItemFunc`，`EmporiumEntry.cs:546-557`）两种时间源，**没有每帧回调**——完整论证见
+原版机器只有「一天一次」（`onCycleEndSlotItemFunc`，`PlayerStore.EndNight`）和「一秒一次」
+（`onOneSecondItemFunc`，`EmporiumEntry.Update`）两种时间源，**没有每帧回调**——完整论证见
 R§3.5。本机的差异：
 
 | 项 | 做法 |
@@ -205,7 +205,7 @@ Q = clamp((45·s1 + 25·s2 + 30·s3) × 浓度系数, 0, 100)   浓度系数 = c
 |---|---|---|
 | `g` | 浆瓶的 `CC_GRIND`（int） | 没有 → `s1 = 0`（§4.2） |
 | `d` | 剂量滑条（§4.2），上限受瓶内浆量与 55.00 ml 约束 | 瓶里 < 8.00 ml → 不开工 |
-| `purity` | 水槽瓶的 `WaterHelper.GetWaterPurity`（`WaterHelper.cs:557-574`），返回 0–10000 的整数 | — |
+| `purity` | 水槽瓶的 `WaterHelper.GetWaterPurity`（`WaterHelper.GetWaterPurity`），返回 0–10000 的整数 | — |
 
 - `GetWaterPurity` 返回的是 **per-10000**，除以 100 才是百分比：9800 → 98.0 %。别直接当 0–100 用。
 - **水质分只在 96–100 % 这 4 个点里分配**（`clamp((purity − 96) / 4)`）。自来水 98.4 % 只拿 0.60，
@@ -254,7 +254,7 @@ d     = 滑条值，dMin – dMax，步长 0.50 ml（缺省 = 一份）
 - **「喝」是滑条存在的真正理由**：卖的时候「一份」最划算，喝的时候「整瓶一杯」最划算，这才是一台值得调的机器。
 - 剂量值写机器标签 `CC_PULP_SETTING`（float，ml），连续开关写 `CC_CONTINUOUS_BREW`（bool）。
   和磨豆机的 `CC_DOSE_SETTING` 分开命名，免得两台机器的「剂量」互相串。
-- 换瓶 / 扣料后 `dMax` 会变：调 `SetRange(dMin, dMax, 0.5f)`，旧值由 `SetValue` 自己钳进新区间（`MachinerySlider.cs:163-170`、`:178-189`）。
+- 换瓶 / 扣料后 `dMax` 会变：调 `SetRange(dMin, dMax, 0.5f)`，旧值由 `SetValue` 自己钳进新区间（`MachinerySlider.SetRange`、`MachinerySlider.SetValue`）。
 - **`CC_DOSE` 不再是输入**：一杯取多少由滑条定，磨豆机写的那个数退成纯显示（「这瓶磨了 18.50 ml」）。
   `s2` 因此只在「瓶里凑不出一份」时才真的掉分——磨少了是磨豆机的账，取多少是玩家的账，两张账分开记。
 
@@ -370,7 +370,7 @@ share  = 浆瓶 cc_* ÷ 浆瓶液体总量
   所以剂量滑条是**杯量旋钮**，不是浓度旋钮：推荐水量下一杯 ≈ `3.84 × d` ml（18.5 → 71.1，55 → 211.3）。
   浓度只在水偏离推荐值时才动——「掺水变淡」该发生在这里，不该发生在剂量上。
 
-> 原版 `ChemicalHelper.HandleCoffeeBeanExtractionWater`（`ChemicalHelper.cs:410-456`）那套「12.5 % 萃取比」是另一种建模方式，
+> 原版 `ChemicalHelper.HandleCoffeeBeanExtractionWater`（`ChemicalHelper.HandleCoffeeBeanExtractionWater`）那套「12.5 % 萃取比」是另一种建模方式，
 > 会让杯子的成分随品质变。既然现在全程继承，就不需要它了——留着反而是两条互相打架的规则。
 
 ### 4.4 价格与区域
@@ -385,12 +385,12 @@ share  = 浆瓶 cc_* ÷ 浆瓶液体总量
 
 - 这是**唯一需要知道「烘焙档」的地方**，所以 `cc_coffee` 必须带 `CC_ROAST`（§5.1）。
 - 通道：**自己造一个 `ValueStage.Market` 的 `ItemFeature`，把 `valueModifier` 设成 ±30**——`GetCurrentValueMod()` 会把它累加进
-  `marketMult`（`GameItem.cs:1719-1721`）。**不要用 `ItemFeatureList.Discount(mod)`**：它只设 `preExposeValueModifier`，
-  而 `GetCurrentValueMod()` 在 feature 被顾客「识破」之后返回 `valueModifier`（= 0，`ItemFeature.cs:380-392`），
+  `marketMult`（`GameItem.AccumulateFeatureStages`）。**不要用 `ItemFeatureList.Discount(mod)`**：它只设 `preExposeValueModifier`，
+  而 `GetCurrentValueMod()` 在 feature 被顾客「识破」之后返回 `valueModifier`（= 0，`ItemFeature.GetCurrentValueMod`），
   等于我们的 +30 % 会在某次议价后凭空消失——那是原版「假折扣」骗玩家的机制，不是加价通道。
-- 价格合成是 `ComposeStagedValue`（`GameItem.cs:1733-1738`）：`(基数 × (1+固有%) × (1+市场%) + 杂项) × 终值因子`。
+- 价格合成是 `ComposeStagedValue`（`GameItem.ComposeStagedValue`）：`(基数 × (1+固有%) × (1+市场%) + 杂项) × 终值因子`。
   对 `cc_coffee` 化简成 `unitValue × (1 + marketMult / 100)`，所以上面那张区域表就是往 `marketMult` 里加 ±30 / 0 / −50。
-- **M0 要验**：自己加的 Market feature 在 `GetCurrentValue` 和柜台实收里是否同价；`StoreClient.OnItemSold`（`StoreClient.cs:904`）
+- **M0 要验**：自己加的 Market feature 在 `GetCurrentValue` 和柜台实收里是否同价；`StoreClient.OnItemSold`（`StoreClient.OnItemSold`）
   只是一个 `Action<GameItem,int>` 回调，不带价格。
 
 ### 4.5 算例（六种）
@@ -442,7 +442,7 @@ share  = 浆瓶 cc_* ÷ 浆瓶液体总量
 
 ### 5.4 显示名（复用 G§5.6 的钩子）
 
-`GetWaterPurity` 算的是**水的占比**（`WaterHelper.cs:557-574`），纯浆瓶的水占比是 0，
+`GetWaterPurity` 算的是**水的占比**（`WaterHelper.GetWaterPurity`），纯浆瓶的水占比是 0，
 所以浆瓶 / 水槽 / 输出里的瓶子都会显示成最脏那一档（「Gutterflow · 0 Purity」）。这不影响数值，但玩家会以为浆坏了。
 
 `WaterFeatureHelper.GetCurrentWaterDisplay(GameItem)` 那个 postfix（G§5.6）对咖啡机同样有效，
@@ -450,7 +450,7 @@ share  = 浆瓶 cc_* ÷ 浆瓶液体总量
 
 ### 5.5 水质分：三段刻度 + 80 % 准入线（2026-11-29 定）
 
-`GetWaterPurity` = 水体积 / 总体积（0–10000）。原版灌水的纯度是**按等级抽的固定区间**（`WaterHelper.cs:981-989`）。
+`GetWaterPurity` = 水体积 / 总体积（0–10000）。原版灌水的纯度是**按等级抽的固定区间**（`WaterHelper.AddWater`）。
 
 | 纯度区间 | s3 | 30 分里给 / 扣 | 说明 |
 |---|---|---|---|
@@ -587,7 +587,7 @@ share  = 浆瓶 cc_* ÷ 浆瓶液体总量
 > **机器没准备好（输出 / 电 / 水太脏）→ 直接锁**（没有对应的声音，锁住 + 悬停说明更快）。
 > 连续模式守同一条线：每杯开做前重判一次，料不对就是 2.50 s 干烧，机器没准备好就停在上一杯之后。
 
-**「水太脏」用原版的通用弹窗。** `GenericConfirmationUIManager`（`GenericConfirmationUIManager.cs:59`）：
+**「水太脏」用原版的通用弹窗。** `GenericConfirmationUIManager`（`GenericConfirmationUIManager.OpenPanelSingleButton`）：
 
 ```csharp
 GenericConfirmationUIManager.Instance.OpenPanelSingleButton(
@@ -596,43 +596,19 @@ GenericConfirmationUIManager.Instance.OpenPanelSingleButton(
     () => GenericConfirmationUIManager.Instance.ClosePanel());
 ```
 
-- 就是「拾荒时东西没捡完就要回家」弹出的那个（`MapUIManager.cs:494`），自带 `confirmationDarkness` 遮罩。
+- 就是「拾荒时东西没捡完就要回家」弹出的那个（`MapUIManager.CheckItemLeftOnGround`），自带 `confirmationDarkness` 遮罩。
 - 用**单按钮**版本：它会把取消键隐藏（`:63`），这里本来就没有「仍然要做」的选项。
-- 调用前必须判 `Instance != null`——原版自己也这么判（`PlayerStore.cs:2893`）。
+- 调用前必须判 `Instance != null`——原版自己也这么判（`PlayerStore.ShowDisplayCaseTimingTipOnce`）。
 - **触发时机是「水放进水槽」那一刻**（`waterSlot.onSlotAddItemEndFunc`）：按钮是锁着的，玩家按不到它，
   所以弹窗跟着「放水」这个动作走。面板同时常驻一行红字「水太脏（62 %）」。
 - 同一瓶水只弹一次，换了新瓶子才重新判。
 
 ---
 
-## 8. 数值常量（`Balance.cs`）
+## 8. 数值常量
 
-| 常量 | 默认 | 影响 |
-|---|---|---|
-| `BrewSeconds` | 2.50 | 每件耗时 |
-| `BrewMinPulpMl` | 8.00 | 绝对下限：低于它连半瓶都不算；「一份」的下限是该档 `OptimalDoseMl` |
-| `BrewMaxPulpMl` | 55.00 | 单杯浆量上限；= 磨豆机的 `GrindMaxMl`，55 × 1.62 = 89.1 ml 水，正好落在 `WaterMaxMl` 90 里 |
-| `DoseStepMl` | 0.50 | 剂量滑条步长 |
-| `BrewGapSeconds` | 0.60 | 连续萃取的杯间间隔（0.55 s 的叮刚好播完） |
-| `BrewMaxCups` | 8 | 一批上限 = 输出格 4×4 的物理上限 |
-| `WaterMinMl` / `WaterMaxMl` / `WaterStepMl` / `WaterDefaultMl` | 20 / 90 / 5 / 30 | 水量滑条（§4.3.1） |
-| `WaterPerPulp` | 1.62 | 1 ml 浆要多少 ml 水才萃干净（= 30 ÷ 18.5） |
-| `WaterPurityFloor` | 0.80 | 低于它就拒绝开工（§5.5） |
-| `WaterPurityZero` | 0.96 | 水质分的零点，也是负分段的起点 |
-| `TargetConcentration` | 0.26 | 一杯的基准浓度（18.5 ÷ 71.1） |
-| `ConcentrationFloor` | 0.50 | 浓度系数最低扣到多少 |
-| `PowerBrew` | 10 | 每件耗电（开始即扣，不退） |
-| `OptimalGrind` | 浅 3 / 中 5 / 深 8 | `s1` 的中心 |
-| `OptimalDoseMl` | 浅 18.5 / 中 18 / 深 17.5 | `s2` 的中心 |
-| `GrindTolerance` / `DoseToleranceMl` | 6 / 4 | 两项的分母 |
-| `QualityWeights` | 45 / 25 / 30 | 三项权重（❓ 见 §5.5，可能改 50/30/20） |
-| `PriceBase` / `PricePerQuality` | 22 / 2.0 | 价格公式（斜率 2026-11-29 从 0.8 提到 2.0） |
-| `RegionBonus` | +0.30 / −0.30 / −0.50 | 区域修正 |
-| `BrewCalories` | 12 | 一杯的热量 |
-| `BrewStartVolume` / `BrewRunVolume` / `BrewDoneVolume` | 0.65 / 0.60 / 0.60 | 音量 |
-| `BrewEmptySeconds` / `BrewEmptyVolume` | 2.50 / 0.55 | 干烧时长 / 音量 |
-
-- **没有咖啡因 / 杂质的配方常量**：一杯的成分全部从浆瓶继承并按 `share` 等比缩放（§4.3），不是算出来的。
+全部见 A§7.3（唯一的常量表）。本文件不重复数字：正文里凡是常量都写符号名。
+音效音量在 D§6.5；一杯的成分全部从浆瓶按 `share` 等比继承（B§4.3），不是配方算出来的。
 
 ---
 
