@@ -4,7 +4,7 @@
 > **L3 ·「多少 / 为什么」** — 这一份是**所有玩家可见文字**的唯一权威：键名、中英对照、长度上限、术语表。
 > 数值看 [A](APPENDIX_A_balance.md)，界面控件看 [R](SPEC_roaster.md) / [G](SPEC_grinder.md) / [B](SPEC_brewer.md) §7，素材看 [D](APPENDIX_D_art_audio.md)。
 
-**状态：草稿 v2（2026-11-29，已按「不口语化」审过一轮）**。`mod/Localization/` 还没落盘——落地时**按下表生成**
+**状态：草稿 v3（2026-11-29，已审过「不口语化」并补齐缺项）**。`mod/Localization/` 还没落盘——落地时**按下表生成**
 `mod/Localization/{zh,en}.csv`，之后 **CSV 是权威**，本表退化为「为什么这么写 + 术语表」。
 （理由：CSV 是玩家真正读到的字节，文档再准也会漂。）
 
@@ -15,7 +15,7 @@
 | 覆盖 | 不覆盖 |
 |---|---|
 | 4 种液体、3 台机器、2 件物品的名字与描述 | 原版豆的名字（`coffee_bean` 不改名，只换贴图） |
-| 三台机器的面板字段、按钮、状态与错误提示 | 控制台日志（一律英文，玩家看不到） |
+| 三台机器的面板字段、按钮、状态与错误提示、**按钮悬停说明**、**确认弹窗** | 控制台日志（一律英文，玩家看不到） |
 | 手册 4 页正文 | 音效、贴图、价格数字（价格由 A 算，不写死在文案里） |
 | 机器上架（网络升级）的标题/副标题/描述 | 成就、Steam 页面文案（不在游戏里） |
 
@@ -64,12 +64,14 @@
 | 组 | 键形如 | 数量（本版） |
 |---|---|---|
 | 液体 | `cc.liquid.cc_light.name` | 四 |
-| 机器 | `cc.machine.cc_roaster.name` / `.subtitle` / `.desc` | 三 × 三 |
+| 机器 | `cc.machine.cc_roaster.name` / `.subtitle` / `.short` / `.desc` / `.flavor` | 三 × 五 |
 | 物品 | `cc.item.cc_coffee.name` / `.desc` / `.flavor` | 二 × 三 |
-| 面板字段 | `cc.panel.brewer.dose` … | 四十一 |
+| 面板字段 | `cc.panel.brewer.dose` … | 四十二 |
 | 状态与错误 | `cc.status.brewer.no_pulp` … | 二十七 |
 | 手册 | `cc.manual.roast.1` … | 十八 |
-| 上架 | `cc.upgrade.cc_roaster.title` / `.subtitle` | 六 |
+| 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 八 |
+| 弹窗 | `cc.dialog.dirty_water.body` / `.ok` | 二 |
+| 上架 | `cc.upgrade.cc_roaster.title` / `.subtitle` / `cc.upgrade.tab` / `cc.upgrade.bought` | 六 + 二 |
 
 ---
 
@@ -96,15 +98,23 @@
 |---|---|---|
 | `cc.machine.cc_roaster.name` | 咖啡烘焙机 | Coffee Roaster |
 | `cc.machine.cc_roaster.subtitle` | 咖啡工艺 · 第一台 | Coffee Craft · I |
+| `cc.machine.cc_roaster.short` | 按时间轴烘焙咖啡浆，成品档位由结束时刻决定。 | Roasts pulp on a timeline; the roast level follows the moment you stop. |
 | `cc.machine.cc_roaster.desc` | 按时间轴将咖啡浆烘焙至目标档位；依据指示灯与爆裂声判断结束时刻。 | Roasts coffee pulp to the selected level. The indicator lights and the cracks show when to stop. |
+| `cc.machine.cc_roaster.flavor` | 一台改过温控的滚筒烘焙机，面板上装着四盏指示灯。 | A drum roaster with its thermostat reworked. Four lights on the panel. |
 | `cc.machine.cc_grinder.name` | 咖啡研磨机 | Coffee Grinder |
 | `cc.machine.cc_grinder.subtitle` | 咖啡工艺 · 第二台 | Coffee Craft · II |
+| `cc.machine.cc_grinder.short` | 按研磨度与剂量搬运浆液，并把参数写入标签。 | Moves pulp at the selected grind and dose, and tags the bottle. |
 | `cc.machine.cc_grinder.desc` | 设定研磨度与剂量；两项参数共同决定成品的品质与售价。 | Sets the grind and the dose. Together they decide the cup's quality and price. |
+| `cc.machine.cc_grinder.flavor` | 磨盘是钢的，摇柄的位置换成了电机。 | Steel burrs, with a motor where the crank used to be. |
 | `cc.machine.cc_brewer.name` | 咖啡机 | Coffee Brewer |
 | `cc.machine.cc_brewer.subtitle` | 咖啡工艺 · 第三台 | Coffee Craft · III |
+| `cc.machine.cc_brewer.short` | 按剂量取浆、按水量萃取，压出一件成品。 | Draws pulp by dose, brews with water, presses out one cup. |
 | `cc.machine.cc_brewer.desc` | 配水萃取，压制为可出售或饮用的咖啡成品。 | Brews with water and presses the pulp into a cup that can be sold or drunk. |
+| `cc.machine.cc_brewer.flavor` | 五金件拼装的压力机，压力表还是原来那只。 | A press assembled from hardware-store parts. The gauge is original. |
 
 - `en` 里机器名首字母大写、不写「Machine」；`subtitle` 是上架列表里那行小字。
+- 机器物品的工具提示会依次显示 **名字 → `short`（白字一行）→ `flavor`（灰斜体）**（`GameItemElement` 的渲染顺序）；
+  `desc` 只在上架面板里出现，两者不要写成同一句。
 - 三台的 `desc` 都要能在**两行内**读完（上架面板宽度见 §4.1）。
 
 ### 3.3 物品（2 + 原版豆）
@@ -121,7 +131,7 @@
 - 原版豆 `coffee_bean`：**名字、描述一律不改**（只换贴图）。
 - 成品的 `name` 不带品质；品质见标签与估价。名字越短，列表越整齐。
 
-### 3.4 面板字段（41）
+### 3.4 面板字段（42）
 
 **烘焙机（11）**
 
@@ -130,6 +140,7 @@
 | `cc.panel.roaster.heat` | 火力 | Heat |
 | `cc.panel.roaster.heat_value` | {0} 档 · {1} | Level {0} · {1} |
 | `cc.panel.roaster.progress` | 进度 | Progress |
+| `cc.panel.progress_label` | {0} / {1} s | {0} / {1} s |
 | `cc.panel.roaster.remain` | 剩余 | Left |
 | `cc.panel.roaster.phase_dehydrate` | 脱水 | Drying |
 | `cc.panel.roaster.phase_crack1` | 一爆 | First crack |
@@ -278,6 +289,52 @@
 | `cc.upgrade.cc_grinder.subtitle` | 需先解锁烘焙机 | Requires the roaster |
 | `cc.upgrade.cc_brewer.title` | 咖啡机 | Coffee Brewer |
 | `cc.upgrade.cc_brewer.subtitle` | 需先解锁研磨机 | Requires the grinder |
+| `cc.upgrade.tab` | 咖啡工艺 | Coffee Craft |
+| `cc.upgrade.bought` | 已解锁 | Unlocked |
+
+- `cc.upgrade.bought` 由三台上架共用（`AddNetworkUpgrade` 的 `alreadyBought`）。
+- `cc.upgrade.tab` 用 `ModHelper.SetNetworkTabLabel(tab, Func<string>)` 注册（闭包，切语言即时生效）；
+  不注册的话 `NetworkUpgrade.GetTabLabel` 会把 tab 字符串**原样**显示，而且三台会落到原版的 Basic 页签里。
+- 上架面板那一列**不放数值**（价格由 A 算），只放名字与前置关系。
+
+### 3.8 按钮说明（悬停，8）
+
+条件不满足时按钮锁定，鼠标悬停显示原因（`MachineryButton.SetDescription`）。**一句话，只说缺什么。**
+
+| 键 | zh | en |
+|---|---|---|
+| `cc.tooltip.roaster.no_pulp` | 浆瓶内没有可烘焙的浆 | No pulp to roast |
+| `cc.tooltip.roaster.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
+| `cc.tooltip.grinder.right_not_empty` | 右槽需要空瓶 | The right slot needs an empty bottle |
+| `cc.tooltip.grinder.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
+| `cc.tooltip.grinder.zero_dose` | 剂量为 0，请先设定时间 | Dose is zero; set a duration first |
+| `cc.tooltip.brewer.not_pulp` | 浆瓶内不是咖啡浆 | The pulp slot does not hold coffee pulp |
+| `cc.tooltip.brewer.not_water` | 水槽内须为水 | The water slot needs water |
+| `cc.tooltip.brewer.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
+
+> 料不对（空瓶、混液、浆太少）**不锁按钮**，让它干烧并走 §3.5 的状态提示——这是 B§3.4 / G§7.3 的分界线：
+> 料的问题让它响，机器没准备好才锁。
+
+### 3.9 弹窗（2）
+
+水质低于准入线时，放水那一刻弹一次（`GenericConfirmationUIManager.OpenPanelSingleButton`，只有正文与按钮，没有标题）。
+
+| 键 | zh | en |
+|---|---|---|
+| `cc.dialog.dirty_water.body` | 水质 {0} %，低于 80 %，本机不予开工。换一瓶水后再试。 | Water quality is {0} %, below 80 %. The machine will not run. Replace the water and try again. |
+| `cc.dialog.dirty_water.ok` | 知道了 | Understood |
+
+### 3.10 不进 UI 的内部标签
+
+下面四个键是**逻辑标记**，不要接进任何显示：物品工具提示不渲染任意标签（`GameItemElement` 只认它自己那几个），
+所以它们不会漏到玩家眼前；但如果哪天为了显示品质而自己拼字符串，记住**品质走估价**，不要印 `CC_QUALITY`。
+
+| 键 | 用途 |
+|---|---|
+| `CC_GRIND` | 研磨度 |
+| `CC_DOSE` | 浆量 |
+| `CC_QUALITY` | 评分（0–100） |
+| `CC_ROAST` | 烘焙档（区域加价用） |
 
 ## 4. 长度与排版
 
@@ -290,6 +347,8 @@
 | 读数行（`Status` 的右侧） | 二十二字 | 44 字符 | 减小数位（§4.2） |
 | 机器 `desc`（上架面板） | 34 字/行 × 2 行 | 68 字符/行 × 2 行 | 删从句 |
 | 手册正文一行 | 30 字 | 60 字符 | 拆成两条键 |
+| 按钮悬停说明 | 20 字 | 40 字符 | 只留缺的那一项 |
+| 弹窗正文 | 60 字/行 × 2 行 | 60 字符/行 × 2 行 | 正文只说原因与做法 |
 
 ### 4.2 数字
 
@@ -350,6 +409,8 @@
 5. 液体 `displayName`：注册时取一次。
 6. 机器上架：`AddNetworkUpgrade` 的 `title` / `description` / `subtitleLabel` 传闭包，不要传死字符串。
 7. 手册：paper JSON 用 `loc` 字段（`PaperUI.ResolveText` 会自动走模组 CSV），**不要**把中文写进 `text`。
+8. 上架页签：`SetNetworkTabLabel("coffee", () => Text.Get("cc.upgrade.tab"))`。
+9. 进度条标签：三个 `MachineryProgressBar` 共用 `cc.panel.progress_label`（`{0} / {1} s`），不要各写一套。
 8. 切语言测一遍：面板（立即变）→ 物品名（重进存档）→ 液体名（重进游戏）→ 手册（立即变）。
 
 ---
@@ -385,3 +446,20 @@
 1. 面板「水」改成**水质**——它读的是 `GetWaterPurity`，和「水量」滑条是两行，不能都叫「水」。
 2. 手册第一页原写「三道工序」却又列了四步（搅拌 + 三台机器）；改成「烘焙、研磨、萃取三道工序」，搅拌单独说明。
 3. 术语表把「浆占比 / 浓度 / 强度」三者的中文定死：面板叫**浆占比**，一杯的叫**浓度**，英文分别是 pulp share / strength。
+
+### v3（2026-11-29，补缺项）
+
+上一版只覆盖了「面板 + 物品 + 手册」，漏掉三类同样是玩家看得到的文本。补的依据都在反编译里：
+
+| 补的类别 | 数量 | 依据 |
+|---|---|---|
+| 机器物品的 `short` / `flavor` | +6 | `GameItemElement` 的工具提示会渲染 `shortDescription`（白字）与 `flavorText`（灰斜体），机器也是物品 |
+| 按钮悬停说明 `cc.tooltip.*` | +8 | `MachineryButton.SetDescription` 的 `description` 会走 `RichTextBuilder` 显示；R/G/B §7 都写了「条件不满足时 SetDescription 说明缺什么」 |
+| 确认弹窗 `cc.dialog.*` | +2 | `GenericConfirmationUIManager.OpenPanelSingleButton(bodyText, confirmText)`——只有正文与按钮，没有标题 |
+| 上架「已解锁」`cc.upgrade.bought` | +1 | `ModHelper.AddNetworkUpgrade` 的 `alreadyBought` 参数 |
+| 上架页签名 `cc.upgrade.tab` | +1 | `NetworkUpgrade.GetTabLabel`：查不到 `network_ui_tab_*` 就把 tab 字符串原样显示；别名要用 `ModHelper.SetNetworkTabLabel` 注册 |
+| 进度条标签 `cc.panel.progress_label` | +1 | 三台都用 `MachineryProgressBar` + `MachineryText` 标签，格式必须统一 |
+| 内部标签不进 UI | 说明 | `GameItemElement` 不渲染任意标签，`CC_*` 不会漏到玩家眼前 |
+
+**口径提醒**：`desc`（上架描述）与 `short`（物品一行）是两段不同的文字，不要复制粘贴；
+机器名/副标题/描述/短描述/风味 = 五段，物品 = 三段（name / desc / flavor）。
