@@ -33,8 +33,8 @@
 18. 咖啡机 **0 个模块** → 水量滑条灰着、水量固定 30 ml；**1 个** → 水量可调；**2 个** → 连续萃取不再灰。
 19. 把化学模块插进去之后**拔不出来**（拖它会提示"卡住"，要「模块抽取器·高级」）——这是原版规矩，不是 bug。
 20. **浆与浆之间只能往上转化**（R§3.3.2）：生浆能烘成任意档；浅 → 中/深/焦；中 → 深/焦；深 → 焦；
-    焦进机器后「开始」灰着并提示「已经是焦浆，回不来了」；把深烘浆只烤到 30 % → 状态行写「没有变化：还是深烘咖啡浆」，
-    瓶里仍是 20 ml 深烘（不会掉回浅烘）。
+    焦浆照常能按开始，出来还是焦（面板先提示「焦浆再烘也不会变」）；
+    把深烘浆只烤到 30 % → 状态行写「没有变化：还是深烘咖啡浆」，瓶里仍是 20 ml 深烘（不会掉回浅烘）。
 
 > **哪几条 AI 能自己断言**：第 3–6 条与第 20 条的「档位 + 体积 + 水不动 + 方向表」由「自检：烘焙机」（§3）覆盖；
 > 灯色、爆音密度、手感只能人看。
@@ -101,14 +101,14 @@ RESULT       PASS
 
 ### 2.2 烘焙机自检的报告长什么样
 
-「自检：烘焙机」灌 **20 ml 生浆 + 100 ml 水**、插 2 个模块、把火力拨到 5 档（一炉 2.5 s），连跑**八炉 + 一次拒绝开始**：
-前四炉从生浆走到四档，后四炉测 R§3.3.2 的转化方向（中→深、深 30 % 不变、混合瓶合并、生浆与熟浆不足 25 % 原样退回），
-最后放一瓶焦浆看「开始」是否被拒。每炉都对四件事：只有期望的那一种浆、浆合计仍是 20 ml、水仍是 100 ml、`CC_ROAST` 对得上。
+「自检：烘焙机」灌 **20 ml 生浆 + 100 ml 水**、插 2 个模块、把火力拨到 5 档（一炉 2.5 s），连跑**十炉**：
+前四炉从生浆走到四档，后面测 R§3.3.2 的转化方向（中→深、深 30 % 不变、混合瓶合并、生浆与熟浆不足 25 % 原样退回、
+焦瓶照常烘、焦+生合并成焦）。每炉都对四件事：只有期望的那一种浆、浆合计仍是 20 ml、水仍是 100 ml、`CC_ROAST` 对得上。
 带 `refill` 的行是自检在换炉前把瓶子重灌成新的输入（真实玩家靠拖瓶子，测试只能改标签）；每炉前还会把电池充满
-（一炉扣 12，八炉会超过一块电池）。一份通过的报告：
+（一炉扣 12，十炉会超过一块电池）。一份通过的报告：
 
 ```text
-cc_roaster selftest @ 2026-11-29 23:42:26
+cc_roaster selftest @ 2026-11-29 23:51:28
 spawn       ok     cc_roaster
 fill        ok     coffee_mush=20.0 ml, water=100.0 ml (expected 20 + 100)
 place       ok     battery=ok bottle=ok
@@ -138,7 +138,11 @@ refill cc_dark ok     20.0 ml pulp, 1 phase(s)
 case dark->noop ok     ok 20.0 ml of it, no other pulp, pulp total 20.0 ml, water 100.0 ml kept
 case dark->noop tag ok     CC_ROAST=2
 refill cc_burnt ok     20.0 ml pulp, 1 phase(s)
-burnt refused ok     start disabled: 已经是焦浆，回不来了（只能卖掉或丢掉）
+case burnt->burnt ok     ok 20.0 ml of it, no other pulp, pulp total 20.0 ml, water 100.0 ml kept
+case burnt->burnt tag ok     CC_ROAST=3
+refill cc_burnt ok     20.0 ml pulp, 2 phase(s)
+case mix-burnt->burnt ok     ok 20.0 ml of it, no other pulp, pulp total 20.0 ml, water 100.0 ml kept
+case mix-burnt->burnt tag ok     CC_ROAST=3
 RESULT       PASS
 ```
 
@@ -150,7 +154,7 @@ RESULT       PASS
 | `dark->dark` | 只烤到 31 %（时间只够浅烘），但地板是深烘 → **仍是 `cc_dark`**：回炉不会掉档（R§3.3.2 第 1 条） |
 | `refill ... 2 phase(s)` | 混合瓶确实灌进了两种浆，接着那炉 `mixed->medium` 仍只出一种——合并生效 |
 | `mush->noop` / `dark->noop` | `p < 0.25` 什么都不改：一个还是生浆（`CC_ROAST=-1`）、一个还是深烘（`CC_ROAST=2`） |
-| `burnt refused` | 焦浆按不了开始，而且给的是 `cc.tooltip.roaster.already_burnt` 那句（不是「没浆」） |
+| `burnt->burnt` / `mix-burnt->burnt` | 焦浆照样能按开始（没被拦），出来还是焦；`refill ... 2 phase(s)` 那炉是「焦 + 生」，烘完整瓶合并成焦 |
 
 `mush->burnt` 与 `dark->dark` 这两炉最容易看出回归：前者要是停在 80 % 而不是自动结束，说明自动结束点没跟着 `1 − s`；
 后者要是变成 `cc_light`，说明地板 `max(时间档, 现有档)` 被删了。
@@ -163,7 +167,7 @@ RESULT       PASS
 |---|---|---|
 | 调试菜单 → Spawn → 技术验证机 | 生成一台测试机到玩家背包 | 每次改完机器骨架 |
 | 调试菜单 → Spawn → **自检：技术验证机** | 一键跑完 M0 冒烟并写 `selftest.txt`（§2.1） | 每次改完机器骨架与模块仓，**AI 复跑也走这条** |
-| 调试菜单 → Spawn → **自检：烘焙机** | 灌 20 ml 生浆 + 100 ml 水、插 2 个模块、5 档连跑**八炉 + 一次拒绝开始**：四档、中→深、深 30 % 不变、混合瓶合并、生浆/熟浆不足 25 % 原样退回、焦瓶被拒；每炉都对档位、浆体积、水、标签，写 `roastselftest.txt` | 每次改时间轴 / 换相 / 转化方向之后 |
+| 调试菜单 → Spawn → **自检：烘焙机** | 灌 20 ml 生浆 + 100 ml 水、插 2 个模块、5 档连跑**十炉**：四档、中→深、深 30 % 不变、混合瓶合并、生浆/熟浆不足 25 % 原样退回、焦瓶照常烘、焦+生合并成焦；每炉都对档位、浆体积、水、标签，写 `roastselftest.txt` | 每次改时间轴 / 换相 / 转化方向之后 |
 | 日志里的 `postfix fired (n/3)` | 每个 Harmony 补丁在一局里**前三次无条件打一行**，之后只在真的清掉了标签时出声 | 确认补丁挂上了（玩家平时倒水不该刷屏） |
 | 日志里的 `probe refused: <原因>` | 按钮被拒时把原因写进日志 | 面板说一套、日志说另一套时，以日志为准 |
 | `scripts/check_strings.py` | 键集/占位符/长度/JSON 引用，改完文案就跑 | 每次动 CSV 或附录 C |

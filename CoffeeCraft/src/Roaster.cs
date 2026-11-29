@@ -352,8 +352,8 @@ namespace CoffeeCraft
                 string problem = Problem();
                 start.SetDisabled(problem != null);
                 start.SetDescription(problem);
-                // 空着、没电、焦浆三种卡点在面板上直接说清（K-73）。
-                SetLine(message ?? problem ?? "");
+                // 空着、没电两种卡点在面板上直接说清（K-73）；焦浆不拦，只先提一句。
+                SetLine(message ?? problem ?? Hint());
             }
 
             /// <summary>现在按「开始」会卡在哪；null = 可以开始（R§3.1）。</summary>
@@ -363,11 +363,6 @@ namespace CoffeeCraft
                 if (pulp == null || Liquids.PulpAmount(pulp) <= 0)
                 {
                     return Text.Get("cc.tooltip.roaster.no_pulp");
-                }
-                if (Liquids.RoastLevelMax(pulp) >= Liquids.RoastIds.Length - 1)
-                {
-                    // 焦浆是终点：回炉也只会更焦，不如直接拦住（K-75）。
-                    return Text.Get("cc.tooltip.roaster.already_burnt");
                 }
                 GameItem cell = battery.childItem;
                 if (cell == null)
@@ -676,6 +671,22 @@ namespace CoffeeCraft
                 {
                     CoffeeCraftMod.Log.Warning("container refresh after roast threw: " + e.Message);
                 }
+            }
+
+            /// <summary>
+            /// 不拦但该说一句：瓶里最高档已经是焦，再烘也不会变（K-75）。
+            /// 只提示，**不**禁用按钮——玩家想白烧一炉也随他。
+            /// </summary>
+            private string Hint()
+            {
+                GameItem pulp = bottle.childItem;
+                if (pulp == null || Liquids.PulpAmount(pulp) <= 0)
+                {
+                    return "";
+                }
+                return Liquids.RoastLevelMax(pulp) >= Liquids.RoastIds.Length - 1
+                    ? Text.Get("cc.status.roaster.already_burnt")
+                    : "";
             }
 
             // ── 面板小工具 ─────────────────────────────────────────────

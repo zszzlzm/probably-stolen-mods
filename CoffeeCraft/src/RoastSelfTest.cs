@@ -13,12 +13,12 @@ namespace CoffeeCraft
     /// * 一瓶里永远只有一种 `cc_*`（研磨机「恰好一种」判据靠它）；
     /// * 自动结束走的是「显示烘焦点」而不是 100 %（A§3.2）。
     ///
-    /// 后五炉专测**浆与浆之间的转化**（K-75：回炉只能往上走，焦浆是终点）：
+    /// 后六炉专测**浆与浆之间的转化**（K-75：回炉只能往上走，焦是终点但不拦）：
     /// * `cc_medium → cc_dark`：整瓶熟浆回炉，往上换一档；
     /// * 深烘只烤到 30 %：时间只够浅烘，但地板是深烘 → **仍是深烘**，掉不回去；
     /// * `cc_light 12 ml + coffee_mush 8 ml`：混合瓶合并成同一档，合计仍是 20 ml；
     /// * `p < 0.25`：生浆与熟浆都原样退回，连 `CC_ROAST` 都不动；
-    /// * 最后放一瓶 `cc_burnt`：按「开始」必须被拒（焦浆换不成任何东西）。
+    /// * 焦浆照常能按开始，出来还是焦；焦 + 生混一起时，生浆被并到焦。
     ///
     /// 瓶里另外常驻 100 ml 水——每炉都验它一分不少，证明换相只碰「浆」这一相（R§2）。
     ///
@@ -109,7 +109,14 @@ namespace CoffeeCraft
             new Case("mush->noop", 0.10f, Liquids.VanillaPulp, false,
                 new Fill(new[] { 20f }, Liquids.VanillaPulp)),
             new Case("dark->noop", 0.10f, Liquids.Dark, false,
-                new Fill(new[] { 20f }, Liquids.Dark))
+                new Fill(new[] { 20f }, Liquids.Dark)),
+
+            // ⑥ 焦是终点但不拦：照常能按开始，只是出来还是焦（K-75）
+            new Case("burnt->burnt", 0.30f, Liquids.Burnt, false,
+                new Fill(new[] { 20f }, Liquids.Burnt)),
+            // ⑦ 焦 + 生：生浆被并到焦，焦本身不变，出来整瓶焦
+            new Case("mix-burnt->burnt", 0.55f, Liquids.Burnt, false,
+                new Fill(new[] { 10f, 10f }, Liquids.Burnt, Liquids.VanillaPulp))
         };
 
         private static readonly List<string> lines = new List<string>();
@@ -201,7 +208,6 @@ namespace CoffeeCraft
                 if (index >= cases.Length)
                 {
                     Tick.Remove(watch);
-                    CheckBurntRefused(bottle, run);
                     Flush();
                     return;
                 }
@@ -340,28 +346,6 @@ namespace CoffeeCraft
             }
             int max = cell.GetTagReadonly("power_source_item_max_energy").GetInt();
             PowerHelper.SetPowerSourceAt(cell, max > 0 ? max : 100);
-        }
-
-        /// <summary>焦浆是终点：放进烘焙机按「开始」必须被拒（K-75）。</summary>
-        private static void CheckBurntRefused(GameItem bottle, Roaster.RoastRun run)
-        {
-            Prepare(bottle, new Fill(new[] { 20f }, Liquids.Burnt));
-            string problem = run.Problem();
-            if (string.IsNullOrEmpty(problem))
-            {
-                Fail("burnt refused: Problem() was null, a burnt bottle must not start");
-            }
-            else
-            {
-                Ok("burnt refused", "start disabled: " + problem);
-            }
-
-            run.Start();
-            if (run.IsRunning)
-            {
-                Fail("burnt refused: Start() actually began roasting");
-                run.Stop();
-            }
         }
 
         /// <summary>把瓶子里的浆清空，换成本炉的输入（水不动，`CC_ROAST` 跟浆走）。</summary>
