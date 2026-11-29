@@ -263,10 +263,10 @@ d = 剂量滑条：下限 = min(该档标准剂量, 瓶内浆量)，上限 = min
 | 文件 | 尺寸 | 内容 |
 |---|---|---|
 | `cc_bean_green.png` | 16×16 | 生豆（替换原版豆外观，青绿） |
-| `cc_coffee.png` | 16×32 | 咖啡成品（已落盘：11 色、判格 1×2；原版 `water_ration_small` 去掉水滴、把原版豆的一颗豆（`coffee_bean` 裁 (3,1)-(9,8)）贴进标签窗、水滴下面的青条改成 `cc_light`；脚本 `scripts/make_coffee_item.py`） |
-| `cc_roaster.png` | 48×64 | 烘焙机（已落盘：16 色、alpha 0/3/255、游戏判格 12/12；脚本 `scripts/draw_roaster.py`，自检 `scripts/check_roaster.py`） |
-| `cc_grinder.png` | 32×48 | 研磨机（已落盘：16 色、alpha 0/3/255、游戏判格 6/6；按实物照片画，竹木盖 + 黑胶风箱 + 刻度环 + 拉丝铝机身 + 出粉口 + 叮叮杯（杯里压粉锤）+ 木桩 + 银底盘；脚本 `scripts/draw_grinder.py`，自检 `scripts/check_grinder.py`） |
-| `cc_brewer.png` | 48×64 | 咖啡机（已落盘：14 色、alpha 0/3/255、游戏判格 12/12；按实物照片画，玻璃水箱 + 5 个按键 + 镀铬冲煮头 + 压力表/旋钮 + 接水盘格栅 + 底盘；手柄与蒸汽/热水两根竖杆不画——游戏里没用途，实物上也是分开的两件；脚本 `scripts/draw_brewer.py`，自检 `scripts/check_brewer.py`） |
+| `cc_coffee.png` | 16×32 | 咖啡成品（已落盘：10 色、判格 1×2；原版 `water_ration_small` 去掉水滴、把原版豆的一颗豆（`coffee_bean` 裁 (3,1)-(9,8)）贴进标签窗、水滴下面的青条改成 `cc_light`；脚本 `scripts/make_coffee_item.py`） |
+| `cc_roaster.png` | 48×64 | 烘焙机（已落盘：16 色、alpha 3/255、游戏判格 12/12；脚本 `scripts/draw_roaster.py`，自检 `scripts/check_roaster.py`） |
+| `cc_grinder.png` | 32×48 | 研磨机（已落盘：16 色、alpha 3/255、游戏判格 6/6；按实物照片画，竹木盖 + 黑胶风箱 + 刻度环 + 拉丝铝机身 + 出粉口 + 叮叮杯（杯里压粉锤）+ 木桩 + 银底盘；脚本 `scripts/draw_grinder.py`，自检 `scripts/check_grinder.py`） |
+| `cc_brewer.png` | 48×64 | 咖啡机（已落盘：14 色、alpha 3/255、游戏判格 12/12；按实物照片画，玻璃水箱 + 5 个按键 + 镀铬冲煮头 + 压力表/旋钮 + 接水盘格栅 + 底盘；手柄与蒸汽/热水两根竖杆不画——游戏里没用途，实物上也是分开的两件；脚本 `scripts/draw_brewer.py`，自检 `scripts/check_brewer.py`） |
 | `cc_book.png` | 32×48 | 手册封面（已落盘：10 色、判格 2×3；原版 `book2` 只改 3 个封面色 → `cc_medium` / `cc_light` / 中间色，标签与描边保持原版；脚本 `scripts/make_book_item.py`） |
 | ~~`Textures/Paper/cc_book_page.png`~~ | 314×402 | **不用画**：直接拿原版 `notebook_manual` 当纸张底图 |
 
@@ -355,7 +355,7 @@ d = 剂量滑条：下限 = min(该档标准剂量, 瓶内浆量)，上限 = min
 | [A · 数值与公式](APPENDIX_A_balance.md) | 液体常量、机器参数、时间轴、研磨对照表、品质算例、经济闭环、可调旋钮、单位口径 | ✅ 已写 |
 | B · 交互与面板规格 | 三台机器的槽位/控件清单、按钮状态机、错误提示条件、刷新频率 | 待写 |
 | C · 文案与本地化 | 4 种液体 + 3 台机器 + 2 物品 + 手册正文 + 全部状态提示（中/英） | 待写 |
-| D · 美术与音效 | 每张贴图的格数/像素/调色板、面板指示灯规格、15 个音效的剪辑参数 | 待写 |
+| [D · 美术与音效](APPENDIX_D_art_audio.md) | 每张贴图的格数/像素/调色板、面板指示灯规格、15 个音效的剪辑参数 | ✅ 已写 |
 | E · 技术实现 | 液体注册骨架、tick 设计、标签与存档、面板刷新、定价钩子、Harmony 清单 | 待写 |
 | F · 测试与验收 | 分阶段测试用例（含边界：倒空、混液、满瓶、读档、卸载、多机并发）、调试手段 | 待写 |
 | G · 兼容矩阵 | 与 Space Coffee / Coffee Delight / ChemX / RealtimeFurnace / 原版机器 的逐条共存说明 | 待写 |

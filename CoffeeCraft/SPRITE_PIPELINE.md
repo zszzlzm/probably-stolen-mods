@@ -74,9 +74,9 @@
 
 | 文件 | 尺寸 | 色数 | alpha | 判格 | 脚本 / 自检 |
 |---|---|---|---|---|---|
-| cc_roaster.png | 48×64 | 16 | 0/3/255 | 12/12 | draw_roaster.py / check_roaster.py |
-| cc_grinder.png | 32×48 | 16 | 0/3/255 | 6/6 | draw_grinder.py / check_grinder.py |
-| cc_brewer.png | 48×64 | 14 | 0/3/255 | 12/12 | draw_brewer.py / check_brewer.py |
+| cc_roaster.png | 48×64 | 16 | 3/255 | 12/12 | draw_roaster.py / check_roaster.py |
+| cc_grinder.png | 32×48 | 16 | 3/255 | 6/6 | draw_grinder.py / check_grinder.py |
+| cc_brewer.png | 48×64 | 14 | 3/255 | 12/12 | draw_brewer.py / check_brewer.py |
 
 ## 8. 下次开工清单
 
