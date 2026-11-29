@@ -14,7 +14,7 @@
 | L2 | 怎么做 | `SPEC_roaster.md` / `SPEC_grinder.md` / `SPEC_brewer.md` / `SPRITE_PIPELINE.md` | **R** / **G** / **B** / **S** | 动手实现、实现中查分支 |
 | L3 | 多少 / 为什么 | `APPENDIX_A_balance.md` / `APPENDIX_D_art_audio.md` / `APPENDIX_E_tech.md` / `APPENDIX_F_testing.md` / `DECISIONS.md` | **A** / **D** / **E** / **F** / **K** | 查数字、复现素材、查接口、验收、查理由 |
 
-六份附录到这里全齐了。
+还欠的是 B（交互与面板规格，现散在 R§7 / G§7 / B§7）、C（文案与本地化）、G（兼容矩阵，现散在 E§5）。
 
 ## 1. 我要……去哪看
 
