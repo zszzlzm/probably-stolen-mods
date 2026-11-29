@@ -41,7 +41,12 @@ Liquid.LiquidDict = Liquid.InitLiquidDict();  // public static，重建字典
 
 - 字段取值全部在 **A§1**（唯一权威）。
 - 注册时机：`OnGameLoadedEarly`，注册后重建 `LiquidDict`；与 ChemX 共存只要 id 不撞。
-- 单位提醒：液体内部按 **0.001 ml** 存（`AddBaseWater(t, 750 * 1000)`），`SetChemContentML` 那套是浮点 ml——**只在一处转换**。
+- **幂等**：`Liquid.Liquids` 里已经有同 id 就跳过并打一行警告。重复注册会真的出事——
+  `TransferLiquid` 是遍历 `Liquid.Liquids` 逐相搬运的，同一个液体出现两次就搬两遍。
+- `isEvaporative` **保持 false**：`boilingPoint` 只当数值字段填，不调 `SetBoilingPoint`（那会顺手把
+  `isEvaporative` 设成 true）。否则蒸发器会把咖啡浆当溶剂蒸走。
+- `displayName` 是注册那一刻的快照（切语言要重进游戏，C§1.3 第五行）。
+- 单位提醒：液体内部按 **0.001 ml** 存（`AddBaseWater(t, 750 * 1000)`），`SetChemContentML` 那套是浮点 ml——**只在一处转换**（`Liquids.Ml` / `Liquids.Ul`）。
 
 ---
 
@@ -49,6 +54,15 @@ Liquid.LiquidDict = Liquid.InitLiquidDict();  // public static，重建字典
 
 原版只有两个时间源：`onCycleEndSlotItemFunc`（一天一次）和 `onOneSecondItemFunc`（一秒一次），**没有每帧回调**。
 所以三台机器都靠 mod 自建的 `MonoBehaviour` 时钟推进 `t`。完整论证与两种源的实际派发点见 **R§3.5**；G§3.5 / B§3.7 是同一套做法的复述。
+
+落地在 `src/Tick.cs`，四条约定：
+
+| 约定 | 为什么 |
+|---|---|
+| `new GameObject` + `DontDestroyOnLoad`，`Add<Tick.Driver>()` | 加载器重载场景时对象会被销毁，所以每次 `Add` 都问一遍「还活着吗」，不活就重建 |
+| 只跑**注册进来的委托**，不遍历全场物品 | 同时最多几台机器在跑，全场扫一遍既慢又容易碰到别人的物品 |
+| 回调逐个 `try`，抛异常的**当场摘掉** | 一台机器写坏了不该连坐另一台；反复抛的委托留在表里就是每帧刷日志 |
+| 反向遍历 | 委托在自己的回调里 `Remove` 自己是常态（跑完就退订） |
 
 ---
 
@@ -110,3 +124,7 @@ Liquid.LiquidDict = Liquid.InitLiquidDict();  // public static，重建字典
 | `WaterHelper.EmptyContainer` | postfix | 倒空 → 清同一批标签 | G§5.5 |
 
 > 三处都不改原版逻辑，只挂回调；其余功能走官方 API，不改原版类。
+>
+> 后两处的 `postfix` 在 `src/PourTags.cs`：只在标签**确实开着**时才写（平时倒水什么都不做），
+> `ModifyTag` 一律 `skipValidate: true`——原版正处在搬运循环里，这时候再触发一次形状/状态校验会重入库存逻辑，
+> 原版自己搬液体时也是这么传的。每个补丁在一局里前三次无条件打一行日志，用来确认它真的挂上了（F§3）。

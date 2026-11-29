@@ -168,7 +168,7 @@
 | [C · 文案与本地化](APPENDIX_C_localization.md) | 4 种液体 + 3 台机器 + 2 物品 + 手册正文 + 全部状态提示（中/英） | ✅ 已写（草稿 v1） |
 | [D · 美术与音效](APPENDIX_D_art_audio.md) | 每张贴图的格数/像素/调色板、面板指示灯规格、15 个音效的剪辑参数 | ✅ 已写 |
 | [E · 技术实现](APPENDIX_E_tech.md) | 关键事实、液体注册骨架、API 清单、时间驱动、存档、兼容性、Harmony 清单 | ✅ 已写 |
-| [F · 测试与验收](APPENDIX_F_testing.md) | 游戏内验收清单（15 条）；分阶段用例与边界待补 | 🟡 一半 |
+| [F · 测试与验收](APPENDIX_F_testing.md) | 游戏内验收清单（15 条）+ M0 冒烟六步 + 调试手段；分阶段用例与边界待补 | 🟡 一半 |
 | G · 兼容矩阵 | 与 Space Coffee / Coffee Delight / ChemX / RealtimeFurnace / 原版机器 的逐条共存说明 | 待写（现散在 E§5） |
 | [K · 决策台账](DECISIONS.md) | 67 条决定的编号、内容、理由、替代方案（原三份 SPEC 的 §9/§10） | ✅ 已写 |
 

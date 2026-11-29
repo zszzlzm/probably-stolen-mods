@@ -1,7 +1,15 @@
+using System;
+
 namespace CoffeeCraft
 {
     /// <summary>
-    /// 入口。加载器会对本程序集跑 harmony.PatchAll，所以 BeanRecolorPatch 不用在这里注册。
+    /// 入口。加载器会对本程序集跑 harmony.PatchAll，所以 BeanRecolor 和 PourTags 里
+    /// 那几个 patch 不用在这里注册。
+    ///
+    /// 三件事按顺序发生，顺序不能换：
+    /// 1. <c>OnModItemDirectoryInit</c> —— 物品目录初始化时把 id 登记进去（早于任何取物品）；
+    /// 2. <c>OnGameLoadedEarly</c>    —— 注册液体 + 起时钟（此时本地化已读入，displayName 才有译文）；
+    /// 3. <c>OnModAssetsLoaded</c>    —— 贴图/音效加载完，再挂调试菜单。
     /// </summary>
     public sealed class CoffeeCraftMod : IMod
     {
@@ -9,19 +17,85 @@ namespace CoffeeCraft
 
         internal static ModLog Log;
 
+        private static bool hooksInstalled;
+        private static bool debugRegistered;
+
         public void Init(ModManifest manifest)
         {
             Log = new ModLog(manifest);
+            ModHook.OnModItemDirectoryInit += OnItemDirectoryInit;
             Log.Log("Initialized");
         }
 
         public void OnEnable()
         {
-            Log.Log("Enabled: vanilla coffee beans now use the green (unroasted) sprite");
+            if (!hooksInstalled)
+            {
+                hooksInstalled = true;
+                ModHook.OnGameLoadedEarly += OnGameLoadedEarly;
+                ModHook.OnModAssetsLoaded += OnModAssetsLoaded;
+            }
+            Log.Log("Enabled: vanilla coffee beans use the green (unroasted) sprite; coffee pulp exists as 4 liquids");
         }
 
         public void OnDisable()
         {
+            ModHook.OnModItemDirectoryInit -= OnItemDirectoryInit;
+            if (hooksInstalled)
+            {
+                hooksInstalled = false;
+                ModHook.OnGameLoadedEarly -= OnGameLoadedEarly;
+                ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
+            }
+            ModHelper.RemoveDebugFunctions(ModId);
+            debugRegistered = false;
+        }
+
+        private static void OnItemDirectoryInit(ModItemDirectory directory)
+        {
+            if (directory == null)
+            {
+                return;
+            }
+            // M0 只有探针。三台真机器在 M1–M3 里各自登记进来。
+            directory.Add(ProbeMachine.ItemId, ProbeMachine.Create);
+            Log.Log("registered item ids: " + ProbeMachine.ItemId);
+        }
+
+        private static void OnGameLoadedEarly()
+        {
+            Liquids.Register();
+            Tick.Ensure();
+        }
+
+        private static void OnModAssetsLoaded(LoadedMod mod)
+        {
+            if (mod == null || mod.Manifest == null || mod.Manifest.ID != ModId || debugRegistered)
+            {
+                return;
+            }
+            debugRegistered = true;
+            try
+            {
+                ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
+                    Text.Get("cc.probe.name"), SpawnProbe, true);
+            }
+            catch (Exception e)
+            {
+                Log.Warning("could not add the debug spawn button: " + e.Message);
+            }
+        }
+
+        private static void SpawnProbe()
+        {
+            GameItem item = ModHelper.SpawnItem(ProbeMachine.ItemId);
+            if (item == null)
+            {
+                Log.Error("could not create " + ProbeMachine.ItemId);
+                return;
+            }
+            ModHelper.MoveItemToInventory(ModHelper.SetItemOwnerShip(item, true));
+            Log.Log("spawned " + ProbeMachine.ItemId + " into the player inventory");
         }
     }
 }

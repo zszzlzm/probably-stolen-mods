@@ -4,7 +4,7 @@
 > **L3 ·「多少 / 为什么」** — 这一份是**所有玩家可见文字**的唯一权威：键名、中英对照、长度上限、术语表。
 > 数值看 [A](APPENDIX_A_balance.md)，界面控件看 [R](SPEC_roaster.md) / [G](SPEC_grinder.md) / [B](SPEC_brewer.md) §7，素材看 [D](APPENDIX_D_art_audio.md)。
 
-**状态：v4 · 已落盘（2026-11-29）**。`mod/Localization/{zh,en}.csv` 已生成（各 138 条），
+**状态：v5 · 已落盘（2026-11-29）**。`mod/Localization/{zh,en}.csv` 已生成（各 155 条），
 由 `scripts/make_localization.py` 从本文件 §3 生成；**从此刻起 CSV 是权威**，本文件退化为
 「为什么这么写 + 术语表 + 生成脚本的输入」。改文案改 CSV，改完跑 `scripts/check_strings.py`
 （它会同时核对 CSV 与本文档、占位符、长度）。
@@ -73,6 +73,7 @@
 | 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 八 |
 | 弹窗 | `cc.dialog.dirty_water.body` / `.ok` | 二 |
 | 上架 | `cc.upgrade.cc_roaster.title` / `.subtitle` / `cc.upgrade.tab` / `cc.upgrade.bought` | 六 + 二 |
+| 调试机 | `cc.probe.name` … `cc.status.probe.no_power` | 十七 |
 
 ---
 
@@ -340,6 +341,35 @@
 | `CC_QUALITY` | 评分（0–100） |
 | `CC_ROAST` | 烘焙档（区域加价用） |
 
+### 3.11 调试机（17）
+
+技术验证机 `cc_probe` 的文字在附录 F §1 最后一条才有存在感：它只在调试菜单里生成，
+不上架、不进配方，但它是玩家真能看见的一台机器（地上摆着、工具提示能看、面板能开），所以照样要走 CSV。
+
+| 键 | zh | en |
+|---|---|---|
+| `cc.probe.name` | 技术验证机 | Test Bench |
+| `cc.probe.desc` | 调试用：两只容器槽，把左瓶的液体搬进右瓶。不参与玩法。 | Debug only: two container slots; moves liquid from the left bottle into the right one. Not part of the game. |
+| `cc.probe.flavor` | 一块拆掉外壳的电路板，只用来确认这套机器结构真的能跑。 | A bare circuit board with the shell removed. It exists only to confirm that this machine structure really runs. |
+| `cc.panel.probe.left` | 左槽 | Left |
+| `cc.panel.probe.right` | 右槽 | Right |
+| `cc.panel.probe.control` | 控制 | Control |
+| `cc.panel.probe.status` | 状态 | Status |
+| `cc.panel.probe.progress` | 进度 | Progress |
+| `cc.panel.probe.transfer` | 转移 | Transfer |
+| `cc.panel.probe.volumes` | 左 {0} ml · 右 {1} ml | Left {0} ml · Right {1} ml |
+| `cc.status.probe.idle` | 待机 | Idle |
+| `cc.status.probe.running` | 转移中 | Moving |
+| `cc.status.probe.done` | 已转移 {0} ml | Moved {0} ml |
+| `cc.status.probe.empty` | 左槽没有可转移的液体 | Nothing to move on the left |
+| `cc.status.probe.no_bottle` | 两侧各需要一只瓶子 | Both slots need a bottle |
+| `cc.status.probe.blocked` | 右槽装不下 | The right slot has no room |
+| `cc.status.probe.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
+
+- 状态行只有一条，优先级：**动作结果 > 当前卡点 > 待机**（`ProbeMachine` 里那个 `message` 字段）。
+  所以「已转移 12.3 ml」不会被随后的槽位刷新顶掉，直到玩家换了瓶子。
+- 移走调试机时把这 17 条连同 CSV 一起删，`check_strings.py` 会同时报出来，不会漏。
+
 ## 4. 长度与排版
 
 ### 4.1 上限（面板一行放得下，**待实测校准**）
@@ -481,3 +511,17 @@
 | `mod/manifest.xml` | `<Description>` 从 v0 的生豆文案改成三台机器的一句话介绍（中英） |
 
 新增两个脚本：`scripts/make_localization.py`（生成）、`scripts/check_strings.py`（键集/占位符/长度/JSON 引用检查）。
+
+### v5（2026-11-29，M0 调试机）
+
+M0 的技术验证机 `cc_probe` 是玩家能看见的一台机器（调试菜单生成），它的文字也得走 CSV，
+于是补 §3.11 的 17 条，CSV 从 138 条涨到 155 条。
+
+| 组 | 条数 | 键 |
+|---|---|---|
+| 机器本身 | 3 | `cc.probe.name` / `.desc` / `.flavor` |
+| 面板字段 | 7 | `cc.panel.probe.left` / `right` / `control` / `status` / `progress` / `transfer` / `volumes` |
+| 状态 | 7 | `cc.status.probe.idle` / `running` / `done` / `empty` / `no_bottle` / `blocked` / `no_power` |
+
+**这是唯一一组「以后可能整体删掉」的文案**：调试机撤掉时，这 17 条连 CSV 一起删，
+`check_strings.py` 的 R4 会同时把两边都报出来，不会留下孤儿键。

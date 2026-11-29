@@ -25,7 +25,7 @@ PLACE = re.compile(r'\{(\d+)(?::([^}]*))?\}')
 C_KEY = re.compile(r'`(cc\.[a-z0-9_.]+)`')
 GRIND_MARK = 'grind_1` … `_10'
 
-BTN_SUFFIX = ('_btn', '.start', '.stop', '.brew', '.grind', '.continuous', '.one', '.all')
+BTN_SUFFIX = ('_btn', '.start', '.stop', '.brew', '.grind', '.continuous', '.one', '.all', '.transfer')
 
 
 def limits_for(key):
@@ -77,8 +77,6 @@ def main():
         pb = sorted(PLACE.findall(b))
         if pa != pb:
             errs.append('R3 %s: 占位符不一致 zh=%s en=%s' % (k, pa, pb))
-        for group, lim_zh, lim_en in [((), 0, 0)]:
-            pass
         lim_zh, lim_en = limits_for(k)
         if len(a) > lim_zh:
             warns.append('R5 %s: 中文 %d 字 > %d（%s）' % (k, len(a), lim_zh, a[:20]))

@@ -1,0 +1,77 @@
+namespace CoffeeCraft
+{
+    /// <summary>
+    /// 模组自己写在物品上的标签。
+    ///
+    /// 两个读写的坑：
+    /// 1. <c>GetTagReadonly</c> 内部会往 modifiedState 里塞一个空标签，所以**不会返回 null**，
+    ///    没写过的标签读出来是 0 / false / 空串——不用到处判空，但也不能靠 null 判断「有没有」。
+    /// 2. 写用 <c>ModifyTag</c>（改 state），读用 <c>GetTagReadonly</c>（含继承修正）。
+    /// </summary>
+    internal static class Tags
+    {
+        /// <summary>研磨度 1–10（1 最细）。瓶子上的过程参数。</summary>
+        internal const string Grind = "CC_GRIND";
+
+        /// <summary>剂量：这次研磨搬走的**浆**量，单位 ml。</summary>
+        internal const string Dose = "CC_DOSE";
+
+        /// <summary>烘焙档：0 浅 / 1 中 / 2 深 / 3 焦（K-57）。瓶子上的过程参数。</summary>
+        internal const string Roast = "CC_ROAST";
+
+        /// <summary>成品的品质 0–100，刻在 <c>cc_coffee</c> 上。</summary>
+        internal const string Quality = "CC_QUALITY";
+
+        /// <summary>烘焙机的火力档位 1–10，记在机器上（两台各记各的）。</summary>
+        internal const string HeatSetting = "CC_HEAT_SETTING";
+
+        /// <summary>倒在瓶子上、倒进别的瓶 / 倒空时要清掉的那几个。</summary>
+        internal static readonly string[] BottleTags = { Grind, Dose, Roast };
+
+        internal static int GetInt(GameItem item, string tag)
+        {
+            return item == null ? 0 : item.GetTagReadonly(tag).GetInt();
+        }
+
+        internal static bool IsOn(GameItem item, string tag)
+        {
+            return item != null && item.GetTagReadonly(tag).IsEnabled();
+        }
+
+        internal static void SetInt(GameItem item, string tag, int value)
+        {
+            if (item == null)
+            {
+                return;
+            }
+            item.ModifyTag(tag, state => state.Enable().SetInt(value));
+        }
+
+        /// <summary>
+        /// 清掉 <see cref="BottleTags"/>。返回**真的清掉了东西**的标签名列表；
+        /// 平时倒水是空列表，所以调用方可以只在非空时打日志，不会刷屏。
+        ///
+        /// <paramref name="skipValidate"/> 给 Harmony 里用：原版 <c>TransferLiquid</c> 正在搬运中，
+        /// 这时候再触发一次形状/状态校验会重入库存逻辑，原版自己搬液体时也是传 true 的。
+        /// </summary>
+        internal static string ClearBottleTags(GameItem item, bool skipValidate = false)
+        {
+            if (item == null || !item.IsTag("LIQUID_CONTAINER_TAG"))
+            {
+                return null;
+            }
+            string cleared = null;
+            for (int i = 0; i < BottleTags.Length; i++)
+            {
+                string tag = BottleTags[i];
+                if (!item.GetTagReadonly(tag).IsEnabled())
+                {
+                    continue;
+                }
+                item.ModifyTag(tag, state => state.Disable(), skipValidate);
+                cleared = cleared == null ? tag : cleared + " " + tag;
+            }
+            return cleared;
+        }
+    }
+}
