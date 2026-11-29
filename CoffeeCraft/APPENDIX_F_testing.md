@@ -63,14 +63,15 @@
 把 `bottled_water`（750 ml，先灌满纯水）搬进 `mini_bottle`（250 ml），所以**期望值是算得出来的**：
 右瓶正好 250.0 ml 满、左瓶剩 500.0 ml，两个槽跑完要解锁。
 
-结果写进 `ModData/<modId>/selftest.txt`（路径也打进日志）。一份通过的报告长这样：
+结果写进 `ModData/<modId>/selftest.txt`（路径也打进日志）。一份通过的报告长这样（`modules` 的两个数字跟着 `Balance.ModuleSlots` 走，改了仓的大小就跟着变）：
 
 ```text
 cc_probe selftest @ 2026-11-29 22:41:07
 spawn       ok     cc_probe
 fill        ok     left=750.0 ml, right=0.0 ml (empty expected)
 place       ok     battery=ok module=ok left=ok right=ok
-modules     ok     count=1 (expected 1)
+modules     ok     count=4 (expected 4)
+module lock ok     all 4 modules carry MODULE_STUCK_TAG
 battery     ok     energy=100
 start       ok     running, slots locked=left+right
 elapsed     ok     2.01 s
@@ -113,6 +114,8 @@ bash scripts/deploy-when-closed.sh --now    # 游戏已关，立刻构建 + 部�
 
 脚本每隔一小段时间查一次进程，DLL 还被占用就重试；构建与拷贝交给 `scripts/build.ps1`，成功时最后一行是 `deployed -> <目录>`。**它可以挂着当后台任务跑**，游戏一关就自动写入，不必人盯着。
 
+只部署还不够：重编换了哈希，还得重签，进游戏才不会变回「未审核（已禁用）」。**整条链路（部署 + 重签 + 启动 + 判卷）用 §4 的 `scripts/test-m0.ps1`，别分两步手抄。**
+
 **AI 能做什么、不能做什么**（2026-11-29 实测）：
 
 | 能 | 不能 |
@@ -123,4 +126,52 @@ bash scripts/deploy-when-closed.sh --now    # 游戏已关，立刻构建 + 部�
 | 用自检跑数值断言 | 走完需要连续手动操作的长流程 |
 
 所以分工是：**AI 用自检跑可断言的部分，人手验证需要拖放与手感的步骤。**
+
+---
+
+## 4. 一次完整复跑（从构建到判卷）
+
+改完代码到拿到 PASS/FAIL，机器那半边全在一条命令里：
+
+```powershell
+pwsh -File scripts/test-m0.ps1
+```
+
+| # | 谁 | 做什么 | 该看到 |
+|---|---|---|---|
+| 1 | 脚本 | 查进程：游戏开着就跳过部署（DLL 被占用，覆盖必失败） | `state    : game not running -> deploy` 或 `... game running -> skip ...` |
+| 2 | 脚本 | `scripts/build.ps1` 构建 + 拷进 `Mods/CoffeeCraft` | `deployed -> <目录>` |
+| 3 | 脚本 | 调 `tools/trust_local.py` 重签 | `trusted: harness.coffee-craft`（**这一步不能省**，见下） |
+| 4 | 脚本 | 启动 `Probably Stolen.exe`（`-ViaSteam` 则走 Steam） | `launch   : …` |
+| 5 | **人** | 载入存档 → `F9` → Spawn → 「自检：技术验证机」 | 背包里出现一台机器，日志开始刷 `[CoffeeCraft]` |
+| 6 | 脚本 | 等 `ModData/harness_coffee-craft/selftest.txt` 的修改时间晚于启动时刻，打印全文并判卷 | `VERDICT  : PASS` |
+
+**为什么第 3 步不能省**：审核记录是**哈希**（`tools/trust_local.py` 算的 `combinedHash`），每次重编都换。只部署不重签，进游戏看到的就是「未审核（已禁用）」，跟改坏了长得一模一样——这是最容易浪费半小时的坑。
+
+退出码就是结论：`0` PASS / `1` FAIL 或超时 / `2` 构建或重签失败。**拿到 `2` 别进游戏**，进去只会看到禁用。
+
+| 参数 | 什么时候用 |
+|---|---|
+| `-NoLaunch` | 游戏已经开着，只想等报告 |
+| `-ViaSteam` | 需要走 Steam 启动时 |
+| `-TimeoutSec 60` | 只想等一分钟（默认等十五分钟） |
+
+### 4.1 报告怎么看
+
+先看最后一行 `RESULT`，再看这三组：
+
+| 组 | 行 | 失败说明什么 |
+|---|---|---|
+| 模块仓 | `modules` / `module lock` | 仓没建起来、塞的不是 `chem_module`、或 `SetupChemModuleGrid` 没挂上 |
+| 搬运 | `start` / `elapsed` / `after` | 单位换算（左减 ≠ 右增）、时钟没走、容量没截断 |
+| 锁 | `start … locked=` / `unlock` | `LockInv()` 没生效或没解开——玩家能把瓶子从运行中的机器里拔走 |
+
+超时且**一条 `[CoffeeCraft]` 都没有**：模组根本没加载。去看 `mod-audit.log` 与存档里的 `modOrder`，不要怀疑自检代码。
+
+| 现象 | 多半是 |
+|---|---|
+| 游戏里找不到「技术验证机」按钮 | 模组没启用或被判未审核 → 关游戏重跑本脚本（会重签） |
+| 点了自检却不出报告 | 点成了「技术验证机」（生成物品），要点**「自检：技术验证机」** |
+| 报告里 `count=0` | 模块仓没建出来，或塞进去的不是 `chem_module` |
+| 只有 `spawn ok` 后面全缺 | 写盘失败，看日志里打出的报告路径是否存在 |
 

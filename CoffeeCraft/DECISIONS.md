@@ -157,3 +157,4 @@
 | K-68 | M0 怎么验证 | **做一台调试机 `cc_probe`**（两只容器槽 + 电池 + 一个「转移」按钮，2 秒搬运，只用调试菜单生成）。理由：烘焙机是单槽原地换相，验证不了「双槽搬运 + 锁槽 + 每帧面板」那条链路；拿真机器试则会把 M1 的结构提前定死。撤掉只需删掉 `directory.Add` 一行（C§3.11 那 17 条文案一起删） |
 | K-69 | 模块仓 | **三台都做**，化学模块（`MODULE_TYPE_CHEM`）4×4 仓：烘焙机 `2 + 2×n` 档火力（0 个只有 1–2 档，4 个到 10 档）、研磨机 1 个解锁连续研磨、咖啡机 1 个解锁水量滑条 / 2 个解锁连续萃取。照原版加热板：`MachineBlender.SetupChemModuleGrid` + 模块插进去 `SetModuleStuck`（要抽取器才拔得出）。门槛数字在 A§2.3，实现坑在 E§8 |
 | K-70 | 手册没有风味行 | **接受**。`mod/Books/cc_manual.json` 的 `item` 块只能给 `name` + `shortDescription`（`PaperBookRegistry.CreateItem`），不带 `flavorText`；`cc.item.cc_book.flavor` 留着不显示，等哪天手册改成代码造物品再用。不在 M1 里为这一行改结构 |
+| K-71 | 改完怎么复跑 | **一条命令**：`scripts/test-m0.ps1` = 查进程 → 构建部署 → `tools/trust_local.py` 重签 → 起游戏 → 等 `selftest.txt` 新于启动时刻 → 打全文并判 PASS/FAIL（退出码 0/1/2）。理由：这三步以前每次手抄，最容易漏的是重签——审核按哈希，只部署不重签，游戏里显示「未审核（已禁用）」，和改坏了分不清。规程写在 F§4 |
