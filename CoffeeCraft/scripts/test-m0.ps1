@@ -30,11 +30,11 @@ function Test-GameRunning {
 }
 
 # ModData 下的目录名不是 modId 原样：点会变下划线（harness_coffee-craft）。
-# 别拼路径，直接找最新的 selftest.txt。
+# 别拼路径，直接找最新的那份自检报告——探针写 selftest.txt，烘焙机写 roastselftest.txt。
 function Find-Report {
     $base = Join-Path $storage 'ModData'
     if (-not (Test-Path $base)) { return $null }
-    Get-ChildItem $base -Recurse -Filter 'selftest.txt' -ErrorAction SilentlyContinue |
+    Get-ChildItem $base -Recurse -File -Include 'selftest.txt', 'roastselftest.txt' -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending |
         Select-Object -First 1
 }

@@ -271,7 +271,8 @@ Q = (45·s1 + 25·s2 + 30·s3) · 浓度系数          浓度系数 = clamp(浓
 | `HeatHalving` | 2 | 每档在上档基础上除以几 |
 | `DisplayLeadPerLevel` | 0.025 | 每档显示边界提前的进度量（见 §3.2） |
 | `FirstCrackStart` | 0.25 | 一爆起点（进度 0–1） |
-| `BurstDensityWindow` | 0.25 / 1.2 | 爆音最密 / 最疏（按一档秒数，其它档等比缩） |
+| `Crack1SparseSeconds` / `Crack1DenseSeconds` | 1.20 / 0.25 | 一爆间隔：阶段起点最疏 → 终点最密（§3.1），其它档按 `总时长 / RoastSeconds` 等比缩 |
+| `Crack2SparseSeconds` / `Crack2DenseSeconds` | 1.00 / 0.30 | 二爆间隔：同上 |
 | `PowerRoast` | 12 | 一档每次烘焙耗电 |
 | `CrackJitter` | ±20 % | 爆音间隔抖动 |
 | `HeatLevelsBase` | 2 | **没有**化学模块时的火力档数 |

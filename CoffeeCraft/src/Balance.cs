@@ -20,6 +20,14 @@ namespace CoffeeCraft
         /// <summary>一爆起点（进度 0–1）。</summary>
         internal const float FirstCrackStart = 0.25f;
 
+        /// <summary>一爆间隔：最疏 → 最密（A§3.1，按一档；其它档等比缩）。</summary>
+        internal const float Crack1SparseSeconds = 1.20f;
+        internal const float Crack1DenseSeconds = 0.25f;
+
+        /// <summary>二爆间隔：最疏 → 最密（A§3.1）。</summary>
+        internal const float Crack2SparseSeconds = 1.00f;
+        internal const float Crack2DenseSeconds = 0.30f;
+
         /// <summary>一档每次烘焙的耗电。</summary>
         internal const int PowerRoast = 12;
 

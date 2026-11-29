@@ -57,9 +57,10 @@ namespace CoffeeCraft
             {
                 return;
             }
-            // M0 只有探针。三台真机器在 M1–M3 里各自登记进来。
+            // M0 的探针先不撤（测试台），三台真机器按 M1–M3 逐个登记进来。
             directory.Add(ProbeMachine.ItemId, ProbeMachine.Create);
-            Log.Log("registered item ids: " + ProbeMachine.ItemId);
+            directory.Add(Roaster.ItemId, Roaster.Create);
+            Log.Log("registered item ids: " + ProbeMachine.ItemId + ", " + Roaster.ItemId);
         }
 
         private static void OnGameLoadedEarly()
@@ -82,6 +83,11 @@ namespace CoffeeCraft
                 // 自检：拖拽在 Unity 里没法用脚本复现（F§3），所以让游戏自己把瓶子放进槽位再跑一遍。
                 ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
                     Text.Get("cc.probe.selftest"), ProbeSelfTest.Run, true);
+                ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
+                    Text.Get("cc.machine.cc_roaster.name"), SpawnRoaster, true);
+                // M1 的四个档位边界与体积守恒：手拖做不了（F§3），让游戏自己灌浆、按开始、按结束。
+                ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
+                    Text.Get("cc.roaster.selftest"), RoastSelfTest.Run, true);
             }
             catch (Exception e)
             {
@@ -99,6 +105,18 @@ namespace CoffeeCraft
             }
             ModHelper.MoveItemToInventory(ModHelper.SetItemOwnerShip(item, true));
             Log.Log("spawned " + ProbeMachine.ItemId + " into the player inventory");
+        }
+
+        private static void SpawnRoaster()
+        {
+            GameItem item = ModHelper.SpawnItem(Roaster.ItemId);
+            if (item == null)
+            {
+                Log.Error("could not create " + Roaster.ItemId);
+                return;
+            }
+            ModHelper.MoveItemToInventory(ModHelper.SetItemOwnerShip(item, true));
+            Log.Log("spawned " + Roaster.ItemId + " into the player inventory");
         }
     }
 }

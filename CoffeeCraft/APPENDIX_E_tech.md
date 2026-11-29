@@ -127,6 +127,17 @@ Liquid.LiquidDict = Liquid.InitLiquidDict();  // public static，重建字典
 | 数模块 | **自己数仓里的子物品**：`GetBodyStorage(machine, 1)` 里 `IsTag("MODULE_TAG")` 的个数，**并且封顶在 `ModuleSlots`**（`Modules.Count` 已封顶，`Modules.RawCount` 是原样） | **不能用 `MachineBlender.GetUpgradeCount`**：它读的是 `GetBodyStorage(item, 0)`，而我们的 0 号是电池槽，永远返回 0。**第二个坑**：绕过格子碰撞强塞（自检的 `UncheckedAccept`、或别的 mod）能让仓里多于 4 个，原样喂给 `2 + 2×n` 会算出 16 档；超员时只记一行 `module bay overflow` 日志，不删玩家东西 |
 | 刷新面板 | 在同一个仓上 `onSlotAddItemEndFunc += ...` / `onSlotRemoveItemEndFunc += ...`（原版那套是 `=`，我们 `+=` 追加，不覆盖） | 模块进出后滑条上限、按钮可用性都要重算 |
 
+### 8.1 面板控件的四个坑（M1 实测）
+
+| 坑 | 表现 | 怎么办 |
+|---|---|---|
+| 控件默认**自动大写** | `MachineryText` 构造默认 `uppercase = true`，读数渲染成「40.0 S」「250.0 ML」，和附录 C 写的单位不符 | 建完立刻 `SetUppercase(false)`（`Roaster` 里的 `Lower(...)`） |
+| 面板可以**没有标题** | 浆瓶槽在 R§7 / C 里都没有文案键 | `MachineHelper.Panel(null, slot, "container")` —— 原版 `CraftingHelper` 就是这么写的，不会崩 |
+| `MachineryText.Status(label, value)` 自己拼冒号 | 传「剩余」得到「剩余: 0.00 s」 | 只能传标签，别自己加冒号 |
+| 面板**没有独立状态行** | `cc.status.roaster.*` 四个键得有地方显示 | 阶段文字那一行兼作状态行：烘焙中显示阶段，其余时候显示结果 / 卡点（`RoastRun.SetLine`） |
+
+**一个控件建了必须放进容器**（`MachineryStack` / 面板），否则它不排版也不显示——M0 的「化学模块 n / 4」就是这么消失过一次。
+
 **槽位序号是按面板顺序数出来的**（`MachineryPanelRow.GetStorage`），所以三台的排布都固定成：
 `0 电池` → `1 模块仓` → 后面的槽。电池必须在 0 号，`MachineHelper.GetBatterySlot` 硬编码读 0 号。
 

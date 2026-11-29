@@ -4,7 +4,7 @@
 > **L3 ·「多少 / 为什么」** — 这一份是**所有玩家可见文字**的唯一权威：键名、中英对照、长度上限、术语表。
 > 数值看 [A](APPENDIX_A_balance.md)，界面控件看 [R](SPEC_roaster.md) / [G](SPEC_grinder.md) / [B](SPEC_brewer.md) §7，素材看 [D](APPENDIX_D_art_audio.md)。
 
-**状态：v7 · 已落盘（2026-11-29）**。`mod/Localization/{zh,en}.csv` 已生成（各 160 条），
+**状态：v7 · 已落盘（2026-11-29）**。`mod/Localization/{zh,en}.csv` 已生成（各 161 条），
 由 `scripts/make_localization.py` 从本文件 §3 生成；**从此刻起 CSV 是权威**，本文件退化为
 「为什么这么写 + 术语表 + 生成脚本的输入」。改文案改 CSV，改完跑 `scripts/check_strings.py`
 （它会同时核对 CSV 与本文档、占位符、长度）。
@@ -73,7 +73,7 @@
 | 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 九 |
 | 弹窗 | `cc.dialog.dirty_water.body` / `.ok` | 二 |
 | 上架 | `cc.upgrade.cc_roaster.title` / `.subtitle` / `cc.upgrade.tab` / `cc.upgrade.bought` | 六 + 二 |
-| 调试机 | `cc.probe.name` … `cc.status.probe.no_power` | 十八 |
+| 调试机 | `cc.probe.name` … `cc.roaster.selftest` | 十九 |
 
 ---
 
@@ -356,7 +356,7 @@
 | `CC_QUALITY` | 评分（0–100） |
 | `CC_ROAST` | 烘焙档（区域加价用） |
 
-### 3.11 调试机（17）
+### 3.11 调试机（19）
 
 技术验证机 `cc_probe` 的文字在附录 F §1 最后一条才有存在感：它只在调试菜单里生成，
 不上架、不进配方，但它是玩家真能看见的一台机器（地上摆着、工具提示能看、面板能开），所以照样要走 CSV。
@@ -367,6 +367,7 @@
 | `cc.probe.desc` | 调试用：两只容器槽，把左瓶的液体搬进右瓶。不参与玩法。 | Debug only: two container slots; moves liquid from the left bottle into the right one. Not part of the game. |
 | `cc.probe.flavor` | 一块拆掉外壳的电路板，只用来确认这套机器结构真的能跑。 | A bare circuit board with the shell removed. It exists only to confirm that this machine structure really runs. |
 | `cc.probe.selftest` | 自检：技术验证机 | Self-test: test bench |
+| `cc.roaster.selftest` | 自检：烘焙机 | Self-test: roaster |
 | `cc.panel.probe.left` | 左槽 | Left |
 | `cc.panel.probe.right` | 右槽 | Right |
 | `cc.panel.probe.control` | 控制 | Control |

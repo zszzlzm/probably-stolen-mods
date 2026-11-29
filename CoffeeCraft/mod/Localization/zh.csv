@@ -110,6 +110,7 @@ cc.probe.desc,"调试用：两只容器槽，把左瓶的液体搬进右瓶。�
 cc.probe.flavor,"一块拆掉外壳的电路板，只用来确认这套机器结构真的能跑。"
 cc.probe.name,"技术验证机"
 cc.probe.selftest,"自检：技术验证机"
+cc.roaster.selftest,"自检：烘焙机"
 cc.status.brewer.batch,"第 {0} 杯 / 共 {1} 杯 · 余 {2} 杯"
 cc.status.brewer.dirty,"水质过低（{0} %）"
 cc.status.brewer.done,"完成：{0} 分 · 价值 {1}"

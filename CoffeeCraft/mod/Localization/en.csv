@@ -110,6 +110,7 @@ cc.probe.desc,"Debug only: two container slots; moves liquid from the left bottl
 cc.probe.flavor,"A bare circuit board with the shell removed. It exists only to confirm that this machine structure really runs."
 cc.probe.name,"Test Bench"
 cc.probe.selftest,"Self-test: test bench"
+cc.roaster.selftest,"Self-test: roaster"
 cc.status.brewer.batch,"Cup {0} of {1} · {2} more"
 cc.status.brewer.dirty,"Water quality too low ({0} %)"
 cc.status.brewer.done,"Done: {0} points · worth {1}"
