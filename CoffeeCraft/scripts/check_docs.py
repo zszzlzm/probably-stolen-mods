@@ -65,6 +65,9 @@ CODEFILE_RE = re.compile(r'[\w.]+\.cs:\d+')
 SREF_RE = re.compile(r'([A-Z]{1,2})§(\d+(?:\.\d+)*)')
 BARE_SREF_RE = re.compile(r'(?<![A-Z–\-/])§(\d+(?:\.\d+)*)')
 KREF_RE = re.compile(r'\bK-(\d+)\b')
+# 允许「照抄一段算例」的区块：<!-- example-of: A§4 -->
+EXAMPLE_RE = re.compile(r'<!--\s*example-of:\s*([A-Z])§(\d+(?:\.\d+)*)\s*-->')
+HEAD_ANY = re.compile(r'^#{2,3}\s')
 
 LINE_CITE_OK = {'A', 'D', 'E'}
 
@@ -104,10 +107,31 @@ def in_fence_flags(lines):
     return flags
 
 
+def example_spans(d, docs, errors):
+    """返回 [(from_line, to_line)]：标了 example-of 的行区间（R1 放行）。"""
+    spans = []
+    lines = d.lines
+    for i, line in enumerate(lines):
+        m = EXAMPLE_RE.search(line)
+        if not m:
+            continue
+        code, sec = m.group(1), m.group(2)
+        if code not in docs or sec not in docs[code].sections:
+            errors.append((d.name, i + 1, 'R3', 'example-of 指向不存在的 %s§%s' % (code, sec)))
+        end = len(lines)
+        for j in range(i + 1, len(lines)):
+            if HEAD_ANY.match(lines[j]):
+                end = j
+                break
+        spans.append((i + 1, end))
+    return spans
+
+
 def check(docs, allow_pending):
     errors, warns = [], []
     for code, d in docs.items():
         fence = in_fence_flags(d.lines)
+        spans = example_spans(d, docs, errors)
         # R4 banner
         first = d.lines[0] if d.lines else ''
         m = BANNER.match(first)
@@ -124,13 +148,15 @@ def check(docs, allow_pending):
         for i, line in enumerate(d.lines, 1):
             if fence[i - 1]:
                 continue
+            skip_r1 = any(a <= i <= b for a, b in spans)
             # R1
-            for label, owner, pat in NUM_RULES:
-                if d.code in owner:
-                    continue
-                if pat.search(line):
-                    warns.append((d.name, i, 'R1', '「%s」是 %s 的权威内容，这里只该写符号或指针'
-                                  % (label, ' / '.join(owner))))
+            if not skip_r1:
+                for label, owner, pat in NUM_RULES:
+                    if d.code in owner:
+                        continue
+                    if pat.search(line):
+                        warns.append((d.name, i, 'R1', '「%s」是 %s 的权威内容，这里只该写符号或指针'
+                                      % (label, ' / '.join(owner))))
             # R2
             if d.code not in LINE_CITE_OK:
                 for m2 in CODEFILE_RE.finditer(line):
