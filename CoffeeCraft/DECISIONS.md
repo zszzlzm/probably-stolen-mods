@@ -158,3 +158,4 @@
 | K-69 | 模块仓 | **三台都做**，化学模块（`MODULE_TYPE_CHEM`）4×4 仓：烘焙机 `2 + 2×n` 档火力（0 个只有 1–2 档，4 个到 10 档）、研磨机 1 个解锁连续研磨、咖啡机 1 个解锁水量滑条 / 2 个解锁连续萃取。照原版加热板：`MachineBlender.SetupChemModuleGrid` + 模块插进去 `SetModuleStuck`（要抽取器才拔得出）。门槛数字在 A§2.3，实现坑在 E§8 |
 | K-70 | 手册没有风味行 | **接受**。`mod/Books/cc_manual.json` 的 `item` 块只能给 `name` + `shortDescription`（`PaperBookRegistry.CreateItem`），不带 `flavorText`；`cc.item.cc_book.flavor` 留着不显示，等哪天手册改成代码造物品再用。不在 M1 里为这一行改结构 |
 | K-71 | 改完怎么复跑 | **一条命令**：`scripts/test-m0.ps1` = 查进程 → 构建部署 → `tools/trust_local.py` 重签 → 起游戏 → 等 `selftest.txt` 新于启动时刻 → 打全文并判 PASS/FAIL（退出码 0/1/2）。理由：这三步以前每次手抄，最容易漏的是重签——审核按哈希，只部署不重签，游戏里显示「未审核（已禁用）」，和改坏了分不清。规程写在 F§4 |
+| K-72 | 模块数超过 4 怎么办 | **封顶，不删也不拦**。`Modules.Count` 一律夹到 `ModuleSlots`，`RawCount` 留原样给日志与自检；超员只记一行 `module bay overflow`。不删的理由：能让仓超员的只有绕过格子碰撞的强塞（自检的 `UncheckedAccept`、别的 mod），玩家拖放受几何限制最多 4 个；而在存档还原路径上删物品会**吃掉玩家的模块**，代价比多算一个档位大得多。`mayInventoryAddItemFunc` 门口拦截也一样留作后手——挡不住还原时的超员，还可能静默丢东西 |

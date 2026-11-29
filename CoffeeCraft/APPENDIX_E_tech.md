@@ -124,7 +124,7 @@ Liquid.LiquidDict = Liquid.InitLiquidDict();  // public static，重建字典
 |---|---|---|
 | 建仓 | `GameGridInventory bay = new GameGridInventory(4, 4)`，放进 `MachineHelper.Panel(label, bay, "module")` | 一个化学模块是 2×2 格（32×32 px），4×4 正好 4 个 |
 | 收什么 | `MachineBlender.SetupChemModuleGrid(bay, machine)` —— 原版加热板调的同一个方法，别自己抄一遍 | 它顺手做了三件事：只收 `MODULE_TYPE_CHEM`、`slotPriority = 3`、插进去 `SetModuleStuck`（拔不出来，要用模块抽取器·高级），还会维护 `CHEMICAL_MACHINE_UPGRADE_COUNT` 标签 |
-| 数模块 | **自己数仓里的子物品**：`GetBodyStorage(machine, 1)` 里 `IsTag("MODULE_TAG")` 的个数 | **不能用 `MachineBlender.GetUpgradeCount`**：它读的是 `GetBodyStorage(item, 0)`，而我们的 0 号是电池槽，永远返回 0 |
+| 数模块 | **自己数仓里的子物品**：`GetBodyStorage(machine, 1)` 里 `IsTag("MODULE_TAG")` 的个数，**并且封顶在 `ModuleSlots`**（`Modules.Count` 已封顶，`Modules.RawCount` 是原样） | **不能用 `MachineBlender.GetUpgradeCount`**：它读的是 `GetBodyStorage(item, 0)`，而我们的 0 号是电池槽，永远返回 0。**第二个坑**：绕过格子碰撞强塞（自检的 `UncheckedAccept`、或别的 mod）能让仓里多于 4 个，原样喂给 `2 + 2×n` 会算出 16 档；超员时只记一行 `module bay overflow` 日志，不删玩家东西 |
 | 刷新面板 | 在同一个仓上 `onSlotAddItemEndFunc += ...` / `onSlotRemoveItemEndFunc += ...`（原版那套是 `=`，我们 `+=` 追加，不覆盖） | 模块进出后滑条上限、按钮可用性都要重算 |
 
 **槽位序号是按面板顺序数出来的**（`MachineryPanelRow.GetStorage`），所以三台的排布都固定成：

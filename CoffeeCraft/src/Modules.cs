@@ -41,8 +41,28 @@ namespace CoffeeCraft
             MachineBlender.SetupChemModuleGrid(bay, machine);
 
             // 原版那两个回调是赋值，我们追加：不覆盖它维护 CHEMICAL_MACHINE_UPGRADE_COUNT 的逻辑。
-            bay.onSlotAddItemEndFunc += (item, inventory, slot) => Notify(onChanged);
+            bay.onSlotAddItemEndFunc += (item, inventory, slot) =>
+            {
+                WarnIfOverflow(bay);
+                Notify(onChanged);
+            };
             bay.onSlotRemoveItemEndFunc += (item, inventory, slot) => Notify(onChanged);
+        }
+
+        /// <summary>
+        /// 仓里能塞进多于 <c>ModuleSlots</c> 个模块的唯一途径是绕过格子碰撞的强塞
+        /// （自检用的 <c>UncheckedAccept</c>，或别的 mod）。真发生时只记一行日志，
+        /// 不搬动玩家的东西——读档回滚时删物品比多算一个档位更糟。
+        /// </summary>
+        private static void WarnIfOverflow(GameInventory bay)
+        {
+            int raw = RawCountIn(bay);
+            if (raw <= Balance.ModuleSlots)
+            {
+                return;
+            }
+            CoffeeCraftMod.Log.Warning("module bay overflow: raw=" + raw
+                + " slots=" + Balance.ModuleSlots + " (effects capped)");
         }
 
         private static void Notify(Action onChanged)
@@ -61,18 +81,33 @@ namespace CoffeeCraft
             }
         }
 
-        /// <summary>这台机器插了几个化学模块（读 1 号仓，按物品现数）。</summary>
+        /// <summary>
+        /// 这台机器**有效**的化学模块数：封顶在 <c>Balance.ModuleSlots</c>。
+        /// 所有门槛（火力档位、连续研磨、水量、连续萃取）都只准读这个数。
+        /// </summary>
         internal static int Count(GameItem machine)
+        {
+            return Cap(RawCount(machine));
+        }
+
+        /// <summary>仓里实际的模块个数，**不封顶**。只用于日志与自检对答案。</summary>
+        internal static int RawCount(GameItem machine)
         {
             if (machine == null)
             {
                 return 0;
             }
-            return CountIn(MachineHelper.GetBodyStorage(machine, BayIndex) as GameInventory);
+            return RawCountIn(MachineHelper.GetBodyStorage(machine, BayIndex) as GameInventory);
         }
 
-        /// <summary>某个仓里插了几个化学模块。</summary>
+        /// <summary>某个仓里**有效**的模块数（封顶）。面板显示用这个。</summary>
         internal static int CountIn(GameInventory bay)
+        {
+            return Cap(RawCountIn(bay));
+        }
+
+        /// <summary>某个仓里的实际模块个数，不封顶。</summary>
+        internal static int RawCountIn(GameInventory bay)
         {
             if (bay == null || bay.childItems == null)
             {
@@ -88,6 +123,17 @@ namespace CoffeeCraft
                 }
             }
             return count;
+        }
+
+        /// <summary>把任意计数夹进 [0, ModuleSlots]。</summary>
+        internal static int Cap(int raw)
+        {
+            int cap = Balance.ModuleSlots;
+            if (raw < 0)
+            {
+                return 0;
+            }
+            return raw > cap ? cap : raw;
         }
     }
 }

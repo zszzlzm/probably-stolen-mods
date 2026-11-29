@@ -166,13 +166,15 @@ namespace CoffeeCraft
             }
 
             int count = Modules.Count(probe);
+            int raw = Modules.RawCount(probe);
+            string note = raw == count ? "" : ", raw=" + raw + " (capped)";
             if (count == want)
             {
-                Ok("modules", "count=" + count + " (expected " + want + ")");
+                Ok("modules", "count=" + count + " (expected " + want + ")" + note);
             }
             else
             {
-                Fail("modules count=" + count + " (expected " + want + ")");
+                Fail("modules count=" + count + " (expected " + want + ")" + note);
             }
 
             int stuck = 0;
