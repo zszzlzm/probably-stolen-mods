@@ -270,7 +270,7 @@ d     = 滑条值，dMin – dMax，步长 0.50 ml（缺省 = 一份）
 
 - **浆量分按取出来的量算，不按标签算**：标签写 18.5、瓶里只剩 12 ml，滑条锁在 12，`s2` 自己就掉
   （半瓶会真发生——瓶子有 `LIQUID_CONTAINER_SIPPING`，角色路过会喝一口）。
-- 未研磨 / 焦浆**不拒收**（照 PLAN:174）：能出杯、能卖、能喝，只是掉到 22–46 一件。
+- 未研磨 / 焦浆**不拒收**（照 PLAN:174）：能出杯、能卖、能喝，只是掉到 22–82 一件（自来水 58、焦浆 29）。
 - 未研磨的 `d*` 按 18.5 处理：不给它按 8 ml 切三杯的机会（`s2` 本来就是 0，拆份只会白拿杯底价）。
 - 剩下的不够一份时**仍可整瓶做一杯弱的**（≥ 8.00 ml 就行）——这是老规则；`d` 的下限只管「不能主动把一份拆开」。
 
@@ -380,8 +380,14 @@ share  = 浆瓶 cc_* ÷ 浆瓶液体总量
 | 其他 / 游客 | 0 | 0 | 0 | −50 % |
 
 - 这是**唯一需要知道「烘焙档」的地方**，所以 `cc_coffee` 必须带 `CC_ROAST`（§5.1）。
-- 通道：`StoreClient.buyPriceModifier` → `ItemFeatureList.Discount(...)`（`GameItem.cs:2062`）；兜底 `StoreClient.OnItemSold`（`StoreClient.cs:904`）。
-- **待实测**：`Discount` 的正负号语义（`StoreClientListUnused.cs:271` 的 `-10` 应读作 10 % 折扣）。M0 一并验。
+- 通道：**自己造一个 `ValueStage.Market` 的 `ItemFeature`，把 `valueModifier` 设成 ±30**——`GetCurrentValueMod()` 会把它累加进
+  `marketMult`（`GameItem.cs:1719-1721`）。**不要用 `ItemFeatureList.Discount(mod)`**：它只设 `preExposeValueModifier`，
+  而 `GetCurrentValueMod()` 在 feature 被顾客「识破」之后返回 `valueModifier`（= 0，`ItemFeature.cs:380-392`），
+  等于我们的 +30 % 会在某次议价后凭空消失——那是原版「假折扣」骗玩家的机制，不是加价通道。
+- 价格合成是 `ComposeStagedValue`（`GameItem.cs:1733-1738`）：`(基数 × (1+固有%) × (1+市场%) + 杂项) × 终值因子`。
+  对 `cc_coffee` 化简成 `unitValue × (1 + marketMult / 100)`，所以上面那张区域表就是往 `marketMult` 里加 ±30 / 0 / −50。
+- **M0 要验**：自己加的 Market feature 在 `GetCurrentValue` 和柜台实收里是否同价；`StoreClient.OnItemSold`（`StoreClient.cs:904`）
+  只是一个 `Action<GameItem,int>` 回调，不带价格。
 
 ### 4.5 算例（六种）
 
