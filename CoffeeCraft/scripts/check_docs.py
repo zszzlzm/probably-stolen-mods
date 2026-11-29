@@ -1,0 +1,183 @@
+# -*- coding: utf-8 -*-
+"""文档守卫：渐进式披露的机器执行部分。
+
+五条规则：
+  R1 数值只出现在权威文件（A / D）——别处只能写符号或指针
+  R2 代码行号（`Foo.cs:123`）只允许 A / D / E
+  R3 每个 `X§N` / `K-N` 必须真的存在
+  R4 每份文档有 banner，且层级/代号与登记一致
+  R5 每份文档只有一个 H1
+
+默认只把 ERROR 当失败；加 --strict 时 WARN 也算失败（C2/C3 清完债后默认打开）。
+
+    python scripts\\check_docs.py [--strict]
+"""
+import io
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPORT = os.path.join(HERE, 'tmp', 'docs_report.txt')
+
+# (层, 代号, 文件名)
+DOCS = [
+    ('L0', 'L0', 'README.md'),
+    ('L1', 'P', 'PLAN.md'),
+    ('L2', 'R', 'SPEC_roaster.md'),
+    ('L2', 'G', 'SPEC_grinder.md'),
+    ('L2', 'B', 'SPEC_brewer.md'),
+    ('L2', 'S', 'SPRITE_PIPELINE.md'),
+    ('L3', 'A', 'APPENDIX_A_balance.md'),
+    ('L3', 'D', 'APPENDIX_D_art_audio.md'),
+]
+
+# 还没写的附录：登记了但文件可以不存在
+PENDING = {'E': 'APPENDIX_E_tech.md', 'K': 'DECISIONS.md', 'F': 'APPENDIX_F_testing.md'}
+
+CODE2FILE = {code: name for _, code, name in DOCS}
+
+BANNER = re.compile(r'<!--\s*doc:\s*level=(L\d)\s+code=(\w+)\s+authority="([^"]*)"\s*-->')
+HEADING = re.compile(r'^#{2,3}\s+(\d+(?:\.\d+)*)\.?\s')
+H1 = re.compile(r'^#\s')
+
+# R1：数值 -> 唯一权威代号
+NUM_RULES = [
+    ('2.50', 'A', r'(?<![\d.])2\.50(?![\d])'),
+    ('40', 'A', r'(?<![\d.])40(?:\s*(?:s\b|秒)|(?![\d]))'),
+    ('18.5', 'A', r'(?<![\d.])18\.5(?![\d])'),
+    ('1.62', 'A', r'(?<![\d.])1\.62(?![\d])'),
+    ('8.00', 'A', r'(?<![\d.])8\.00(?![\d])'),
+    ('55.00', 'A', r'(?<![\d.])55\.00(?![\d])'),
+    ('8.20', 'A', r'(?<![\d.])8\.20(?![\d])'),
+    ('22', 'A', r'(?<![\d.])22(?![\d.])'),
+    ('198', 'A', r'(?<![\d.])198(?![\d.])'),
+    ('45 %', 'A', r'(?<![\d.])45\s*%'),
+    ('1200', 'A', r'(?<![\d.])1200(?![\d.])'),
+    ('900', 'A', r'(?<![\d.])900(?![\d.])'),
+    ('1.40', 'A', r'(?<![\d.])1\.40(?![\d.])'),
+    ('16 px', 'D', r'(?<![\d.])16\s*px'),
+    ('hex 色值', 'AD', r'#[0-9A-Fa-f]{6}(?![0-9A-Fa-f])'),
+]
+NUM_RULES = [(label, owner, re.compile(pat)) for label, owner, pat in NUM_RULES]
+
+CODEFILE_RE = re.compile(r'[\w.]+\.cs:\d+')
+SREF_RE = re.compile(r'([A-Z]{1,2})§(\d+(?:\.\d+)*)')
+BARE_SREF_RE = re.compile(r'(?<![A-Z–\-/])§(\d+(?:\.\d+)*)')
+KREF_RE = re.compile(r'\bK-(\d+)\b')
+
+LINE_CITE_OK = {'A', 'D', 'E'}
+
+
+class Doc(object):
+    def __init__(self, level, code, name, text):
+        self.level, self.code, self.name, self.text = level, code, name, text
+        self.lines = text.split('\n')
+        self.sections = set()
+        for line in self.lines:
+            m = HEADING.match(line)
+            if m:
+                self.sections.add(m.group(1))
+
+
+def load_all(errors):
+    docs = {}
+    for level, code, name in DOCS:
+        p = os.path.join(HERE, name)
+        if not os.path.exists(p):
+            errors.append((name, 0, 'R4', '登记的文档不存在'))
+            continue
+        docs[code] = Doc(level, code, name, io.open(p, encoding='utf-8').read())
+    return docs
+
+
+def in_fence_flags(lines):
+    """标出每一行是否在 ``` 代码块里（R1 跳过代码块，那里是命令/样例）。"""
+    flags = []
+    fence = False
+    for line in lines:
+        if line.lstrip().startswith('```'):
+            flags.append(True)
+            fence = not fence
+            continue
+        flags.append(fence)
+    return flags
+
+
+def check(docs, allow_pending):
+    errors, warns = [], []
+    for code, d in docs.items():
+        fence = in_fence_flags(d.lines)
+        # R4 banner
+        first = d.lines[0] if d.lines else ''
+        m = BANNER.match(first)
+        if not m:
+            errors.append((d.name, 1, 'R4', '第 1 行没有 <!-- doc: level=.. code=.. authority=".." -->'))
+        elif m.group(1) != d.level or m.group(2) != d.code:
+            errors.append((d.name, 1, 'R4', 'banner 写的是 %s/%s，登记是 %s/%s'
+                           % (m.group(1), m.group(2), d.level, d.code)))
+        # R5 H1
+        h1 = [i + 1 for i, line in enumerate(d.lines) if H1.match(line)]
+        if len(h1) != 1:
+            errors.append((d.name, h1[0] if h1 else 1, 'R5', 'H1 有 %d 个' % len(h1)))
+
+        for i, line in enumerate(d.lines, 1):
+            if fence[i - 1]:
+                continue
+            # R1
+            for label, owner, pat in NUM_RULES:
+                if d.code in owner:
+                    continue
+                if pat.search(line):
+                    warns.append((d.name, i, 'R1', '「%s」是 %s 的权威内容，这里只该写符号或指针'
+                                  % (label, ' / '.join(owner))))
+            # R2
+            if d.code not in LINE_CITE_OK:
+                for m2 in CODEFILE_RE.finditer(line):
+                    warns.append((d.name, i, 'R2', '行号引用 %s 只允许在 A / D / E' % m2.group(0)))
+            # R3
+            for m2 in SREF_RE.finditer(line):
+                target, sec = m2.group(1), m2.group(2)
+                if target in docs:
+                    if sec not in docs[target].sections:
+                        errors.append((d.name, i, 'R3', '%s§%s 不存在' % (target, sec)))
+                elif target not in allow_pending:
+                    errors.append((d.name, i, 'R3', '引用了未登记的代号 %s' % target))
+            for m2 in BARE_SREF_RE.finditer(line):
+                sec = m2.group(1)
+                if sec not in d.sections:
+                    errors.append((d.name, i, 'R3', '本文档没有 §%s' % sec))
+    return errors, warns
+
+
+def main():
+    strict = '--strict' in sys.argv
+    errors = []
+    docs = load_all(errors)
+    allow_pending = set(PENDING.keys())
+    errors2, warns = check(docs, allow_pending)
+    errors += errors2
+
+    report = []
+    for tag, items in (('ERROR', errors), ('WARN', warns)):
+        for name, line, rule, msg in items:
+            report.append('%s %s:%d %s %s\n' % (tag, name, line, rule, msg))
+    os.makedirs(os.path.dirname(REPORT), exist_ok=True)
+    io.open(REPORT, 'w', encoding='utf-8').write(''.join(report))
+
+    by_rule = {}
+    for _, _, rule, _ in errors:
+        by_rule['E' + rule] = by_rule.get('E' + rule, 0) + 1
+    for _, _, rule, _ in warns:
+        by_rule['W' + rule] = by_rule.get('W' + rule, 0) + 1
+    print('docs=%d errors=%d warns=%d  %s' % (
+        len(docs), len(errors), len(warns),
+        ' '.join('%s:%d' % kv for kv in sorted(by_rule.items()))))
+    print('report: %s' % REPORT)
+    if errors or (strict and warns):
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

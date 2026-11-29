@@ -1,4 +1,8 @@
+<!-- doc: level=L1 code=P authority="三台机器是什么、玩家链路、里程碑、明确不做" -->
 # 咖啡工艺 Coffee Craft · 计划书 v2（全线走液体）
+
+> **L1 · 「是什么」** — 三台机器是什么、玩家链路、里程碑、明确不做
+> 数值见 [A](APPENDIX_A_balance.md)，素材见 [D](APPENDIX_D_art_audio.md)，单机做法见 [R](SPEC_roaster.md) / [G](SPEC_grinder.md) / [B](SPEC_brewer.md)。
 
 > **v4 改动（2026-11-28）**：咖啡机照「化学制剂成型机」做**反向的水配给**——瓶里是液体，产出一件**标好价格的固体成品**。
 > **v3 改动**：烘焙度**做成真正的液体**（自建咖啡液体），不再靠瓶子标签假装；
@@ -164,7 +168,7 @@ Liquid.LiquidDict = Liquid.InitLiquidDict();              // public static，重
 研磨分 = clamp(1 - |CC_GRIND - 最佳| / 6, 0, 1)      最佳：浅 3 / 中 5 / 深 8
 浆量分 = clamp(1 - |d - 最佳ml| / 4, 0, 1)           最佳：浅 18.5 / 中 18 / 深 17.5
 水质分 = 纯度 ≥ 96 ? (纯度−96)/4 : (纯度−96)/16      96 % 得 0、100 % 得 +1、80 % 得 −1；< 80 % 不开工
-Q = 45×研磨分 + 25×浆量分 + 30×水质分（再 × 浓度系数，见 SPEC_brewer §4.3.1）
+Q = 45×研磨分 + 25×浆量分 + 30×水质分（再 × 浓度系数，见 B§4.3.1）
 
 d = 剂量滑条：下限 = min(该档标准剂量, 瓶内浆量)，上限 = min(瓶内浆量, 55 ml)；一杯至少一份，拆份不合法
 没有 CC_GRIND → 研磨分 0、浆量分 0（照样出杯，Q ≤ 30）
@@ -176,7 +180,7 @@ d = 剂量滑条：下限 = min(该档标准剂量, 瓶内浆量)，上限 = min
   `unitValue = round(22 + 2 × Q)`、`CC_QUALITY = Q`、`CC_ROAST = 档位`；**成分全继承**（浆 + 豆自带的脂肪/蛋白/咖啡因 + 30 ml 水），不按 Q 合成。
 - 输出格放不下就不开工、不扣料（照成型机 `CanOutput` 的做法）。
 - 焦浆：研磨分与浆量分记 0，只吃水质（Q ≤ 30）——和未研磨同档，能卖，卖不上价。
-- 面板：剂量滑条（预设「一份 / 整瓶」）、水量滑条、水纯度、浆的档位/细度/用量、萃出量、浓度、预估品质与售价、按钮「萃取」+「连续萃取」（无截止，SPEC_brewer §3.8）。
+- 面板：剂量滑条（预设「一份 / 整瓶」）、水量滑条、水纯度、浆的档位/细度/用量、萃出量、浓度、预估品质与售价、按钮「萃取」+「连续萃取」（无截止，B§3.8）。
 
 ---
 
@@ -229,10 +233,10 @@ d = 剂量滑条：下限 = min(该档标准剂量, 瓶内浆量)，上限 = min
 ### 7.2 风险与已有解法
 
 1. **实时驱动**：原版机器的工序是**一天一步**（`onCycleEndSlotItemFunc`，`PlayerStore.cs:1760`）；`onOneSecondItemFunc`
-   （`EmporiumEntry.cs:546-557`）只做环境刷新。两者都给不了「40 s 连续」，所以 **mod 自建每帧时钟**（自己的 `MonoBehaviour` + `DontDestroyOnLoad`，不 patch 原版）。详见 [SPEC_roaster.md](SPEC_roaster.md) §3.5。
+   （`EmporiumEntry.cs:546-557`）只做环境刷新。两者都给不了「40 s 连续」，所以 **mod 自建每帧时钟**（自己的 `MonoBehaviour` + `DontDestroyOnLoad`，不 patch 原版）。详见 R§3.5。
 2. **面板实时刷新**：`3842333957`（RealtimeFurnace 0.6.9）已证明可行——它用 Harmony 把 10 台原版机器改成实时，
    并靠 `CustomUIManager/CustomUIElement/PixelWindow` + `TextMeshProUGUI` + `MaterialProgressText` 实时读表。
-   我们只驱动自己三台机器，不动原版类；面板用机器原生控件（`MachineryStack/ProgressBar/Slider/Button` + `IndicatorElement`，见 [SPEC_grinder.md](SPEC_grinder.md) §7.1），不用 CustomUI。**风险解除**。
+   我们只驱动自己三台机器，不动原版类；面板用机器原生控件（`MachineryStack/ProgressBar/Slider/Button` + `IndicatorElement`，见 G§7.1），不用 CustomUI。**风险解除**。
 3. **定价符号**：`Discount` 正负号待实测，M0 一并验证。
 4. **液体标签会不会丢**：烘焙度/研磨度记在**瓶子上**（物品标签），随物品走。
    **已核实**：存读档不丢（`SaveItemNode.cs:60-78`）；换槽/换机器不丢；
@@ -282,8 +286,8 @@ d = 剂量滑条：下限 = min(该档标准剂量, 瓶内浆量)，上限 = min
 | 机组 | 文件 | 来源 |
 |---|---|---|
 | 烘焙 | `roaster_run` 2.00 s 循环、`crack1_a/b/c`、`crack2_a/b`、`roast_done` 0.75 | 底噪与爆点剪自你自录的烘焙视频（53 Hz 电机线）；`roast_done` 是合成的 G5→B5→E6 三连音 |
-| 研磨 | `grinder_start` 0.40、`grinder_run` 0.50 循环、`grinder_done` 0.55、`grinder_puff` 0.28、`grinder_empty` 1.50 | 全部剪自你 11-29 的 6 条研磨录音，逐条台账见 SPEC_grinder §6.4；脚本 `scripts/make_grinder_sounds.py` |
-| 萃取 | `brewer_start` 0.30、`brewer_run` 0.50 循环、`brewer_empty` 2.50 | 全部剪自你 11-29 的 3 条咖啡机录音（SPEC_brewer §6.3 台账），脚本 `scripts/make_brewer_sounds.py`；出杯音复用 `grinder_done` |
+| 研磨 | `grinder_start` 0.40、`grinder_run` 0.50 循环、`grinder_done` 0.55、`grinder_puff` 0.28、`grinder_empty` 1.50 | 全部剪自你 11-29 的 6 条研磨录音，逐条台账见 G§6.4；脚本 `scripts/make_grinder_sounds.py` |
+| 萃取 | `brewer_start` 0.30、`brewer_run` 0.50 循环、`brewer_empty` 2.50 | 全部剪自你 11-29 的 3 条咖啡机录音（B§6.3 台账），脚本 `scripts/make_brewer_sounds.py`；出杯音复用 `grinder_done` |
 
 ---
 
@@ -291,7 +295,7 @@ d = 剂量滑条：下限 = min(该档标准剂量, 瓶内浆量)，上限 = min
 
 | 阶段 | 内容 | 验收点 | 预计 |
 |---|---|---|---|
-| **M0 技术验证** | 工程骨架；双容器槽机器能不能建；液体转移；**面板实时刷新**；**区域加价走哪条通道**（`Discount` 是假折扣，见 SPEC_brewer §4.4）；**倒浆清标签的 postfix 是否真的触发** | 一台空壳机器能灌瓶出瓶 | 1 天 |
+| **M0 技术验证** | 工程骨架；双容器槽机器能不能建；液体转移；**面板实时刷新**；**区域加价走哪条通道**（`Discount` 是假折扣，见 B§4.4）；**倒浆清标签的 postfix 是否真的触发** | 一台空壳机器能灌瓶出瓶 | 1 天 |
 | **M1 烘焙机** | 时间轴、灯、爆音、4 档标签、作废逻辑 | 40 s 走完，四档正确 | 2 天 |
 | **M2 研磨机** | 双参数、按 ml 转移、细度/用量标签 | 8.20 s 转出 18.5 ml 浆，标签正确 | 1.5 天 |
 | **M3 咖啡机** | 水槽、评分、装杯、可喝 | Q 公式与售价对得上 | 1.5 天 |
