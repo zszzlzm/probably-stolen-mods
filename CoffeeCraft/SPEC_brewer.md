@@ -41,7 +41,13 @@
 | 左·浆瓶 | 1 格容器槽，收 `LIQUID_CONTAINER_TAG` 瓶 | 与蒸发器同款 `SetupWaterSlot`（`MachineEvaporator.SetupWaterSlot`） |
 | 水槽 | 1 格容器槽，收 `LIQUID_CONTAINER_TAG` 瓶 | 同上；`slotPriorityFunc` 给 5（`MachineChemFinisher.SetupWaterSlot`） |
 | 输出 | 4×4 输出格，放 `cc_coffee`（1 格宽 × 2 格高） | 照成型机的 `outputGrid`（`MachineChemFinisher.CreateMachineInventoryWindow` 是 6×4，我们缩到 4×4） |
+| 化学模块仓 | 4×4 网格，只收 `MODULE_TYPE_CHEM` | 原版加热板同款；插进去就 `SetModuleStuck`（A§2.3） |
 | 电池 | 1 格 | `MachineHelper.SetupBatterySlot`（`MachineHelper.SetupBatterySlot`） |
+
+槽位序号：**0 电池 / 1 化学模块仓 / 2 浆瓶 / 3 水槽 / 4 输出格**。电池必须留在 0 号（`MachineHelper.GetBatterySlot` 硬编码读 0 号）。
+
+- **化学模块决定这台机器「能调多少」**（A§2.3）：0 个 → 水量固定 `WaterDefaultMl`、只有单杯；
+  1 个 → 水量滑条解锁；2 个 → 再加连续萃取。**浆瓶 / 水槽 / 输出这三个槽永远都在**，模块不改变槽位。
 
 - **两个槽都只筛 `LIQUID_CONTAINER_TAG`，不筛内容物**：瓶子拖不进去的失败体验很差，让它进去、在面板上说清楚为什么不能萃（同 G§2）。
 - **输出格 4×4 = 最多 8 件**（`cc_coffee` 是 1×2）。
@@ -176,6 +182,8 @@ R§3.5。本机的差异：
 | 面板重点 | 剩余 1.40 s | **「第 3 / 共 5 杯」+「还能 2 杯」** |
 
 - 开关记在机器标签 `CC_CONTINUOUS_BREW`（bool），存档、拆装、卖店都跟着机器走。
+- **要先有两个化学模块才有这个开关**（A§2.3）：0 个或 1 个时按钮 `SetDisabled(true)` + 悬停「需要 2 个化学模块」，
+  标签也读不到「开」——模块拔掉（要抽取器）之后开关自动回到关。
 - **每杯独立结算**：各自的 `Q`、各自的 `unitValue`、各自的 `CC_ROAST`。不是「做一批算一次分」。
 - 杯间 `BrewGapSeconds` = **0.60 s**：0.55 s 的「叮」刚好播完，下一杯的起转音不会压在它上面。
 - **「停止」只停在这一杯之后**：一杯是整份做的，中途停只有浪费（§3.2）。按下去按钮立刻变「停止中…」，
@@ -347,6 +355,7 @@ share  = 浆瓶 cc_* ÷ 浆瓶液体总量
 | 范围 | 20–90 ml，步长 5 |
 | 默认 | **30 ml**（正好 18.5 ml 浆的最优水量，见下） |
 | 记在机器上 | `CC_WATER_SETTING`（int ml），存档跟着机器走 |
+| 解锁 | **要 1 个化学模块**（A§2.3）；0 个时滑条禁用、水量固定 30 ml，浓度系数按 1.00 算 |
 
 **① 萃取率：水不够就萃不全**
 
@@ -510,6 +519,8 @@ share  = 浆瓶 cc_* ÷ 浆瓶液体总量
 | 控件 | 类型 | 内容 |
 |---|---|---|
 | 标题 | `MachineryText` | 咖啡机 |
+| 化学模块仓 | `GameGridInventory(4,4)` 单独一块 `MachineHelper.Panel` | 只收 `MODULE_TYPE_CHEM`；槽位序号 1 |
+| 化学模块 | `MachineryText` | 「化学模块 n / 4」，模块进出时重算 |
 | 浆 | `MachineryText.Status("浆", "浅烘 · 研磨 3")` | 未研磨时显示「浅烘 · 未研磨」 |
 | 余浆 | `MachineryText.Status("余浆", "18.50 ml")` | 瓶里 `cc_*` 还有多少 |
 | 浆占比 | `MachineryText.Status("浆占比", "45 %")` | 浆 ÷ 瓶内液体总量（§4.3） |
@@ -518,12 +529,12 @@ share  = 浆瓶 cc_* ÷ 浆瓶液体总量
 | 一份 / 整瓶 | 两个 `MachineryButton` | 拨到 `d*` / 拨到整瓶（§4.2） |
 | 一杯 | `MachineryText.Status("一杯", "71.1 ml")` | 取料 + 水量，开工前就知道多大一杯 |
 | 水 | `MachineryText.Status("水", "98.4%")` | 来自 `GetWaterPurity / 100` |
-| 水量 | `MachinerySlider`（20–90 ml，step 5）+ `MachineryText` 读数 | 默认 30；记 `CC_WATER_SETTING`；后面跟「（推荐 30.0）」 |
+| 水量 | `MachinerySlider`（20–90 ml，step 5）+ `MachineryText` 读数 | 默认 30；记 `CC_WATER_SETTING`；后面跟「（推荐 30.0）」。**0 个化学模块时禁用** + 悬停说明 |
 | 萃出 | `MachineryText.Status("萃出", "18.50 / 18.50 ml")` | 水不够时左边小于右边（§4.3.1） |
 | 浓度 | `MachineryText.Status("浓度", "26.0 % · ×1.00")` | 浓度系数，乘在 Q 上 |
 | 预估 | `MachineryText.Status("预估", "Q 99.5 · 221 cr")` | **开工前就按两瓶实时算**，玩家看到不值就可以不按 |
 | 这批 | `MachineryText.Status("这批", "第 2 / 3 杯")` | 连续开着才显示 |
-| 连续萃取 | `MachineryButton` 两态 | 关：做一杯；开：**无截止**，只能按停 / 料尽 / 水尽 / 缺电 / 输出满（§3.8） |
+| 连续萃取 | `MachineryButton` 两态 | 关：做一杯；开：**无截止**，只能按停 / 料尽 / 水尽 / 缺电 / 输出满（§3.8）。**少于 2 个化学模块时禁用** + 悬停说明 |
 | 进度 | `MachineryProgressBar`，标签「1.20 / `BrewSeconds`」 | 0 → 1 |
 | 萃取 | `MachineryButton`（绿） | **只在「机器没准备好」时 `SetDisabled(true)`**；料不对时能按，按了干烧（§3.4） |
 | 状态 | `MachineryText` | 一行，见 §7.2 |

@@ -32,7 +32,11 @@
 | 槽位 | 收什么 | 说明 |
 |---|---|---|
 | 浆瓶 | 1 格容器槽，收含 `coffee_mush` 或 `cc_*` 的瓶子 | 与蒸发器同款 `SetupWaterSlot`，认 `LIQUID_CONTAINER_TAG` |
+| 化学模块仓 | 4×4 网格，只收 `MODULE_TYPE_CHEM` | 原版加热板同款；插进去就 `SetModuleStuck`（A§2.3） |
 | 电池 | 1 格 | `MachineHelper.SetupBatterySlot` |
+
+槽位序号（`GetBodyStorage` 的下标，别搞错）：**0 电池 / 1 化学模块仓 / 2 浆瓶**。
+电池必须留在 0 号——`MachineHelper.GetBatterySlot` 硬编码读 0 号。
 
 - **只有一个容器槽（2026-11-29 拍板）**：烘焙是**原地换相**——把瓶里的 `coffee_mush` 换成等体积的 `cc_*`，
   其余液体一个不动。体积不变，所以结果直接装得回同一个瓶子，**不需要第二个瓶子**。
@@ -139,6 +143,11 @@ V = 瓶里 coffee_mush 的量 + 所有 cc_* 的量
   「3 档 · 10.0 s」。默认 1 档；烘焙中 `SetDisabled(true)`，结束后可改。
 - 滑条不再被否：早先否它的理由是没有读数，这里的读数是**独立的**文本控件，绑 `onChanged` 实时刷新。
 - 档位记在机器标签上（`CC_HEAT_SETTING`），不是全局设置；两台烘焙机各记各的，存档跟着机器走。
+- **档位上限由化学模块决定**（A§2.3）：没有模块只有 1–2 档，每插一个多 2 档，插满 4 个才到 10 档。
+  滑条 `SetRange(1, 上限, 1)`，面板上另起一行写「化学模块 n / 4」「上限 m 档」。
+- **烘焙中拔模块不影响这一炉**：一档的总时长在按下「开始」那一刻就算好了。
+  而且模块插进去就上锁（`SetModuleStuck`），正常玩法下拔不出来——真要拔得用「模块抽取器·高级」。
+- 模块数变少导致当前档位超过上限时，**就地降到上限**并写回 `CC_HEAT_SETTING`，不是报错。
 
 ### 4.4 一档的完整时间轴
 
@@ -249,7 +258,10 @@ V = 瓶里 coffee_mush 的量 + 所有 cc_* 的量
 | 控件 | 类型 | 内容 |
 |---|---|---|
 | 标题 | `MachineryText` | 咖啡烘焙机 |
-| 火力 | `MachinerySlider`（1–10，step 1）+ `MachineryText` 读数 | 默认 1；读数「1 档 · `RoastSeconds`」；烘焙中 `SetDisabled(true)` |
+| 化学模块仓 | `GameGridInventory(4,4)` 单独一块 `MachineHelper.Panel(label, bay, "module")` | 只收 `MODULE_TYPE_CHEM`；槽位序号 1 |
+| 化学模块 | `MachineryText` | 「化学模块 n / 4」（n 变就重算，`onSlotAddItemEndFunc` 里刷） |
+| 火力上限 | `MachineryText` | 「上限 m 档」，跟着模块数走（A§2.3） |
+| 火力 | `MachinerySlider`（1–上限，step 1）+ `MachineryText` 读数 | 默认 1；读数「1 档 · `RoastSeconds`」；烘焙中 `SetDisabled(true)` |
 | 进度条 | `MachineryProgressBar.SetValue(0–1)` | 档位无关 |
 | 指示灯 ×4 | `IndicatorElement` ×4 | 绿 / 黄 / 橙 / 红，当前档 `Light()`、其余 `Dark()` |
 | 阶段文字 | `MachineryText` | 脱水 / 一爆 / 一爆尾声 / 二爆 / 烘焦了 |

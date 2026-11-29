@@ -4,7 +4,7 @@
 > **L3 ·「多少 / 为什么」** — 这一份是**所有玩家可见文字**的唯一权威：键名、中英对照、长度上限、术语表。
 > 数值看 [A](APPENDIX_A_balance.md)，界面控件看 [R](SPEC_roaster.md) / [G](SPEC_grinder.md) / [B](SPEC_brewer.md) §7，素材看 [D](APPENDIX_D_art_audio.md)。
 
-**状态：v5 · 已落盘（2026-11-29）**。`mod/Localization/{zh,en}.csv` 已生成（各 155 条），
+**状态：v6 · 已落盘（2026-11-29）**。`mod/Localization/{zh,en}.csv` 已生成（各 159 条），
 由 `scripts/make_localization.py` 从本文件 §3 生成；**从此刻起 CSV 是权威**，本文件退化为
 「为什么这么写 + 术语表 + 生成脚本的输入」。改文案改 CSV，改完跑 `scripts/check_strings.py`
 （它会同时核对 CSV 与本文档、占位符、长度）。
@@ -67,10 +67,10 @@
 | 液体 | `cc.liquid.cc_light.name` | 四 |
 | 机器 | `cc.machine.cc_roaster.name` / `.subtitle` / `.short` / `.desc` / `.flavor` | 三 × 五 |
 | 物品 | `cc.item.cc_coffee.name` / `.desc` / `.flavor` | 二 × 三 |
-| 面板字段 | `cc.panel.brewer.dose` … | 四十二 |
+| 面板字段 | `cc.panel.brewer.dose` … | 四十五 |
 | 状态与错误 | `cc.status.brewer.no_bottle` … | 二十七 |
 | 手册 | `cc.manual.roast.1` … | 十八 |
-| 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 八 |
+| 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 九 |
 | 弹窗 | `cc.dialog.dirty_water.body` / `.ok` | 二 |
 | 上架 | `cc.upgrade.cc_roaster.title` / `.subtitle` / `cc.upgrade.tab` / `cc.upgrade.bought` | 六 + 二 |
 | 调试机 | `cc.probe.name` … `cc.status.probe.no_power` | 十七 |
@@ -136,14 +136,15 @@
   它只读 `nameLoc` / `descriptionLoc`（→ `name` 与 `shortDescription`），**没有 flavorText**。
   所以 `cc.item.cc_book.flavor` 现在不会显示——要么接受没有风味那行，要么以后在代码里自己造物品（二选一，K 台账待记）。
 
-### 3.4 面板字段（42）
+### 3.4 面板字段（45）
 
-**烘焙机（11）**
+**烘焙机（12）**
 
 | 键 | zh | en |
 |---|---|---|
 | `cc.panel.roaster.heat` | 火力 | Heat |
 | `cc.panel.roaster.heat_value` | {0} 档 · {1} | Level {0} · {1} |
+| `cc.panel.roaster.heat_cap` | 上限 {0} 档 | Max {0} levels |
 | `cc.panel.roaster.progress` | 进度 | Progress |
 | `cc.panel.progress_label` | {0} / {1} s | {0} / {1} s |
 | `cc.panel.roaster.remain` | 剩余 | Left |
@@ -194,6 +195,16 @@
 | `cc.panel.brewer.batch` | 批次 | Batch |
 | `cc.panel.brewer.continuous` | 连续萃取 | Continuous |
 | `cc.panel.brewer.brew` | 萃取 | Brew |
+
+**模块（三台共用，2）**
+
+| 键 | zh | en |
+|---|---|---|
+| `cc.panel.module` | 化学模块 | Chemistry |
+| `cc.panel.modules` | 化学模块 {0} / {1} | Chemistry {0} / {1} |
+
+- 化学模块仓那块面板的标题用 `cc.panel.module`（和原版机器一样，标签是「化学模块」而不是「模块」——这台机器只收这一种）。
+- 计数行 `cc.panel.modules` 三台共用，`{1}` 恒为 `ModuleSlots`（A§7.4），所以换仓位不用改文案。
 
 ### 3.5 状态与错误（27）
 
@@ -302,7 +313,7 @@
   不注册的话 `NetworkUpgrade.GetTabLabel` 会把 tab 字符串**原样**显示，而且三台会落到原版的 Basic 页签里。
 - 上架面板那一列**不放数值**（价格由 A 算），只放名字与前置关系。
 
-### 3.8 按钮说明（悬停，8）
+### 3.8 按钮说明（悬停，9）
 
 条件不满足时按钮锁定，鼠标悬停显示原因（`MachineryButton.SetDescription`）。**一句话，只说缺什么。**
 
@@ -316,6 +327,10 @@
 | `cc.tooltip.brewer.not_pulp` | 浆瓶内不是咖啡浆 | The pulp slot does not hold coffee pulp |
 | `cc.tooltip.brewer.not_water` | 水槽内须为水 | The water slot needs water |
 | `cc.tooltip.brewer.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
+| `cc.tooltip.need_module` | 需要 {0} 个化学模块 | Requires {0} chemistry module(s) |
+
+- `cc.tooltip.need_module` 三台共用一个键，`{0}` 是门槛（研磨机 1、咖啡机水量 1、咖啡机连续 2，见 A§2.3）。
+  挂在被禁用的那个控件上：`MachineryButton.SetDescription` 或 `MachinerySlider.description`。
 
 > 料不对（空瓶、混液、浆太少）**不锁按钮**，让它干烧并走 §3.5 的状态提示——这是 B§3.4 / G§7.3 的分界线：
 > 料的问题让它响，机器没准备好才锁。
@@ -525,3 +540,17 @@ M0 的技术验证机 `cc_probe` 是玩家能看见的一台机器（调试菜�
 
 **这是唯一一组「以后可能整体删掉」的文案**：调试机撤掉时，这 17 条连 CSV 一起删，
 `check_strings.py` 的 R4 会同时把两边都报出来，不会留下孤儿键。
+
+### v6（2026-11-29，化学模块门槛）
+
+三台机器改成「插化学模块解锁功能」（A§2.3），面板上多出模块仓和两行读数，于是补 4 条，CSV 从 155 到 159。
+
+| 键 | 用在哪 |
+|---|---|
+| `cc.panel.module` | 模块仓那块面板的标题（三台共用） |
+| `cc.panel.modules` | 「化学模块 n / 4」计数行（三台共用） |
+| `cc.panel.roaster.heat_cap` | 烘焙机的「上限 m 档」——只有它按模块数改上限，另两台是开/关 |
+| `cc.tooltip.need_module` | 被禁用的滑条 / 按钮的悬停说明（`{0}` = 门槛个数） |
+
+**为什么共用一个 `cc.tooltip.need_module`**：三台说的都是同一件事——「插够模块就用」。拆成三个键，
+以后调门槛就得改三处，还会出现三种措辞。门槛本身是数字，归 A§2.3。

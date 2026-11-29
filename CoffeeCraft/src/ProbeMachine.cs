@@ -5,10 +5,11 @@ namespace CoffeeCraft
     /// <summary>
     /// 技术验证机 `cc_probe` —— **M0 的探针，不是给玩家玩的东西**。
     ///
-    /// 它只做一件事：左右两只液体瓶，按一下把左瓶能装的量搬进右瓶，搬的时候进度条走两秒。
-    /// 这两秒就是整套骨架要验证的东西：
+    /// 它做两件事：左右两只液体瓶，按一下把左瓶能装的量搬进右瓶，搬的时候进度条走两秒；
+    /// 外加一块和三台真机器同款的 4×4 化学模块仓。这两件事就是整套骨架要验证的东西：
     ///
     /// * 模组物品能不能注册出来、能不能建带电池 + 多容器槽的机器窗口（E§7）；
+    /// * **化学模块仓能不能建、插进去是否真的锁住**（E§8）——三台真机器共用的那块骨架；
     /// * 自建时钟能不能驱动面板**每帧刷新**（R§3.5）；
     /// * <c>WaterHelper.TransferLiquid</c> 搬完之后瓶子、贴图、读数对不对；
     /// * 搬运动作里把两个槽 <c>LockInv()</c> 住，瓶子和电池拔不走（R§2 的「烘焙中锁槽」）；
@@ -37,6 +38,7 @@ namespace CoffeeCraft
             GameSlotInventory battery = new GameSlotInventory();
             GameSlotInventory left = new GameSlotInventory();
             GameSlotInventory right = new GameSlotInventory();
+            GameGridInventory bay = Modules.CreateBay();
 
             SetupLiquidSlot(left);
             SetupLiquidSlot(right);
@@ -44,6 +46,7 @@ namespace CoffeeCraft
             MachineryText volumes = new MachineryText();
             MachineryText status = MachineryText.Status(
                 Text.Get("cc.panel.probe.status"), Text.Get("cc.status.probe.idle"));
+            MachineryText modules = new MachineryText();
             MachineryText caption = new MachineryText(Text.Get("cc.panel.probe.progress"));
             MachineryProgressBar progress = new MachineryProgressBar(0f);
             MachineryButton transfer = new MachineryButton(Text.Get("cc.panel.probe.transfer"));
@@ -55,6 +58,7 @@ namespace CoffeeCraft
             PixelWindow window = MachineHelper.CreateMachineryWindow(
                 true,
                 MachineHelper.PowerPanel(battery),
+                MachineHelper.Panel(Text.Get("cc.panel.module"), bay, "module"),
                 MachineHelper.Panel(Text.Get("cc.panel.probe.left"), left, "left"),
                 MachineHelper.Panel(Text.Get("cc.panel.probe.right"), right, "right"),
                 MachineHelper.Panel(Text.Get("cc.panel.probe.control"), control, "control"));
@@ -77,7 +81,8 @@ namespace CoffeeCraft
             MachineHelper.SetupBatterySlot(battery, machine);
             AudioHelper.InitSmallMachine(machine);
 
-            ProbeRun run = new ProbeRun(left, right, battery, volumes, status, progress, transfer);
+            ProbeRun run = new ProbeRun(bay, left, right, battery, volumes, modules, status, progress, transfer);
+            Modules.Setup(bay, machine, run.Refresh);
             left.onSlotAddItemEndFunc += (item, inventory, slot) => run.OnSlotChanged();
             left.onSlotRemoveItemEndFunc += (item, inventory, slot) => run.OnSlotChanged();
             right.onSlotAddItemEndFunc += (item, inventory, slot) => run.OnSlotChanged();
@@ -112,10 +117,12 @@ namespace CoffeeCraft
         /// </summary>
         private sealed class ProbeRun
         {
+            private readonly GameGridInventory bay;
             private readonly GameSlotInventory left;
             private readonly GameSlotInventory right;
             private readonly GameSlotInventory battery;
             private readonly MachineryText volumes;
+            private readonly MachineryText modules;
             private readonly MachineryText status;
             private readonly MachineryProgressBar progress;
             private readonly MachineryButton button;
@@ -126,13 +133,16 @@ namespace CoffeeCraft
             /// <summary>上一次动作的结果（「已转移 X ml」），不随槽位事件消失。</summary>
             private string message;
 
-            internal ProbeRun(GameSlotInventory left, GameSlotInventory right, GameSlotInventory battery,
-                MachineryText volumes, MachineryText status, MachineryProgressBar progress, MachineryButton button)
+            internal ProbeRun(GameGridInventory bay, GameSlotInventory left, GameSlotInventory right,
+                GameSlotInventory battery, MachineryText volumes, MachineryText modules, MachineryText status,
+                MachineryProgressBar progress, MachineryButton button)
             {
+                this.bay = bay;
                 this.left = left;
                 this.right = right;
                 this.battery = battery;
                 this.volumes = volumes;
+                this.modules = modules;
                 this.status = status;
                 this.progress = progress;
                 this.button = button;
@@ -158,11 +168,16 @@ namespace CoffeeCraft
             }
 
             /// <summary>
-            /// 重算面板。槽位事件、按钮、搬运结束都会调，所以面板永远跟瓶子一致。
+            /// 重算面板。槽位事件、模块进出、按钮、搬运结束都会调，所以面板永远跟瓶子一致。
             /// 状态行只显示一条：动作结果 &gt; 当前卡点 &gt; 待机。
             /// </summary>
             internal void Refresh()
             {
+                if (modules != null)
+                {
+                    modules.SetText(Text.Get("cc.panel.modules",
+                        Modules.CountIn(bay), Balance.ModuleSlots));
+                }
                 if (volumes != null)
                 {
                     volumes.SetText(Text.Get("cc.panel.probe.volumes",

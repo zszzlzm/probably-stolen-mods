@@ -112,10 +112,31 @@ Liquid.LiquidDict = Liquid.InitLiquidDict();  // public static，重建字典
 | 新增液体 | 见 §2 | `Liquid`、ChemX `3836660755` 的 `LiquidRegistry` |
 | 顾客/定价 | `StoreClient.buyPriceModifier`、`OnItemSold`，派系 `FACTION_UPPER_LEVEL`/`FACTION_LOWER_LEVEL` | `StoreClient` |
 | 生豆改色 | Harmony postfix `HydroponicDirectory.CoffeeBean` → `SetSpriteAndShapeFromMod` | 本仓库既有做法 |
+| 化学模块仓 | `MachineBlender.SetupChemModuleGrid(bay, machine)`（**public static，直接调**） | `MachineBlender.SetupChemModuleGrid`、`MachineHeatingPlate.HeatingPlate` |
 
 ---
 
-## 8. Harmony 清单
+## 8. 化学模块仓（2026-11-29 定）
+
+三台机器各挂一个 4×4 的化学模块仓，门槛与效果在 **A§2.3**。技术上只有四件事要记住：
+
+| 事 | 怎么做 | 踩过的坑 |
+|---|---|---|
+| 建仓 | `GameGridInventory bay = new GameGridInventory(4, 4)`，放进 `MachineHelper.Panel(label, bay, "module")` | 一个化学模块是 2×2 格（32×32 px），4×4 正好 4 个 |
+| 收什么 | `MachineBlender.SetupChemModuleGrid(bay, machine)` —— 原版加热板调的同一个方法，别自己抄一遍 | 它顺手做了三件事：只收 `MODULE_TYPE_CHEM`、`slotPriority = 3`、插进去 `SetModuleStuck`（拔不出来，要用模块抽取器·高级），还会维护 `CHEMICAL_MACHINE_UPGRADE_COUNT` 标签 |
+| 数模块 | **自己数仓里的子物品**：`GetBodyStorage(machine, 1)` 里 `IsTag("MODULE_TAG")` 的个数 | **不能用 `MachineBlender.GetUpgradeCount`**：它读的是 `GetBodyStorage(item, 0)`，而我们的 0 号是电池槽，永远返回 0 |
+| 刷新面板 | 在同一个仓上 `onSlotAddItemEndFunc += ...` / `onSlotRemoveItemEndFunc += ...`（原版那套是 `=`，我们 `+=` 追加，不覆盖） | 模块进出后滑条上限、按钮可用性都要重算 |
+
+**槽位序号是按面板顺序数出来的**（`MachineryPanelRow.GetStorage`），所以三台的排布都固定成：
+`0 电池` → `1 模块仓` → 后面的槽。电池必须在 0 号，`MachineHelper.GetBatterySlot` 硬编码读 0 号。
+
+**为什么模块一插就锁死**：这是原版对化学模块的规矩（`ModuleHelper.SetModuleStuck` → 模块自己带
+`MODULE_STUCK_TAG`，`mayInventoryRemoveItemFunc` 直接返回 false）。好处是「这台机器就这么配了」是个真决定；
+代价是配错了只能靠抽取器。我们没有额外加限制，也没移除它。
+
+---
+
+## 9. Harmony 清单
 
 | 目标 | 时机 | 干什么 | 在哪定义 |
 |---|---|---|---|

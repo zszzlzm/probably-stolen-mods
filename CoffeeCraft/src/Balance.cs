@@ -26,6 +26,12 @@ namespace CoffeeCraft
         /// <summary>爆音间隔抖动 ±20 %。</summary>
         internal const float CrackJitter = 0.2f;
 
+        /// <summary>没有化学模块时的火力档数（A§2.3）。</summary>
+        internal const int HeatLevelsBase = 2;
+
+        /// <summary>每插一个化学模块多出的档数（4 个封顶 = HeatLevels）。</summary>
+        internal const int HeatLevelsPerModule = 2;
+
         // ── A§7.2 研磨 ────────────────────────────────────────────────
         /// <summary>上游内容物的流速（ml/s，不分相）。</summary>
         internal const float GrindMlPerSecond = 5f;
@@ -41,6 +47,16 @@ namespace CoffeeCraft
         internal const float DoseDefaultSeconds = 8f;
         internal const int PowerGrind = 8;
 
+        /// <summary>解锁「连续研磨」需要的化学模块数（A§2.3）。</summary>
+        internal const int GrindContinuousModules = 1;
+
+        // ── A§7.3 萃取 ────────────────────────────────────────────────
+        /// <summary>解锁水量滑条需要的化学模块数（A§2.3）。</summary>
+        internal const int BrewWaterModules = 1;
+
+        /// <summary>解锁连续萃取需要的化学模块数（A§2.3）。</summary>
+        internal const int BrewContinuousModules = 2;
+
         // ── A§7.4 机器与物品 ──────────────────────────────────────────
         /// <summary>网络升级链的解锁价：烘焙 → 研磨 → 萃取。</summary>
         internal const int CostRoaster = 900;
@@ -55,5 +71,8 @@ namespace CoffeeCraft
         /// 三台机器都写这个值，防止「模块仓扩建套件」误判可升级（Coffee Delight 踩过）。
         /// </summary>
         internal const int ModuleUpgradeStageLocked = 2;
+
+        /// <summary>模块仓的化学模块上限（4×4 仓 ÷ 2×2 一个 = 4，A§7.4）。</summary>
+        internal const int ModuleSlots = 4;
     }
 }

@@ -92,6 +92,24 @@
 
 > 三台都要 `MODULE_UPGRADE_STAGE_INT = 2`（防止扩建套件误判可升级，Coffee Delight 踩过）。
 
+### 2.3 模块仓（2026-11-29 定）
+
+三台机器各有一个 **4×4 的化学模块仓**，只收 `MODULE_TYPE_CHEM`（即 `chem_module`）。
+一个化学模块占 **2×2 格**，所以一个仓**正好插满 4 个**。
+
+模块一插进去就上锁（`ModuleHelper.SetModuleStuck`，原版加热板同款）：想拔出来要用「模块抽取器·高级」。
+
+| 机器 | 0 个 | 1 个 | 2 个 | 3 个 | 4 个 |
+|---|---|---|---|---|---|
+| `cc_roaster` | 火力 **1–2 档** | 1–4 | 1–6 | 1–8 | **1–10** |
+| `cc_grinder` | 无连续研磨 | **解锁连续研磨** | — | — | — |
+| `cc_brewer` | 固定 30 ml 水、单杯 | **解锁水量滑条** | **再加连续萃取** | — | — |
+
+- 「—」= 再插也不多给东西。仓还是 4 格，玩家可以插满，只是没有额外收益。
+- 烘焙机的上限公式：`火力上限 = HeatLevelsBase + HeatLevelsPerModule × 模块数`，封顶 `HeatLevels`。
+- 咖啡机没解锁水量滑条时，水量**固定** `WaterDefaultMl`，浓度系数照默认那一档算（A§5）。
+- 门槛的常量在 §7（`HeatLevelsBase` / `HeatLevelsPerModule` / `GrindContinuousModules` / `BrewWaterModules` / `BrewContinuousModules`）。
+
 ---
 
 ## 3. 烘焙时间轴（现实秒，固定火力）
@@ -256,6 +274,8 @@ Q = (45·s1 + 25·s2 + 30·s3) · 浓度系数          浓度系数 = clamp(浓
 | `BurstDensityWindow` | 0.25 / 1.2 | 爆音最密 / 最疏（按一档秒数，其它档等比缩） |
 | `PowerRoast` | 12 | 一档每次烘焙耗电 |
 | `CrackJitter` | ±20 % | 爆音间隔抖动 |
+| `HeatLevelsBase` | 2 | **没有**化学模块时的火力档数 |
+| `HeatLevelsPerModule` | 2 | 每插一个化学模块多出的档数（4 个封顶 = `HeatLevels`） |
 
 ### 7.2 研磨（`cc_grinder`）
 
@@ -271,6 +291,7 @@ Q = (45·s1 + 25·s2 + 30·s3) · 浓度系数          浓度系数 = clamp(浓
 | `DoseDefaultSeconds` | 8.00 | 默认剂量（40 ml 内容物 = 18.0 ml 浆，中烘最佳） |
 | `PowerGrind` | 8 | 每次耗电（开始即扣，不退） |
 | `GrindPitchMin` / `GrindPitchMax` | 0.85 / 1.15 | 音高映射的两端（音量见 D§6.5） |
+| `GrindContinuousModules` | 1 | 解锁「连续研磨」需要的化学模块数 |
 
 ### 7.3 萃取（`cc_brewer`）
 
@@ -296,6 +317,8 @@ Q = (45·s1 + 25·s2 + 30·s3) · 浓度系数          浓度系数 = clamp(浓
 | `PriceBase` / `PricePerQuality` | 22 / 2.0 | 价格公式（斜率 2026-11-29 从 0.8 提到 2.0） |
 | `RegionBonus` | +0.30 / −0.30 / −0.50 | 区域修正 |
 | `BrewCalories` | 12 | 一杯的热量 |
+| `BrewWaterModules` | 1 | 解锁水量滑条需要的化学模块数 |
+| `BrewContinuousModules` | 2 | 解锁连续萃取需要的化学模块数 |
 
 ### 7.4 机器与物品
 
@@ -303,6 +326,8 @@ Q = (45·s1 + 25·s2 + 30·s3) · 浓度系数          浓度系数 = clamp(浓
 |---|---|---|
 | 解锁链 | 900 → 700 → 1200 | 烘焙 → 研磨 → 萃取（网络升级链，前置：水处理） |
 | 物品 `unitValue` | 豆 28 / 手册 50 | 成品价格运行时算（见 §5） |
+| `ModuleSlots` | 4 | 模块仓的化学模块上限（4×4 仓 ÷ 2×2 一个 = 4） |
+| `ModuleCells` | 2×2 | 一个化学模块（原版 `chem_module`）占的格数 |
 
 > 音效音量、采样率、剪辑参数全部归 D§6.5 / D§6——**不在这张表里**。
 
