@@ -4,7 +4,7 @@
 > **L3 ·「多少 / 为什么」** — 这一份是**所有玩家可见文字**的唯一权威：键名、中英对照、长度上限、术语表。
 > 数值看 [A](APPENDIX_A_balance.md)，界面控件看 [R](SPEC_roaster.md) / [G](SPEC_grinder.md) / [B](SPEC_brewer.md) §7，素材看 [D](APPENDIX_D_art_audio.md)。
 
-**状态：v6 · 已落盘（2026-11-29）**。`mod/Localization/{zh,en}.csv` 已生成（各 159 条），
+**状态：v7 · 已落盘（2026-11-29）**。`mod/Localization/{zh,en}.csv` 已生成（各 160 条），
 由 `scripts/make_localization.py` 从本文件 §3 生成；**从此刻起 CSV 是权威**，本文件退化为
 「为什么这么写 + 术语表 + 生成脚本的输入」。改文案改 CSV，改完跑 `scripts/check_strings.py`
 （它会同时核对 CSV 与本文档、占位符、长度）。
@@ -73,7 +73,7 @@
 | 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 九 |
 | 弹窗 | `cc.dialog.dirty_water.body` / `.ok` | 二 |
 | 上架 | `cc.upgrade.cc_roaster.title` / `.subtitle` / `cc.upgrade.tab` / `cc.upgrade.bought` | 六 + 二 |
-| 调试机 | `cc.probe.name` … `cc.status.probe.no_power` | 十七 |
+| 调试机 | `cc.probe.name` … `cc.status.probe.no_power` | 十八 |
 
 ---
 
@@ -366,6 +366,7 @@
 | `cc.probe.name` | 技术验证机 | Test Bench |
 | `cc.probe.desc` | 调试用：两只容器槽，把左瓶的液体搬进右瓶。不参与玩法。 | Debug only: two container slots; moves liquid from the left bottle into the right one. Not part of the game. |
 | `cc.probe.flavor` | 一块拆掉外壳的电路板，只用来确认这套机器结构真的能跑。 | A bare circuit board with the shell removed. It exists only to confirm that this machine structure really runs. |
+| `cc.probe.selftest` | 自检：技术验证机 | Self-test: test bench |
 | `cc.panel.probe.left` | 左槽 | Left |
 | `cc.panel.probe.right` | 右槽 | Right |
 | `cc.panel.probe.control` | 控制 | Control |
@@ -554,3 +555,13 @@ M0 的技术验证机 `cc_probe` 是玩家能看见的一台机器（调试菜�
 
 **为什么共用一个 `cc.tooltip.need_module`**：三台说的都是同一件事——「插够模块就用」。拆成三个键，
 以后调门槛就得改三处，还会出现三种措辞。门槛本身是数字，归 A§2.3。
+
+### v7（2026-11-29，进游戏跑过一遍）
+
+第一次真的把 mod 装进游戏跑（F§2），补一条调试菜单用的按钮名：`cc.probe.selftest`「自检：技术验证机」。
+CSV 159 → 160。
+
+同轮修的两处（都是进游戏才看得见的）：
+
+1. **「化学模块 n / 4」那行不显示**——控件建出来了，却没塞进 `MachineryStack`，于是只占位不渲染。
+2. 自检报告里的毫升数从 `750` 改成 `750.0`，和面板读数一个口径。

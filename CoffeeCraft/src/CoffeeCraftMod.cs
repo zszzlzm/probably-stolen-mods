@@ -79,6 +79,9 @@ namespace CoffeeCraft
             {
                 ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
                     Text.Get("cc.probe.name"), SpawnProbe, true);
+                // 自检：拖拽在 Unity 里没法用脚本复现（F§3），所以让游戏自己把瓶子放进槽位再跑一遍。
+                ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
+                    Text.Get("cc.probe.selftest"), ProbeSelfTest.Run, true);
             }
             catch (Exception e)
             {

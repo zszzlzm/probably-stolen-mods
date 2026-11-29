@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace CoffeeCraft
 {
@@ -32,6 +33,20 @@ namespace CoffeeCraft
         private const string SlotAtlas = "Items/water_container4";
         private const string SlotSprite = "xl";
 
+        /// <summary>机器实例 → 运行状态。给自检用（<see cref="ProbeSelfTest"/>），不然它拿不到那个实例。</summary>
+        private static readonly Dictionary<GameItem, ProbeRun> runs = new Dictionary<GameItem, ProbeRun>();
+
+        /// <summary>取某台机器的运行状态；不是我们造的机器就返回 null。</summary>
+        internal static ProbeRun RunFor(GameItem machine)
+        {
+            if (machine == null)
+            {
+                return null;
+            }
+            ProbeRun run;
+            return runs.TryGetValue(machine, out run) ? run : null;
+        }
+
         /// <summary>物品工厂。<c>ModItemDirectory</c> 每造一件都会调这里，所以每次都是全新实例。</summary>
         internal static GameItem Create()
         {
@@ -51,7 +66,7 @@ namespace CoffeeCraft
             MachineryProgressBar progress = new MachineryProgressBar(0f);
             MachineryButton transfer = new MachineryButton(Text.Get("cc.panel.probe.transfer"));
 
-            MachineryStack control = MachineryStack.Vertical(volumes, status, caption, progress, transfer);
+            MachineryStack control = MachineryStack.Vertical(volumes, modules, status, caption, progress, transfer);
             control.gap = 6;
             control.Validate();
 
@@ -82,6 +97,7 @@ namespace CoffeeCraft
             AudioHelper.InitSmallMachine(machine);
 
             ProbeRun run = new ProbeRun(bay, left, right, battery, volumes, modules, status, progress, transfer);
+            runs[machine] = run;
             Modules.Setup(bay, machine, run.Refresh);
             left.onSlotAddItemEndFunc += (item, inventory, slot) => run.OnSlotChanged();
             left.onSlotRemoveItemEndFunc += (item, inventory, slot) => run.OnSlotChanged();
@@ -115,7 +131,7 @@ namespace CoffeeCraft
         /// 一台机器实例的运行状态。**不是静态的**：每件机器各有一份，
         /// 所以两台并排放着各搬各的，不存在「哪台是当前机器」的问题。
         /// </summary>
-        private sealed class ProbeRun
+        internal sealed class ProbeRun
         {
             private readonly GameGridInventory bay;
             private readonly GameSlotInventory left;
@@ -132,6 +148,15 @@ namespace CoffeeCraft
 
             /// <summary>上一次动作的结果（「已转移 X ml」），不随槽位事件消失。</summary>
             private string message;
+
+            /// <summary>自检用：还在搬吗。</summary>
+            internal bool IsRunning => running;
+
+            /// <summary>自检用：左瓶槽锁着吗。</summary>
+            internal bool LeftLocked => left != null && (left.IsInsertLocked() || left.IsRemoveLocked());
+
+            /// <summary>自检用：右瓶槽锁着吗。</summary>
+            internal bool RightLocked => right != null && (right.IsInsertLocked() || right.IsRemoveLocked());
 
             internal ProbeRun(GameGridInventory bay, GameSlotInventory left, GameSlotInventory right,
                 GameSlotInventory battery, MachineryText volumes, MachineryText modules, MachineryText status,
