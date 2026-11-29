@@ -66,9 +66,9 @@
 | 液体 | `cc.liquid.cc_light.name` | 四 |
 | 机器 | `cc.machine.cc_roaster.name` / `.subtitle` / `.desc` | 三 × 三 |
 | 物品 | `cc.item.cc_coffee.name` / `.desc` / `.flavor` | 二 × 三 |
-| 面板字段 | `cc.panel.brewer.dose` … | 三十 |
-| 状态与错误 | `cc.status.brewer.no_pulp` … | 二十六 |
-| 手册 | `cc.manual.roast.1` … | 二十二 |
+| 面板字段 | `cc.panel.brewer.dose` … | 四十一 |
+| 状态与错误 | `cc.status.brewer.no_pulp` … | 二十七 |
+| 手册 | `cc.manual.roast.1` … | 十八 |
 | 上架 | `cc.upgrade.cc_roaster.title` / `.subtitle` | 六 |
 
 ---
@@ -121,7 +121,7 @@
 - 原版豆 `coffee_bean`：**名字、描述一律不改**（只换贴图）；玩家看到的还是原版那句。
 - 成品的 `name` 不要带品质（「咖啡（88 分）」那种），品质走标签与估价，名字越短越好。
 
-### 3.4 面板字段（30）
+### 3.4 面板字段（41）
 
 **烘焙机（7）**
 
@@ -179,7 +179,7 @@
 | `cc.panel.brewer.continuous` | 连续萃取 | Continuous |
 | `cc.panel.brewer.brew` | 萃取 | Brew |
 
-### 3.5 状态与错误（26）
+### 3.5 状态与错误（27）
 
 **烘焙机（4）**
 
@@ -224,7 +224,7 @@
 
 > 干烧那条不另写文案：它复用上面的「缺什么」提示（B§3.4），机器照响、报告一句就够。
 
-### 3.6 手册（四页，二十二条）
+### 3.6 手册（四页，十八条）
 
 <!-- example-of: A§3 -->
 
