@@ -100,17 +100,17 @@
 | `cc.machine.cc_roaster.subtitle` | 咖啡工艺 · 第一台 | Coffee Craft · I |
 | `cc.machine.cc_roaster.short` | 按时间轴烘焙咖啡浆，成品档位由结束时刻决定。 | Roasts pulp on a timeline; the roast level follows the moment you stop. |
 | `cc.machine.cc_roaster.desc` | 按时间轴将咖啡浆烘焙至目标档位；依据指示灯与爆裂声判断结束时刻。 | Roasts coffee pulp to the selected level. The indicator lights and the cracks show when to stop. |
-| `cc.machine.cc_roaster.flavor` | 一台改过温控的滚筒烘焙机，面板上装着四盏指示灯。 | A drum roaster with its thermostat reworked. Four lights on the panel. |
+| `cc.machine.cc_roaster.flavor` | 一台大幅度增加了功率的电热半热风咖啡烘焙机，面板上装着四盏指示灯。 | An electric semi-hot-air coffee roaster with its power substantially raised. Four indicator lights on the panel. |
 | `cc.machine.cc_grinder.name` | 咖啡研磨机 | Coffee Grinder |
 | `cc.machine.cc_grinder.subtitle` | 咖啡工艺 · 第二台 | Coffee Craft · II |
 | `cc.machine.cc_grinder.short` | 按研磨度与剂量搬运浆液，并把参数写入标签。 | Moves pulp at the selected grind and dose, and tags the bottle. |
 | `cc.machine.cc_grinder.desc` | 设定研磨度与剂量；两项参数共同决定成品的品质与售价。 | Sets the grind and the dose. Together they decide the cup's quality and price. |
-| `cc.machine.cc_grinder.flavor` | 磨盘是钢的，摇柄的位置换成了电机。 | Steel burrs, with a motor where the crank used to be. |
+| `cc.machine.cc_grinder.flavor` | 一台改装过的单次研磨磨豆机，刀盘被换成了高碳中铬型冷作模具钢 Cr8Mo2SiV，电渣重熔工艺。 | A modified single-dose grinder. The burrs were swapped for Cr8Mo2SiV — a high-carbon, medium-chromium cold-work die steel made by electroslag remelting. |
 | `cc.machine.cc_brewer.name` | 咖啡机 | Coffee Brewer |
 | `cc.machine.cc_brewer.subtitle` | 咖啡工艺 · 第三台 | Coffee Craft · III |
 | `cc.machine.cc_brewer.short` | 按剂量取浆、按水量萃取，压出一件成品。 | Draws pulp by dose, brews with water, presses out one cup. |
 | `cc.machine.cc_brewer.desc` | 配水萃取，压制为可出售或饮用的咖啡成品。 | Brews with water and presses the pulp into a cup that can be sold or drunk. |
-| `cc.machine.cc_brewer.flavor` | 五金件拼装的压力机，压力表还是原来那只。 | A press assembled from hardware-store parts. The gauge is original. |
+| `cc.machine.cc_brewer.flavor` | 崭新出厂的半自动意式咖啡机。水路采用全锅炉设计，适应无重力以及低气压环境，广受各地用户好评。 | A brand-new semi-automatic espresso machine. Its full-boiler water circuit is built for zero-gravity and low-pressure environments, and it is well regarded wherever it ships. |
 
 - `en` 里机器名首字母大写、不写「Machine」；`subtitle` 是上架列表里那行小字。
 - 机器物品的工具提示会依次显示 **名字 → `short`（白字一行）→ `flavor`（灰斜体）**（`GameItemElement` 的渲染顺序）；
@@ -123,10 +123,10 @@
 |---|---|---|
 | `cc.item.cc_coffee.name` | 咖啡 | Brewed Coffee |
 | `cc.item.cc_coffee.desc` | 一杯已完成的咖啡。品质与售价记录在物品上。 | A finished cup of coffee. Its quality and price are recorded on the item. |
-| `cc.item.cc_coffee.flavor` | 自生豆至成杯，全部工序皆在此处完成。 | From green bean to cup, every step happened here. |
+| `cc.item.cc_coffee.flavor` | 太空环境标准液体包装的一份咖啡。在任何环境下都可以轻松饮用。 | One serving of coffee in standard space-grade liquid packaging. Easy to drink in any environment. |
 | `cc.item.cc_book.name` | 咖啡工艺手册 | Coffee Craft Manual |
 | `cc.item.cc_book.desc` | 双击阅读：烘焙时间轴、评分规则与工艺流程。 | Double-click to read: roast timeline, scoring rules, and the production chain. |
-| `cc.item.cc_book.flavor` | 三张对照表俱在其中。 | All three reference charts, inside. |
+| `cc.item.cc_book.flavor` | 一本实用手册，收录了咖啡制作的基础知识。 | A practical manual covering the basics of coffee making. |
 
 - 原版豆 `coffee_bean`：**名字、描述一律不改**（只换贴图）。
 - 成品的 `name` 不带品质；品质见标签与估价。名字越短，列表越整齐。
@@ -156,7 +156,7 @@
 |---|---|---|
 | `cc.panel.grinder.grind` | 研磨度 | Grind |
 | `cc.panel.grinder.grind_value` | {0} · {1} | {0} · {1} |
-| `cc.panel.grinder.grind_1` … `_10` | 极粗 / 粗 / 中粗 / 中 / 中细 / 细 / 很细 / 极细 / 面粉级 / 粉末级 | Extra coarse / Coarse / Medium coarse / Medium / Medium fine / Fine / Very fine / Extra fine / Flour / Powder |
+| `cc.panel.grinder.grind_1` … `_10` | 粉末级 / 面粉级 / 极细 / 很细 / 细 / 中细 / 中 / 中粗 / 粗 / 极粗 | Powder / Flour / Extra fine / Very fine / Fine / Medium fine / Medium / Medium coarse / Coarse / Extra coarse |
 | `cc.panel.grinder.dose` | 剂量 | Dose |
 | `cc.panel.grinder.dose_value` | {0} s → {1} ml（含浆 {2} ml） | {0} s → {1} ml ({2} ml pulp) |
 | `cc.panel.grinder.conc` | 浆占比 | Pulp share |
@@ -276,7 +276,7 @@
 |---|---|---|
 | `cc.manual.chain.1` | 三项注意 | Three notes |
 | `cc.manual.chain.2` | 搅拌阶段不加水；水在萃取阶段加入。 | Water is added at the brewing stage, not while blending. |
-| `cc.manual.chain.3` | 研磨后的浆倒入其他容器会清除标签，视为未研磨。 | Pouring ground pulp into another container clears its tags; it counts as unground. |
+| `cc.manual.chain.3` | 研磨后的浆倒入其他容器会清除研磨状态，恢复为未研磨。 | Pouring ground pulp into another container clears its grind state; it reverts to unground. |
 | `cc.manual.chain.4` | 焦浆仍可出售，仅价格低廉，不建议丢弃。 | Burnt pulp still sells at a low price; discarding it is not advised. |
 
 ### 3.7 上架（网络升级）
@@ -421,7 +421,7 @@
 |---|---|---|---|
 | 1 | 机器名要不要带「咖啡」前缀 | 咖啡烘焙机 / 咖啡研磨机 / 咖啡机 | 烘焙机 / 研磨机 / 咖啡机（更短，但上架列表里可能撞原版机器） |
 | 2 | 成品叫「咖啡」还是「咖啡（成品）」 | 咖啡 | 一杯咖啡 / 成品咖啡 |
-| 3 | 10 档研磨度的形容词 | 极粗…粉末级 | 只写数字（`3 · 细`），形容词只留 3 档 |
+| 3 | 10 档研磨度的形容词 | **已定：1 粉末级 … 10 极粗**（十档全写） | 只写数字、只留 3 档形容词 |
 | 4 | 手册语气 | **已定：书面说明文体**，不用第二人称 | —（如需更硬，可改成「本机器用于……」的纯说明书腔） |
 | 5 | 焦浆的提示要不要更狠 | 「焦了也能卖」 | 「糊了，但还能卖几个钱」 |
 | 6 | 要不要加 `zh-Hans.csv` 别名 | 不加（跟 Pharmacy / 游戏一致用 `zh`） | 加一份，防 Unity locale 码是 `zh-Hans` |
