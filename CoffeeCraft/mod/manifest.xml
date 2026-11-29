@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod>
+  <ID>harness.coffee-craft</ID>
+  <Name>咖啡工艺 / Coffee Craft</Name>
+  <Author>harness</Author>
+  <ModVersion>0.1.0</ModVersion>
+  <Description>把原版咖啡豆换成青绿色的生豆外观：豆还是那颗豆（能种、能卖 28、能进搅拌机），只是看起来没烘过。
+Turns the vanilla coffee bean into a green, unroasted bean. Same item, same stats — only the sprite changes.</Description>
+  <GameVersions><Version>0.46D</Version></GameVersions>
+  <Prerequisites />
+  <Assemblies><Assembly>CoffeeCraftMod.dll</Assembly></Assemblies>
+  <Capabilities />
+</Mod>

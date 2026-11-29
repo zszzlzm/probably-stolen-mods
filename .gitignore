@@ -22,6 +22,9 @@ gh_tree.json
 # refs/ 是生图候选与参考照片（体积大，且参考照片不是本项目版权）
 */refs/
 ScavGame/art/
+# CoffeeCraft/art 是画图时的迭代稿（118 张 ×8/×16 放大图，26 MB），里面还有
+# 用户自己拍的照片裁切（ref_*_user.png），按上一条同样不发。成品图在 mod/Textures/。
+CoffeeCraft/art/
 ScavGame/test-reports/
 ScavGame/tools/AutoHotkey/
 ScavGame/tools/ahk-v2.zip
