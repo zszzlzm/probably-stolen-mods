@@ -4,7 +4,7 @@
 > **L2 · 「怎么做」** — 烘焙机：槽位、流程、状态机、面板、产物
 > 时间轴与常量走 [A](APPENDIX_A_balance.md)，爆音参数走 [D](APPENDIX_D_art_audio.md)。
 
-> 把 P§4.1 和 [APPENDIX_A_balance.md](APPENDIX_A_balance.md) 里跟烘焙机有关的全部内容摊平在一处。
+> 把 R§1 和 [APPENDIX_A_balance.md](APPENDIX_A_balance.md) 里跟烘焙机有关的全部内容摊平在一处。
 > 只写烘焙机，不含研磨机 / 咖啡机。**标 ⚙ 的是可调旋钮，标 ❓ 的是还没定。**
 > 2026-11-29：§10 的十一条已由你拍板，写进正文；同日拍板**面板全部用原版机器控件**（§7 已重写，自绘白灯作废）。
 
@@ -14,7 +14,7 @@
 
 | 项 | 值 | 来源 |
 |---|---|---|
-| ID | `cc_roaster` | P§4.1 |
+| ID | `cc_roaster` | R§1 |
 | 名称 | 咖啡烘焙机 / Coffee Roaster | 文案见附录 C（待写） |
 | 尺寸 | 3×4 格 | D§1（像素与判格） |
 | 类型 | `MACHINE` | P§3 |
@@ -87,7 +87,7 @@ V = 瓶里 coffee_mush 的量 + 所有 cc_* 的量
 
 ### 3.4 存档 / 退出
 
-中途存档或退出 → 本次作废：浆原样留在那个瓶里（不换相），不留状态（P§4.1）。
+中途存档或退出 → 本次作废：浆原样留在那个瓶里（不换相），不留状态（R§1）。
 
 ### 3.5 时间驱动（自建时钟）
 
@@ -111,7 +111,7 @@ V = 瓶里 coffee_mush 的量 + 所有 cc_* 的量
 | 暂停 | **游戏没有全局暂停**（`timeScale` 只被 DOTween 局部改过，没人设 0），`t` 不会停；关掉窗口继续跑 |
 | 降级 | 自建 tick 出问题时可退回 `onOneSecondItemFunc`（1 Hz 下 `RoastSeconds` 步，烘焙够用） |
 
-**为什么不 Harmony patch `EmporiumEntry.Update`**：效果一样，但那要动原版类；自建 GameObject 一行不 patch，兼容性最好（P§7.4 的「与实时模组共存」也靠这个）。
+**为什么不 Harmony patch `EmporiumEntry.Update`**：效果一样，但那要动原版类；自建 GameObject 一行不 patch，兼容性最好（E§5 的「与实时模组共存」也靠这个）。
 
 **为什么不用原版的「一天一步」**：一档烘焙要几十步，按天算就是一炉要几十天，玩法直接消失。
 

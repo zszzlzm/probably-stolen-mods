@@ -20,20 +20,18 @@
 
 ---
 
-## 1. 为什么改成液体（关键事实）
+## 1. 为什么改成液体
 
-| 事实 | 出处 | 含义 |
-|---|---|---|
-| 原版咖啡豆带 `BLENDABLE_TAG`（`InitChemItem(item, isBlendable: true)`） | `HydroponicDirectory.CoffeeBean`、`ChemicalHelper.InitChemItem` | **搅拌机就能把豆变成液体**，不需要我们做「生豆液」 |
-| 一颗豆 80 g，其中 `coffee_mush` 16.15 / 50 g | `ChemicalCompositionHelper.SetCoffeeBeanComposition` | 一颗豆 ≈ **25.8 ml 咖啡浆**，做一杯（18.5 ml）刚好一颗多一点 |
-| 官方 `ModHelper` 里确实**没有**加液体的方法，但 `Liquid` 的字段全是 public，`Liquid.Liquids` / `LiquidDict` / `IngestableLiquids` 都是 `public static` | `Liquid`、`ModHelper.cs` | **模组可以自己造液体**：`new Liquid{...}` → `Liquid.Liquids.Add` → 重建 `LiquidDict`。ChemX（`3836660755`）就是这么加进去 30 种液体的 |
-| 蒸发器就是「左瓶子槽进、右瓶子槽出」的双容器结构 | `MachineEvaporator.Evaporator` | 三台机器照它抄结构即可 |
-| `Liquid` 有 `color`（瓶子着色）、`particleSize`、`euphoria`（上头）、`lethality`、`metabolismRatePerDay`（可饮）、`boilingPoint` | `Liquid` | 烘焙度做成液体后，**瓶子颜色自己就会变深**；咖啡因/上头感走原版代谢，不用自己写 |
+一句话：**烘焙度做成液体种类，研磨度与用量做成瓶子上的标签**，于是不需要熟豆、咖啡粉这些中间物品。
 
-**结论**：不要熟豆和咖啡粉这两个中间物品；烘焙度直接做成**液体种类**（浅/中/深/焦各一种液体），
-研磨度与用量作为过程参数记在瓶子上。这样只有 4 张机器图 + 1 张杯 + 1 张手册，没有中间物，也没有克重记账。
+三条支撑（代码证据、API 清单、注入点全在 [E · 技术实现](APPENDIX_E_tech.md)§1）：
 
----
+- 原版咖啡豆本来就是 `BLENDABLE`，搅拌机直接把豆打成浆——这一步不用我们做。
+- `Liquid` 的字段全 public，模组可以自己加液体；ChemX 已经证明了这条路。
+- 蒸发器是现成的「左进右出」双容器结构，三台机器照抄。
+
+结论：**不要熟豆和咖啡粉**。烘焙度是液体（浅/中/深/焦各一种），研磨度与用量是瓶子上的过程参数——
+所以只有三台机器、两件物品、一本手册，没有中间物，也没有克重记账。
 
 ## 2. 玩家完整链路
 
@@ -51,153 +49,46 @@
 
 ---
 
-## 3. 物品表（只剩 3 件新物品）
+## 3. 物品与液体
 
-| ID | 名称 | 格数 / 像素 | 类型 | 价值 | 说明 |
-|---|---|---|---|---|---|
-| （原版）`coffee_bean` | 咖啡豆 → **生豆** | 16×16 | 不变 | 28 | **只改贴图**：褐色 → 青绿；仍能种、能卖、能搅 |
-| `cc_coffee` | 咖啡成品 | **1×2 / 16×32** | FOOD / 可喝 | **按品质算** | 咖啡机产出：`unitValue = round(22 + 2×Q)`；`CC_QUALITY` 记在物品上；能卖、能喝。贴图以原版 `water_ration_small`（`Items/items_food`，16×32）为底改色 |
-| `cc_book` | 咖啡工艺手册 | **2×3 / 32×48** | DOCUMENT | 50 | 双击打开：时间轴表 + 评分说明 + 「先搅后烘」的链路提示（**唯一周边**）。贴图以原版 `book2`（`Items/items_misc`，也就是 `chemistry_guide` 的图，32×48）为底改色；打开走 Paper 系统，正文用 JSON 写，纸张底图复用原版 `notebook_manual`（314×402） |
-| `cc_roaster` | 烘焙机 | 3×4 / 48×64 | MACHINE | 900 | 见 §4.1 |
-| `cc_grinder` | 研磨机 | 2×3 / 32×48 | MACHINE | 700 | 见 §4.2 |
-| `cc_brewer` | 咖啡机 | 3×4 / 48×64 | MACHINE | 1200 | 见 §4.3 |
+**数量与身份**（数值、贴图、字段分别看 A / D）：
 
-> 没有熟豆、没有咖啡粉、没有焦豆物品：烘焙度就是**液体本身**，焦了就是 `cc_burnt`（深黑，能卖但便宜）。
->
-> **为什么叫「反向水配给」**：原版 `water_ration`（水配给 750 ml，小号 375 ml）是一件**固体物品**，
-> 拖到瓶子/杯子上就变成液体（`mayThisTargetItemFunc` / `onItemTargetItemFunc` → `WaterHelper.AddBaseWater(t, ml*1000)`，
-> 然后物品自毁；`FoodItemDirectory.WaterRation–SetupWaterRationPour`）。净水片走的是另一条：`SOLUBLE_TAG` 溶进容器（`AmenitiesItemDirectory.WaterPurificationTablet`）。
-> 咖啡机走**相反方向**：瓶里的液体 → 在输出格压成一件**固体成品**，`unitValue` 直接刻在物品上，
-> 卖的时候不依赖「容器里装了多少」怎么算——成型机（`ChemFinisherRecipe` + `TransferLiquidToChem`）就是这个套路。
->
-> **单位提醒**（实测口径）：液体内部按 **0.001 ml** 存的（`AddBaseWater(t, 750 * 1000)`），
-> 所以我们的「18.5 ml」在代码里是 **18500**；`SetChemContentML` 那套是浮点 ml，别混用。
+| ID | 是什么 | 为什么需要它 |
+|---|---|---|
+| （原版）`coffee_bean` | 咖啡豆 → 生豆 | 只改贴图；仍能种、能卖、能搅 |
+| `cc_coffee` | 咖啡成品（固体，可卖可喝） | 价格与品质刻在物品上，卖的时候不依赖容器 |
+| `cc_book` | 咖啡工艺手册 | 唯一的周边：时间轴 + 评分 + 链路提示 |
 
-### 3.1 新增液体（4 种）
-
-| ID | 名称 | 颜色（瓶子） | particleSize | euphoria | 说明 |
-|---|---|---|---|---|---|
-| `cc_light` | 浅烘咖啡浆 | `#8a5a3b` 琥珀 | 200 | 1.0 | 一爆期结束得到，最贵 |
-| `cc_medium` | 中烘咖啡浆 | `#4a2f38` 褐色 | 200 | 0.9 | 一爆后段结束，与原版 `coffee_mush` 同色系 |
-| `cc_dark` | 深烘咖啡浆 | `#2a1a16` 深褐 | 200 | 0.8 | 二爆期结束 |
-| `cc_burnt` | 焦咖啡浆 | `#14100e` 近黑 | 200 | 0.3 | 超时失败品，价值极低 |
-
-> 咖啡机不再产出液体：它消耗浆、产出固体成品 `cc_coffee`（品质决定价值），所以不需要 `cc_brew`。
-
-注册要做的三件事（照原版 `InitLiquid` 的写法，`Liquid.InitLiquid`）：
-
-```csharp
-var l = new Liquid();
-l.identifier   = "cc_light";                              // 注意 SetIdentifier 是 private
-l.part         = "PART_CC_LIGHT";                         // 必须自己按大写拼
-l.currentPart  = "CURRENT_PART_CC_LIGHT";
-l.displayName  = 本地化后的名字;                            // Mechanic 表里没有就注入（见 §7.1）
-l.color        = "8a5a3b";
-l.particleSize = 200;
-l.euphoria     = 1.0;
-Liquid.Liquids.Add(l);
-Liquid.LiquidDict = Liquid.InitLiquidDict();              // public static，重建字典
-// metabolismRatePerDay > 0 的还要进 IngestableLiquids（public static List）
-```
-
----
+- 机器也是物品（三台），但它们是「怎么做」的内容，见 §4。
+- 液体是 4 种 `cc_*`（浅/中/深/焦）——**烘焙度就是液体种类**，字段与颜色见 A§1。
+- 物品的 ID / 类型 / 格数 / 价值见 A§2.1；贴图见 D§1。
+- 没有熟豆、没有咖啡粉、没有焦豆物品：焦了就是 `cc_burnt`（深黑，能卖但便宜）。
+- 为什么叫「反向水配给」：原版水配给是固体 → 拖到容器变液体；我们反过来，瓶里的液体 → 输出格压成固体成品。
+  这套「成型机」路线（`ChemFinisherRecipe` + `TransferLiquidToChem`）的做法见 E§7。
 
 ## 4. 三台机器
 
-三台都照蒸发器的结构：`MachineHelper.CreateMachineryWindow` + 容器槽（`SetupWaterSlot` 同款，只收带
-`LIQUID_CONTAINER_TAG` 的瓶子/杯）+ 电池槽；都写入 `MODULE_UPGRADE_STAGE_INT = 2`，防扩建套件误判可升级。
+三台都照蒸发器的结构：机器窗口 + 容器槽（只收带 `LIQUID_CONTAINER_TAG` 的瓶子）+ 电池槽；
+都写入 `MODULE_UPGRADE_STAGE_INT = 2`，防扩建套件误判可升级（E§1）。
 
-### 4.1 烘焙机 `cc_roaster`（3×4 格 / 48×64）
-
-**只有一个容器槽（2026-11-29）：原地换相，把瓶里的 `coffee_mush` 换成等体积的 `cc_*`，其余液体一个不动。**
-
-| 槽位 | 收什么 |
-|---|---|
-| 浆瓶 | 1 格容器槽，收含 `coffee_mush` 或 `cc_*` 的瓶子 |
-| 电池 | 1 格 |
-
-**时间轴（固定火力）**
-
-| 阶段 | 时间 | 指示灯 | 音效 | 瓶里的液体 |
-|---|---|---|---|---|
-| 脱水 | 0–10 s | 绿 | 无 | 仍是 `coffee_mush`（等于没烘，可重来） |
-| 一爆·密集 | 10–20 s | 黄 | 10 s 起零星（≈1.2 s），线性收紧到 0.25 s | `cc_light` |
-| 一爆·转稀 | 20–30 s | 橙 | 0.25 s → 1.0 s 渐稀 | `cc_medium` |
-| 二爆 | 30–40 s | 红 | 更闷的零星，40 s 前收紧到 0.3 s | `cc_dark` |
-| 超时 | ≥40 s | 红闪 | 停 | `cc_burnt`（焦，自动结束） |
-
-- 开始条件：浆瓶里有浆（`coffee_mush` + `cc_*` 的合计 > 0）、电池够电。
-- 结束时把瓶里的 `coffee_mush` 与已有 `cc_*` **原地合并换成同一档位的 `cc_*`**（等体积，水/脂肪/蛋白/咖啡因/杂质一个不动）；`< 10 s` 结束则什么都不改，所以烘不回去。已烘过的浆可以回炉再烘深。
-- 计时：mod 自建每帧时钟（原版只有「一天一步」和「一秒一步」，见 §7.2 风险 1）；「结束」= 按当前秒数直接判定档位。
-- 烘焙中锁住容器槽和电池槽（单槽机器只有这两个），结束后解锁。
-- 面板：`ProgressBar`（40 s）+ 4 色灯 + 阶段/剩余秒数 + 「开始」「结束」两个按钮；灯用原生 `IndicatorElement`。
-- 音效：爆音三通道轮转；运转底噪单独循环源，多台同时只播最近开始的那台。
-- 中途存档/退出 → 本次作废（浆原样留在那个瓶里，不换相）。
-- 细节见 [SPEC_roaster.md](SPEC_roaster.md)。
-
-### 4.2 研磨机 `cc_grinder`（2×3 格 / 32×48）
-
-| 槽位 | 收什么 |
-|---|---|
-| 左·原料 | 1 格容器槽，收 `cc_light` / `cc_medium` / `cc_dark` / `cc_burnt` 的浆瓶 |
-| 右·成品 | 1 格容器槽，收空瓶 |
-| 电池 | 1 格 |
-
-| 参数 | 范围 | 步长 | 作用 |
+| 机器 | 格 | 槽位 | 一句话 |
 |---|---|---|---|
-| 研磨度 | 1–10（1 最粗、10 最细） | 1 | 写进成品瓶的 `CC_GRIND`，进评分 |
-| 运行时间 | 0.00–11.00 s（连续模式不限时） | 0.01 s | 每 0.01 s 搬 0.05 ml **上游内容物**（5 ml/秒，预设模式上限 55 ml）；`CC_DOSE` 记其中**浆**的量 = 内容物 × 浓度 |
+| 烘焙机 `cc_roaster` | 3×4 | 浆瓶 + 电池（**单槽原地换相**） | 按时间轴把 `coffee_mush` 换成同档 `cc_*` |
+| 研磨机 `cc_grinder` | 2×3 | 原料瓶 + 成品瓶 + 电池 | 整瓶等比搬一段，写 `CC_GRIND` / `CC_DOSE` |
+| 咖啡机 `cc_brewer` | 3×4 | 浆瓶 + 水瓶 + 4×4 输出 + 电池 | 按剂量取浆、按水量萃取，压出一件带价的成品 |
 
-- 研磨=把浆过一遍磨盘：产出仍是浆，只是细度标签变了（这个游戏里「粉」没有单独形态，豆浆/咖啡浆都走液体）。
-- 成品瓶记 `CC_GRIND`、`CC_DOSE`（本次转移的 ml）；烘焙档由液体本身带来（不用再打标签）。
-- 原料瓶不够时就按剩余量转移并提示；原料瓶空了报「需要先烘焙」。
-- 面板：研磨度滑条、剂量按钮组、浓度/余浆读数、「研磨」按钮（运行时变「停止」）和「连续研磨」开关。
-
-### 4.3 咖啡机 `cc_brewer`（3×4 格 / 48×64）
-
-| 槽位 | 收什么 |
-|---|---|
-| 左·浆瓶 | 1 格容器槽，收**任意 `cc_*` 浆瓶**；没有 `CC_GRIND` 就按 0 分 |
-| 水槽 | 1 格容器槽，收水瓶（**与水培机同款**） |
-| 输出 | 4×4 输出格，放成品 `cc_coffee`（照成型机的输出格） |
-| 电池 | 1 格 |
-
-**评分（0–100）**
-
-```text
-研磨分 = clamp(1 - |CC_GRIND - 最佳| / 6, 0, 1)      最佳：浅 3 / 中 5 / 深 8
-浆量分 = clamp(1 - |d - 最佳ml| / 4, 0, 1)           最佳：浅 18.5 / 中 18 / 深 17.5
-水质分 = 纯度 ≥ 96 ? (纯度−96)/4 : (纯度−96)/16      96 % 得 0、100 % 得 +1、80 % 得 −1；< 80 % 不开工
-Q = 45×研磨分 + 25×浆量分 + 30×水质分（再 × 浓度系数，见 B§4.3.1）
-
-d = 剂量滑条：下限 = min(该档标准剂量, 瓶内浆量)，上限 = min(瓶内浆量, 55 ml)；一杯至少一份，拆份不合法
-没有 CC_GRIND → 研磨分 0、浆量分 0（照样出杯，Q ≤ 30）
-```
-
-- **浆量分按实际取出来的 `d` 算，不按标签算**——堵住「标签写 18.5、瓶里只剩 3 ml 也拿满分」，也覆盖瓶子被角色喝一口的情况。
-- 未研磨的浆**不拒收**：能出杯、能卖、能喝，只是掉到 22–82 一件（没磨 = 只有水质分，自来水下 58；焦浆再打对折 29）。
-- 每次一件：从浆瓶扣 `d ÷ 浓度` 的悬浮液（`d` 是浆量）+ 从水槽扣 **W** ml 水（滑条 20–90，默认 30），**在输出格生成一件 `cc_coffee`**：
-  `unitValue = round(22 + 2 × Q)`、`CC_QUALITY = Q`、`CC_ROAST = 档位`；**成分全继承**（浆 + 豆自带的脂肪/蛋白/咖啡因 + 30 ml 水），不按 Q 合成。
-- 输出格放不下就不开工、不扣料（照成型机 `CanOutput` 的做法）。
-- 焦浆：研磨分与浆量分记 0，只吃水质（Q ≤ 30）——和未研磨同档，能卖，卖不上价。
-- 面板：剂量滑条（预设「一份 / 整瓶」）、水量滑条、水纯度、浆的档位/细度/用量、萃出量、浓度、预估品质与售价、按钮「萃取」+「连续萃取」（无截止，B§3.8）。
-
----
+- 每台的槽位细节、状态机、面板控件、错误分支：**[R](SPEC_roaster.md) / [G](SPEC_grinder.md) / [B](SPEC_brewer.md) §2、§7**。
+- 各自的流程与判定：R§3、G§3、B§3（含连续研磨 G§4.6、连续萃取 B§3.8）。
+- 时间轴、研磨对照、评分公式、价格：**A§3 / A§4 / A§5**——本节不重复数值。
 
 ## 5. 定价：按顾客算
 
-| 顾客所在区 | 浅烘 | 中烘 | 深烘 | 焦 |
-|---|---|---|---|---|
-| 上层区（`FACTION_UPPER_LEVEL`） | **+30%** | 0 | −30% | −50% |
-| 下层区（`FACTION_LOWER_LEVEL`） | −30% | 0 | **+30%** | −50% |
-| 其他/游客 | 0 | 0 | 0 | −50% |
+一句话：**同一个杯，卖给不同区的顾客价格不同**——上层偏爱浅烘、下层偏爱深烘，焦浆谁都不待见；
+中烘两边都不动，所以它是「保险牌」。
 
-- 通道：**自己造一个 `ValueStage.Market` 的 `ItemFeature`，`valueModifier` = ±30**，它会被加进 `marketMult`（`GameItem.AccumulateFeatureStages`）；
-  不要用 `ItemFeatureList.Discount()`——它只设 `preExposeValueModifier`，被顾客「识破」后 `GetCurrentValueMod()` 返回 0（`ItemFeature.GetCurrentValueMod`）。
-- 成交价 = `ComposeStagedValue`：`unitValue × (1 + marketMult/100)`（`GameItem.ComposeStagedValue`）；`StoreClient.OnItemSold` 只是 `Action<GameItem,int>` 回调，不带价（`StoreClient.OnItemSold`）。
-- 咖啡成品的基础价值 = round(22 + 2 × Q) → 22–222，再叠上面的区域修正（成品是固体，卖多少钱一眼可见）。
-
----
+- 区域修正的整张表、加价通道（为什么不能用 `Discount`）：**B§4.4**。
+- 基础价与成交价的公式、完整算例：**A§5**。
+- 一句话结论：**值多少看杯，卖多少看人**。
 
 ## 6. 平衡数值
 
@@ -208,51 +99,11 @@ d = 剂量滑条：下限 = min(该档标准剂量, 瓶内浆量)，上限 = min
 
 ## 7. 技术方案
 
-### 7.1 依赖的官方 API（已核实）
+**不在这里。** 官方 API 清单、液体注册骨架、时间驱动、存档、兼容性、Harmony 清单全在
+[E · 技术实现](APPENDIX_E_tech.md)。
 
-| 用途 | 接口 | 出处 |
-|---|---|---|
-| 机器注册 | `ModHelper.AddNetworkUpgrade(...)`（可设前置链） | `ModHelper.cs` |
-| 双容器槽结构 | `SetupWaterSlot(slot)` + `mayInventoryAddItemFunc = IsTag("LIQUID_CONTAINER_TAG")` | `MachineEvaporator.Evaporator`、`MachineChemFinisher.SetupWaterSlot` |
-| 液体转移/扣减 | `ChemicalHelper.TransferLiquidToChem`、`RemoveAllLiquid`、`WaterHelper.GetWaterPurity` | `MachineChemFinisher.ChemFinisher`、`WaterHelper.GetWaterPurity` |
-| 每秒 tick | `GameItem.onOneSecondItemFunc`（全场每秒回调，只做环境刷新） | 实际派发 `EmporiumEntry.Update`；夜间快进连跑 360 次 `ChemicalHelper.RunNightlyChemicalSimulation` |
-| 机器窗口/面板 | `MachineHelper.CreateMachineryWindow / Panel / PowerPanel / SetupBatterySlot / GetBodyStorage` | `MachineHelper.SetupBatterySlot–GetBatterySlot` |
-| 面板控件 | 机器原生控件：`MachineHelper.Panel` + `MachineryStack` / `MachineryText` / `MachinerySlider` / `MachineryProgressBar` / `MachineryButton` / `IndicatorElement` | `MachineHelper.Panel`、`MachineryStack.Vertical`、`MachinerySlider`、`MachineryProgressBar`、`IndicatorElement.IndicatorColor` |
-| 音效 | `Sounds/*.wav` → `ModHelper.PlaySound(modId, key)` | `ModLoader.LoadSoundsCoroutine`、`ModHelper.PlaySound` |
-| 物品标签 | `ModifyTag / GetTagReadonly`（`CC_GRIND`/`CC_DOSE`/`CC_QUALITY`） | 通用 |
-| **新增液体** | `new Liquid{...}`（字段全 public）→ `Liquid.Liquids.Add` → `Liquid.LiquidDict = Liquid.InitLiquidDict()`；可饮的再加进 `IngestableLiquids`；`part`/`currentPart` 要按 `PART_*`/`CURRENT_PART_*` 大写自拼（`SetIdentifier` 是 private） | `Liquid`、ChemX `3836660755` 的 `LiquidRegistry` |
-| 顾客/定价 | `StoreClient.buyPriceModifier`、`OnItemSold`，派系 `FACTION_UPPER_LEVEL`/`FACTION_LOWER_LEVEL` | `StoreClient` |
-| 生豆改色 | Harmony postfix `HydroponicDirectory.CoffeeBean` → `SetSpriteAndShapeFromMod` | 本仓库既有做法 |
-
-### 7.2 风险与已有解法
-
-1. **实时驱动**：原版机器的工序是**一天一步**（`onCycleEndSlotItemFunc`，`PlayerStore.EndNight`）；`onOneSecondItemFunc`
-   （`EmporiumEntry.Update`）只做环境刷新。两者都给不了「40 s 连续」，所以 **mod 自建每帧时钟**（自己的 `MonoBehaviour` + `DontDestroyOnLoad`，不 patch 原版）。详见 R§3.5。
-2. **面板实时刷新**：`3842333957`（RealtimeFurnace 0.6.9）已证明可行——它用 Harmony 把 10 台原版机器改成实时，
-   并靠 `CustomUIManager/CustomUIElement/PixelWindow` + `TextMeshProUGUI` + `MaterialProgressText` 实时读表。
-   我们只驱动自己三台机器，不动原版类；面板用机器原生控件（`MachineryStack/ProgressBar/Slider/Button` + `IndicatorElement`，见 G§7.1），不用 CustomUI。**风险解除**。
-3. **定价符号**：`Discount` 正负号待实测，M0 一并验证。
-4. **液体标签会不会丢**：烘焙度/研磨度记在**瓶子上**（物品标签），随物品走。
-   **已核实**：存读档不丢（`SaveItemNode.OnBeforeSerialize–OnAfterDeserialize`）；换槽/换机器不丢；
-   **倒浆就清**（`WaterHelper.TransferLiquid` + `EmptyContainer` 两处 postfix，两端都清），
-   所以「磨好的浆倒进别的瓶」= 记录作废、等同未研磨。`Remove`/`RemoveMl`（机器扣料）不清。
-
-### 7.3 存档
-
-- 只写物品标签，不新增自定义存档结构；烘焙中途退出 = 本次作废，浆留在原料瓶；
-- 卸载模组：瓶子退化成未知瓶/未知液体（与原版模组行为一致），手册里提醒先把咖啡喝掉。
-
-### 7.4 兼容性
-
-| 项 | 做法 |
-|---|---|
-| ID | 全 `cc_` 前缀；不占用 `coffee_roaster` / `coffee_maker` / `cp_*` |
-| 液体 | 新增 4 种 `cc_*` 液体（不与原版/ChemX 撞 id）；注册时机放在 `OnGameLoadedEarly`，注册后重建 `LiquidDict`；与 ChemX 共存（它也是往同一个列表加，id 不撞就行） |
-| 原版豆 | 只改贴图，不改数值/类型/组成 |
-| 争豆 | 三方（我们 / Space Coffee / Coffee Delight）都吃 `coffee_bean`，这是有意的取舍 |
-| 与实时模组共存 | 它只 patch 原版机器类，我们的机器是模组物品，不受影响 |
-
----
+一页版：**三件事不寻常**——① 时间自己数（原版只有「一天一步」「一秒一步」）；② 液体自己造（字段全 public）；
+③ 加价自己挂（`Discount` 是假折扣，得自造 Market feature）。
 
 ## 8. 贴图与音效
 
