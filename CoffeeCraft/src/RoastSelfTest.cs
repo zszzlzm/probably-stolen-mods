@@ -13,6 +13,14 @@ namespace CoffeeCraft
     /// * 一瓶里永远只有一种 `cc_*`（研磨机「恰好一种」判据靠它）；
     /// * 自动结束走的是「显示烘焦点」而不是 100 %（A§3.2）。
     ///
+    /// 后四炉专测**浆与浆之间的转化**（R§3.3.1 第二条）：
+    /// * `cc_medium → cc_dark`：整瓶熟浆回炉，换到另一档；
+    /// * `cc_burnt → cc_light`：焦浆也能回炉救回来（换相规则对五种浆一视同仁）；
+    /// * `cc_light 12 ml + coffee_mush 8 ml`：混合瓶合并成同一档，合计仍是 20 ml；
+    /// * `p < 0.25`：什么都不改，连 `CC_ROAST` 都不动。
+    ///
+    /// 瓶里另外常驻 100 ml 水——每炉都验它一分不少，证明换相只碰「浆」这一相（R§2）。
+    ///
     /// 为了快，自检把火力拨到 5 档（一炉 2.5 s），并且插 2 个化学模块把上限抬到 6 档——
     /// 玩家侧没有这条捷径，这是测试专用。
     ///
@@ -29,33 +37,70 @@ namespace CoffeeCraft
         /// <summary>放 20 ml 浆：够读出体积，又不至于把瓶子灌满。</summary>
         private const int PulpMl = 20;
 
+        /// <summary>瓶里常驻的水：每炉都验它没被动过（R§2「其余液体一个不动」）。</summary>
+        private const int WaterMl = 100;
+
+        private const string WaterId = "water";
+
         /// <summary>自检用 5 档：一炉 2.5 s，四个档位七八秒跑完。</summary>
         private const int Heat = 5;
 
         /// <summary>抬上限用的模块数：2 个 → 2 + 2×2 = 6 档 ≥ 5。</summary>
         private const int ModulesForHeat = 2;
 
+        /// <summary>一炉开火前把瓶子重灌成什么；null = 沿用上一炉留下的浆。</summary>
+        private sealed class Fill
+        {
+            internal readonly string[] Ids;
+            internal readonly float[] Ml;
+
+            internal Fill(float[] ml, params string[] ids)
+            {
+                Ids = ids;
+                Ml = ml;
+            }
+        }
+
         private sealed class Case
         {
+            internal readonly string Label;
             internal readonly float At;
             internal readonly string Expect;
             internal readonly bool AutoEnd;
+            internal readonly Fill Input;
 
-            internal Case(float at, string expect, bool autoEnd = false)
+            internal Case(string label, float at, string expect, bool autoEnd = false, Fill input = null)
             {
+                Label = label;
                 At = at;
                 Expect = expect;
                 AutoEnd = autoEnd;
+                Input = input;
             }
         }
 
         private static readonly Case[] cases =
         {
-            new Case(0.30f, Liquids.Light),
-            new Case(0.55f, Liquids.Medium),
-            new Case(0.80f, Liquids.Dark),
+            // ① 生浆 → 四档（M1 的验收点，后三炉都是拿上一炉的成品接着烘）
+            new Case("mush->light", 0.30f, Liquids.Light),
+            new Case("mush->medium", 0.55f, Liquids.Medium),
+            new Case("mush->dark", 0.80f, Liquids.Dark),
             // 不按结束：让它自己走到显示烘焦点 1 − s = 90 %（A§3.2）。
-            new Case(0f, Liquids.Burnt, true)
+            new Case("mush->burnt", 0f, Liquids.Burnt, true),
+
+            // ② 熟浆回炉：整瓶换成另一种熟浆再烘一遍（R§3.3.1「回炉」）
+            new Case("medium->dark", 0.80f, Liquids.Dark, false,
+                new Fill(new[] { 20f }, Liquids.Medium)),
+            new Case("burnt->light", 0.30f, Liquids.Light, false,
+                new Fill(new[] { 20f }, Liquids.Burnt)),
+
+            // ③ 混合瓶：浅烘 12 + 生浆 8 一起进，合并成同一档 20（R§3.3.1「合并」）
+            new Case("mixed->medium", 0.55f, Liquids.Medium, false,
+                new Fill(new[] { 12f, 8f }, Liquids.Light, Liquids.VanillaPulp)),
+
+            // ④ 不足 25 %：什么都不改，浆与标签都原样（R§3.3）
+            new Case("short->noop", 0.10f, Liquids.Dark, false,
+                new Fill(new[] { 20f }, Liquids.Dark))
         };
 
         private static readonly List<string> lines = new List<string>();
@@ -102,11 +147,12 @@ namespace CoffeeCraft
 
             Action startNext = () =>
             {
+                Prepare(bottle, cases[index].Input);
                 run.Start();
                 awaiting = run.IsRunning;
                 if (!awaiting)
                 {
-                    Fail("start refused for case " + cases[index].Expect);
+                    Fail("start refused for case " + cases[index].Label);
                 }
             };
 
@@ -116,7 +162,7 @@ namespace CoffeeCraft
                 waited += dt;
                 if (waited > 40f)
                 {
-                    Fail("timeout at case " + cases[index].Expect);
+                    Fail("timeout at case " + cases[index].Label);
                     Tick.Remove(watch);
                     Flush();
                     return;
@@ -179,12 +225,16 @@ namespace CoffeeCraft
                 return null;
             }
 
-            WaterHelper.AddLiquid(bottle, Liquids.VanillaPulp, PulpMl * 1000);
+            WaterHelper.AddLiquid(bottle, Liquids.VanillaPulp, Liquids.Ul(PulpMl));
+            WaterHelper.AddLiquid(bottle, WaterId, Liquids.Ul(WaterMl));
             int pulp = Liquids.PulpAmount(bottle);
-            Ok("fill", "coffee_mush=" + Text.Decimal1(Liquids.Ml(pulp)) + " ml (expected " + PulpMl + ")");
-            if (Math.Abs(Liquids.Ml(pulp) - PulpMl) > 0.5f)
+            float water = Liquids.Ml(Liquids.AmountOf(bottle, WaterId));
+            Ok("fill", "coffee_mush=" + Text.Decimal1(Liquids.Ml(pulp)) + " ml, water="
+                + Text.Decimal1(water) + " ml (expected " + PulpMl + " + " + WaterMl + ")");
+            if (Math.Abs(Liquids.Ml(pulp) - PulpMl) > 0.5f || Math.Abs(water - WaterMl) > 0.5f)
             {
-                Fail("bottle holds " + Text.Decimal1(Liquids.Ml(pulp)) + " ml, expected " + PulpMl);
+                Fail("bottle holds " + Text.Decimal1(Liquids.Ml(pulp)) + " ml pulp + "
+                    + Text.Decimal1(water) + " ml water, expected " + PulpMl + " + " + WaterMl);
             }
 
             bool cellOk = Accept(machine, 0, cell);
@@ -225,7 +275,7 @@ namespace CoffeeCraft
             return machine;
         }
 
-        /// <summary>一炉结束后的对答案：只有期望的那一种浆、体积不变、标签对得上。</summary>
+        /// <summary>一炉结束后的对答案：只有期望的那一种浆、浆体积不变、水没被碰、标签对得上。</summary>
         private static void Verify(GameItem bottle, Case done)
         {
             float total = 0f;
@@ -240,17 +290,19 @@ namespace CoffeeCraft
                 }
             }
             float want = Liquids.Ml(Liquids.AmountOf(bottle, done.Expect));
+            float water = Liquids.Ml(Liquids.AmountOf(bottle, WaterId));
 
-            string tag = "case " + done.Expect;
-            if (others == 0 && Math.Abs(want - PulpMl) <= 0.5f)
+            string tag = "case " + done.Label;
+            if (others == 0 && Math.Abs(want - PulpMl) <= 0.5f && Math.Abs(water - WaterMl) <= 0.5f)
             {
-                Ok(tag, "ok " + Text.Decimal1(want) + " ml, no other pulp, total "
-                    + Text.Decimal1(total) + " ml");
+                Ok(tag, "ok " + Text.Decimal1(want) + " ml of it, no other pulp, pulp total "
+                    + Text.Decimal1(total) + " ml, water " + Text.Decimal1(water) + " ml kept");
             }
             else
             {
                 Fail(tag + ": " + Text.Decimal1(want) + " ml of it, " + others
-                    + " other pulp phase(s), total " + Text.Decimal1(total) + " ml");
+                    + " other pulp phase(s), pulp total " + Text.Decimal1(total)
+                    + " ml, water " + Text.Decimal1(water) + " ml");
             }
 
             int level = Liquids.RoastLevelOf(bottle);
@@ -262,6 +314,58 @@ namespace CoffeeCraft
             else
             {
                 Fail(tag + " tag: CC_ROAST=" + level + ", expected " + wantLevel);
+            }
+        }
+
+        /// <summary>把瓶子里的浆清空，换成本炉的输入（水不动，`CC_ROAST` 跟浆走）。</summary>
+        private static void Prepare(GameItem bottle, Fill input)
+        {
+            if (bottle == null || input == null)
+            {
+                return;
+            }
+            for (int i = 0; i < Liquids.PulpIds.Length; i++)
+            {
+                string id = Liquids.PulpIds[i];
+                if (Liquids.AmountOf(bottle, id) <= 0)
+                {
+                    continue;
+                }
+                string part = Liquid.GetCurrentPartFromId(id);
+                if (part != null)
+                {
+                    bottle.ModifyTag(part, state => state.SetInt(0));
+                }
+            }
+
+            int level = 0;
+            for (int i = 0; i < input.Ids.Length; i++)
+            {
+                WaterHelper.AddLiquid(bottle, input.Ids[i], Liquids.Ul(input.Ml[i]));
+                int roast = Array.IndexOf(Liquids.RoastIds, input.Ids[i]);
+                if (roast >= 0)
+                {
+                    level = roast;
+                }
+            }
+            Tags.SetInt(bottle, Tags.Roast, level);
+            RefreshBottle(bottle);
+
+            Ok("refill " + input.Ids[0], Text.Decimal1(Liquids.Ml(Liquids.PulpAmount(bottle)))
+                + " ml pulp, " + input.Ids.Length + " phase(s)");
+        }
+
+        /// <summary>改完标签要重算瓶子的贴图与「装的是什么」（R§3.3.1 收尾那条）。</summary>
+        private static void RefreshBottle(GameItem bottle)
+        {
+            try
+            {
+                SpriteHelper.UpdateWaterContainerSprite(bottle);
+                WaterHelper.UpdateContainerGoodType(bottle);
+            }
+            catch (Exception e)
+            {
+                Fail("bottle refresh threw " + e.GetType().Name + ": " + e.Message);
             }
         }
 

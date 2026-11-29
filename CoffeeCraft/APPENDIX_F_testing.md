@@ -32,8 +32,11 @@
 17. 研磨机 **0 个化学模块** → 连续研磨按钮灰着，悬停写「需要 1 个化学模块」；插 1 个 → 能开。
 18. 咖啡机 **0 个模块** → 水量滑条灰着、水量固定 30 ml；**1 个** → 水量可调；**2 个** → 连续萃取不再灰。
 19. 把化学模块插进去之后**拔不出来**（拖它会提示"卡住"，要「模块抽取器·高级」）——这是原版规矩，不是 bug。
+20. **浆与浆之间能互相转化**：把一瓶熟浆放回烘焙机再烘一遍 → 换成另一档（体积不变、瓶里的水不动）；
+    焦浆也能这样救回浅烘；瓶里同时有 `coffee_mush` 和熟浆时，两者合并成同一档（R§3.3.1）。
 
-> **哪几条 AI 能自己断言**：第 3–6 条的「档位 + 体积守卫」由「自检：烘焙机」（§3）覆盖；灯色、爆音密度、手感只能人看。
+> **哪几条 AI 能自己断言**：第 3–6 条与第 20 条的「档位 + 体积 + 水不动」由「自检：烘焙机」（§3）覆盖；
+> 灯色、爆音密度、手感只能人看。
 
 ---
 
@@ -95,6 +98,54 @@ RESULT       PASS
 
 `moved` 与「左瓶减少量」对不上就是单位换算出错（A§0 那张表），别往下走。
 
+### 2.2 烘焙机自检的报告长什么样
+
+「自检：烘焙机」灌 **20 ml 生浆 + 100 ml 水**、插 2 个模块、把火力拨到 5 档（一炉 2.5 s），连跑**八炉**：
+前四炉从生浆走到四档，后四炉专测**浆与浆之间的转化**（R§3.3.1）。每炉都对四件事：只有期望的那一种浆、
+浆合计仍是 20 ml、水仍是 100 ml、`CC_ROAST` 对得上。带 `refill` 的行是自检在换炉前把瓶子重灌成新的输入
+（真实玩家靠拖瓶子，测试只能改标签）。一份通过的报告：
+
+```text
+cc_roaster selftest @ 2026-11-29 23:29:18
+spawn       ok     cc_roaster
+fill        ok     coffee_mush=20.0 ml, water=100.0 ml (expected 20 + 100)
+place       ok     battery=ok bottle=ok
+modules     ok     count=2 (expected 2)
+heat        ok     5 (cap 6, total 2.5 s)
+case mush->light ok     ok 20.0 ml of it, no other pulp, pulp total 20.0 ml, water 100.0 ml kept
+case mush->light tag ok     CC_ROAST=0
+case mush->medium ok     ok 20.0 ml of it, no other pulp, pulp total 20.0 ml, water 100.0 ml kept
+case mush->medium tag ok     CC_ROAST=1
+case mush->dark ok     ok 20.0 ml of it, no other pulp, pulp total 20.0 ml, water 100.0 ml kept
+case mush->dark tag ok     CC_ROAST=2
+case mush->burnt ok     ok 20.0 ml of it, no other pulp, pulp total 20.0 ml, water 100.0 ml kept
+case mush->burnt tag ok     CC_ROAST=3
+refill cc_medium ok     20.0 ml pulp, 1 phase(s)
+case medium->dark ok     ok 20.0 ml of it, no other pulp, pulp total 20.0 ml, water 100.0 ml kept
+case medium->dark tag ok     CC_ROAST=2
+refill cc_burnt ok     20.0 ml pulp, 1 phase(s)
+case burnt->light ok     ok 20.0 ml of it, no other pulp, pulp total 20.0 ml, water 100.0 ml kept
+case burnt->light tag ok     CC_ROAST=0
+refill cc_light ok     20.0 ml pulp, 2 phase(s)
+case mixed->medium ok     ok 20.0 ml of it, no other pulp, pulp total 20.0 ml, water 100.0 ml kept
+case mixed->medium tag ok     CC_ROAST=1
+refill cc_dark ok     20.0 ml pulp, 1 phase(s)
+case short->noop ok     ok 20.0 ml of it, no other pulp, pulp total 20.0 ml, water 100.0 ml kept
+case short->noop tag ok     CC_ROAST=2
+RESULT       PASS
+```
+
+读这份报告只需要看三处：
+
+| 看哪 | 说明 |
+|---|---|
+| `water ... kept` | 每炉都必须还是 100.0 ml。变了就是换相时误动了别的液体的标签（R§2） |
+| `refill ... 2 phase(s)` | 混合瓶确实灌进了两种浆，接着那炉 `mixed->medium` 仍只出一种——合并生效 |
+| `short->noop` | `p < 0.25` 什么都没改：还是 `cc_dark`、`CC_ROAST=2`（标签没被清） |
+
+`mush->burnt` 与 `short->noop` 这两炉最容易看出回归：前者要是停在 80 % 而不是自动结束，说明自动结束点没跟着 `1 − s`；
+后者要是整瓶变成别的档，说明 `< 25 %` 的早退分支被删了。
+
 ---
 
 ## 3. 调试手段
@@ -103,7 +154,7 @@ RESULT       PASS
 |---|---|---|
 | 调试菜单 → Spawn → 技术验证机 | 生成一台测试机到玩家背包 | 每次改完机器骨架 |
 | 调试菜单 → Spawn → **自检：技术验证机** | 一键跑完 M0 冒烟并写 `selftest.txt`（§2.1） | 每次改完机器骨架与模块仓，**AI 复跑也走这条** |
-| 调试菜单 → Spawn → **自检：烘焙机** | 灌 20 ml 生浆、插 2 个模块、5 档连跑四炉（结束于 30/55/81 %，第四炉让它自动烘焦），逐炉对档位、体积、标签，写 `roastselftest.txt` | 每次改时间轴 / 换相 / 爆音调度之后 |
+| 调试菜单 → Spawn → **自检：烘焙机** | 灌 20 ml 生浆 + 100 ml 水、插 2 个模块、5 档连跑**八炉**：前四炉走四档（结束于 30/55/81 %，第四炉自动烘焦），后四炉专测浆的互转（中→深、焦→浅、浅 12 + 生浆 8 合并成 20、不足 25 % 原样退回），每炉都对档位、浆体积、水、标签，写 `roastselftest.txt` | 每次改时间轴 / 换相 / 爆音调度之后 |
 | 日志里的 `postfix fired (n/3)` | 每个 Harmony 补丁在一局里**前三次无条件打一行**，之后只在真的清掉了标签时出声 | 确认补丁挂上了（玩家平时倒水不该刷屏） |
 | 日志里的 `probe refused: <原因>` | 按钮被拒时把原因写进日志 | 面板说一套、日志说另一套时，以日志为准 |
 | `scripts/check_strings.py` | 键集/占位符/长度/JSON 引用，改完文案就跑 | 每次动 CSV 或附录 C |
