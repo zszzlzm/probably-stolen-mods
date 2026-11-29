@@ -155,5 +155,21 @@ namespace CoffeeCraft
             }
             return found;
         }
+
+        /// <summary>
+        /// 瓶里**最高**那一档熟浆（0–3）；全是生浆或没有熟浆返回 −1。
+        /// 回炉的地板用它：「只能往上走」按最熟的那部分算（K-75）。
+        /// </summary>
+        internal static int RoastLevelMax(GameItem container)
+        {
+            for (int i = RoastIds.Length - 1; i >= 0; i--)
+            {
+                if (AmountOf(container, RoastIds[i]) > 0)
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
     }
 }

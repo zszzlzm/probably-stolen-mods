@@ -208,7 +208,7 @@
 
 ### 3.5 状态与错误（27）
 
-**烘焙机（4）**
+**烘焙机（5）**
 
 | 键 | zh | en |
 |---|---|---|
@@ -216,6 +216,7 @@
 | `cc.status.roaster.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.status.roaster.running` | 烘焙中 | Roasting |
 | `cc.status.roaster.done` | 完成：{0} | Done: {0} |
+| `cc.status.roaster.done_same` | 没有变化：还是{0} | Unchanged: still {0} |
 
 **研磨机（11）**
 
@@ -320,6 +321,7 @@
 | 键 | zh | en |
 |---|---|---|
 | `cc.tooltip.roaster.no_pulp` | 浆瓶内没有可烘焙的浆 | No pulp to roast |
+| `cc.tooltip.roaster.already_burnt` | 已经是焦浆，回不来了（只能卖掉或丢掉） | Already burnt — it cannot change |
 | `cc.tooltip.roaster.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.tooltip.grinder.right_not_empty` | 右槽需要空瓶 | The right slot needs an empty bottle |
 | `cc.tooltip.grinder.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |

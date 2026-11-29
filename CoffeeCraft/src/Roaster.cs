@@ -352,7 +352,8 @@ namespace CoffeeCraft
                 string problem = Problem();
                 start.SetDisabled(problem != null);
                 start.SetDescription(problem);
-                SetLine(message ?? "");
+                // 空着、没电、焦浆三种卡点在面板上直接说清（K-73）。
+                SetLine(message ?? problem ?? "");
             }
 
             /// <summary>现在按「开始」会卡在哪；null = 可以开始（R§3.1）。</summary>
@@ -362,6 +363,11 @@ namespace CoffeeCraft
                 if (pulp == null || Liquids.PulpAmount(pulp) <= 0)
                 {
                     return Text.Get("cc.tooltip.roaster.no_pulp");
+                }
+                if (Liquids.RoastLevelMax(pulp) >= Liquids.RoastIds.Length - 1)
+                {
+                    // 焦浆是终点：回炉也只会更焦，不如直接拦住（K-75）。
+                    return Text.Get("cc.tooltip.roaster.already_burnt");
                 }
                 GameItem cell = battery.childItem;
                 if (cell == null)
@@ -561,9 +567,34 @@ namespace CoffeeCraft
                 GameItem pulp = bottle.childItem;
                 int volume = pulp == null ? 0 : Liquids.PulpAmount(pulp);
 
+                // 回炉只能往上走：瓶里已经有熟浆时，时间给的档位不许比它浅（K-75）。
+                // 生浆的地板是 −1，所以这条对生浆不生效。
+                int floor = Liquids.RoastLevelMax(pulp);
+                if (level < floor)
+                {
+                    level = floor;
+                }
+
+                string outcome;
                 if (level >= 0 && volume > 0)
                 {
-                    SwapPulp(pulp, Liquids.RoastIds[level]);
+                    string target = Liquids.RoastIds[level];
+                    // 已经整瓶都是这一档 → 不必再写一遍标签，只是「没有变化」。
+                    bool pure = Liquids.AmountOf(pulp, target) == volume;
+                    if (!pure)
+                    {
+                        SwapPulp(pulp, target);
+                    }
+                    message = Text.Get(
+                        pure ? "cc.status.roaster.done_same" : "cc.status.roaster.done",
+                        PulpName(target));
+                    outcome = pure ? target + " (unchanged)" : target;
+                }
+                else
+                {
+                    // 不足 10 s 就结束：什么都不换，浆原样退回（R§3.3）。
+                    message = Text.Get("cc.status.roaster.done_same", PulpName(Liquids.VanillaPulp));
+                    outcome = "unchanged";
                 }
 
                 bottle.UnlockInv();
@@ -574,19 +605,9 @@ namespace CoffeeCraft
                 SetRemain(0f);
 
                 RoastAudio.PlayDone(burnt);
-                if (level < 0)
-                {
-                    // 脱水段结束：什么都不换，浆原样退回（R§3.3）。
-                    message = Text.Get("cc.status.roaster.done", PulpName(Liquids.VanillaPulp));
-                }
-                else
-                {
-                    message = Text.Get("cc.status.roaster.done", PulpName(Liquids.RoastIds[level]));
-                }
 
                 CoffeeCraftMod.Log.Log("roast done: heat=" + heat + " t=" + Roaster.SecondsShort(elapsed)
-                    + " p=" + Text.Decimal2(p) + " -> "
-                    + (level < 0 ? "unchanged" : Liquids.RoastIds[level])
+                    + " p=" + Text.Decimal2(p) + " floor=" + floor + " -> " + outcome
                     + " volume=" + volume + " burnt=" + burnt);
 
                 RefreshStatic();

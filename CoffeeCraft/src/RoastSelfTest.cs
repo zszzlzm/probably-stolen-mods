@@ -13,11 +13,12 @@ namespace CoffeeCraft
     /// * 一瓶里永远只有一种 `cc_*`（研磨机「恰好一种」判据靠它）；
     /// * 自动结束走的是「显示烘焦点」而不是 100 %（A§3.2）。
     ///
-    /// 后四炉专测**浆与浆之间的转化**（R§3.3.1 第二条）：
-    /// * `cc_medium → cc_dark`：整瓶熟浆回炉，换到另一档；
-    /// * `cc_burnt → cc_light`：焦浆也能回炉救回来（换相规则对五种浆一视同仁）；
+    /// 后五炉专测**浆与浆之间的转化**（K-75：回炉只能往上走，焦浆是终点）：
+    /// * `cc_medium → cc_dark`：整瓶熟浆回炉，往上换一档；
+    /// * 深烘只烤到 30 %：时间只够浅烘，但地板是深烘 → **仍是深烘**，掉不回去；
     /// * `cc_light 12 ml + coffee_mush 8 ml`：混合瓶合并成同一档，合计仍是 20 ml；
-    /// * `p < 0.25`：什么都不改，连 `CC_ROAST` 都不动。
+    /// * `p < 0.25`：生浆与熟浆都原样退回，连 `CC_ROAST` 都不动；
+    /// * 最后放一瓶 `cc_burnt`：按「开始」必须被拒（焦浆换不成任何东西）。
     ///
     /// 瓶里另外常驻 100 ml 水——每炉都验它一分不少，证明换相只碰「浆」这一相（R§2）。
     ///
@@ -79,6 +80,11 @@ namespace CoffeeCraft
             }
         }
 
+        /// <summary>
+        /// 八炉 + 一次「拒绝开始」。
+        ///
+        /// 后半段测的是 K-75 那张转化表：**回炉只能往上走**，而且焦浆是终点。
+        /// </summary>
         private static readonly Case[] cases =
         {
             // ① 生浆 → 四档（M1 的验收点，后三炉都是拿上一炉的成品接着烘）
@@ -88,18 +94,21 @@ namespace CoffeeCraft
             // 不按结束：让它自己走到显示烘焦点 1 − s = 90 %（A§3.2）。
             new Case("mush->burnt", 0f, Liquids.Burnt, true),
 
-            // ② 熟浆回炉：整瓶换成另一种熟浆再烘一遍（R§3.3.1「回炉」）
+            // ② 熟浆往上走：中 → 深（K-75 允许的那条边）
             new Case("medium->dark", 0.80f, Liquids.Dark, false,
                 new Fill(new[] { 20f }, Liquids.Medium)),
-            new Case("burnt->light", 0.30f, Liquids.Light, false,
-                new Fill(new[] { 20f }, Liquids.Burnt)),
+            // ③ 时间只够浅烘，但地板是深烘 → 仍是深烘，掉不回去（K-75）
+            new Case("dark->dark", 0.30f, Liquids.Dark, false,
+                new Fill(new[] { 20f }, Liquids.Dark)),
 
-            // ③ 混合瓶：浅烘 12 + 生浆 8 一起进，合并成同一档 20（R§3.3.1「合并」）
+            // ④ 混合瓶：浅烘 12 + 生浆 8 一起进，合并成同一档 20（R§3.3.1）
             new Case("mixed->medium", 0.55f, Liquids.Medium, false,
                 new Fill(new[] { 12f, 8f }, Liquids.Light, Liquids.VanillaPulp)),
 
-            // ④ 不足 25 %：什么都不改，浆与标签都原样（R§3.3）
-            new Case("short->noop", 0.10f, Liquids.Dark, false,
+            // ⑤ 不足 25 %：生浆与熟浆都原样退回，标签也不动
+            new Case("mush->noop", 0.10f, Liquids.VanillaPulp, false,
+                new Fill(new[] { 20f }, Liquids.VanillaPulp)),
+            new Case("dark->noop", 0.10f, Liquids.Dark, false,
                 new Fill(new[] { 20f }, Liquids.Dark))
         };
 
@@ -148,6 +157,7 @@ namespace CoffeeCraft
             Action startNext = () =>
             {
                 Prepare(bottle, cases[index].Input);
+                TopUpBattery(machine);
                 run.Start();
                 awaiting = run.IsRunning;
                 if (!awaiting)
@@ -191,6 +201,7 @@ namespace CoffeeCraft
                 if (index >= cases.Length)
                 {
                     Tick.Remove(watch);
+                    CheckBurntRefused(bottle, run);
                     Flush();
                     return;
                 }
@@ -314,6 +325,42 @@ namespace CoffeeCraft
             else
             {
                 Fail(tag + " tag: CC_ROAST=" + level + ", expected " + wantLevel);
+            }
+        }
+
+        /// <summary>把电池充满：一炉扣 12，八炉会超过一块电池的量（测试专用捷径）。</summary>
+        private static void TopUpBattery(GameItem machine)
+        {
+            GameInventory slot = MachineHelper.GetBodyStorage(machine, 0) as GameInventory;
+            GameItem cell = slot != null && slot.childItems.Count > 0 ? slot.childItems[0] : null;
+            if (cell == null)
+            {
+                Fail("no battery in slot 0");
+                return;
+            }
+            int max = cell.GetTagReadonly("power_source_item_max_energy").GetInt();
+            PowerHelper.SetPowerSourceAt(cell, max > 0 ? max : 100);
+        }
+
+        /// <summary>焦浆是终点：放进烘焙机按「开始」必须被拒（K-75）。</summary>
+        private static void CheckBurntRefused(GameItem bottle, Roaster.RoastRun run)
+        {
+            Prepare(bottle, new Fill(new[] { 20f }, Liquids.Burnt));
+            string problem = run.Problem();
+            if (string.IsNullOrEmpty(problem))
+            {
+                Fail("burnt refused: Problem() was null, a burnt bottle must not start");
+            }
+            else
+            {
+                Ok("burnt refused", "start disabled: " + problem);
+            }
+
+            run.Start();
+            if (run.IsRunning)
+            {
+                Fail("burnt refused: Start() actually began roasting");
+                run.Stop();
             }
         }
 
