@@ -12,9 +12,9 @@
 | L0 | 去哪找 | `README.md` | L0 | 第一次打开 |
 | L1 | 是什么 | `PLAN.md` | **P** | 想懂这模组在做什么 |
 | L2 | 怎么做 | `SPEC_roaster.md` / `SPEC_grinder.md` / `SPEC_brewer.md` / `SPRITE_PIPELINE.md` | **R** / **G** / **B** / **S** | 动手实现、实现中查分支 |
-| L3 | 多少 / 为什么 | `APPENDIX_A_balance.md` / `APPENDIX_D_art_audio.md` | **A** / **D** | 查数字、复现素材 |
+| L3 | 多少 / 为什么 | `APPENDIX_A_balance.md` / `APPENDIX_D_art_audio.md` / `APPENDIX_F_testing.md` | **A** / **D** / **F** | 查数字、复现素材、验收 |
 
-还没写的：`E` 技术实现、`K` 决策台账、`F` 测试与验收。
+还没写的：`E` 技术实现、`K` 决策台账。
 
 ## 1. 我要……去哪看
 
@@ -38,6 +38,7 @@
 | 面板指示灯用哪几颗、什么颜色 | D§4 |
 | 音效从哪段录音剪的、多响、什么时候放 | D§5–§6 |
 | 怎么画一张新贴图 | S |
+| 怎么验证做对了 | F§1 |
 | 某个数为什么定成这样 | K（待写）；临时看 A§7 各旋钮的备注 |
 
 ## 2. 修改规程

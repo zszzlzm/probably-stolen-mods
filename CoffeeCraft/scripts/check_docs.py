@@ -30,6 +30,7 @@ DOCS = [
     ('L2', 'S', 'SPRITE_PIPELINE.md'),
     ('L3', 'A', 'APPENDIX_A_balance.md'),
     ('L3', 'D', 'APPENDIX_D_art_audio.md'),
+    ('L3', 'F', 'APPENDIX_F_testing.md'),
 ]
 
 # 还没写的附录：登记了但文件可以不存在
