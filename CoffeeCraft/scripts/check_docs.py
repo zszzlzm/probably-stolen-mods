@@ -29,6 +29,7 @@ DOCS = [
     ('L2', 'B', 'SPEC_brewer.md'),
     ('L2', 'S', 'SPRITE_PIPELINE.md'),
     ('L3', 'A', 'APPENDIX_A_balance.md'),
+    ('L3', 'C', 'APPENDIX_C_localization.md'),
     ('L3', 'D', 'APPENDIX_D_art_audio.md'),
     ('L3', 'F', 'APPENDIX_F_testing.md'),
     ('L3', 'K', 'DECISIONS.md'),

@@ -12,9 +12,9 @@
 | L0 | 去哪找 | `README.md` | L0 | 第一次打开 |
 | L1 | 是什么 | `PLAN.md` | **P** | 想懂这模组在做什么 |
 | L2 | 怎么做 | `SPEC_roaster.md` / `SPEC_grinder.md` / `SPEC_brewer.md` / `SPRITE_PIPELINE.md` | **R** / **G** / **B** / **S** | 动手实现、实现中查分支 |
-| L3 | 多少 / 为什么 | `APPENDIX_A_balance.md` / `APPENDIX_D_art_audio.md` / `APPENDIX_E_tech.md` / `APPENDIX_F_testing.md` / `DECISIONS.md` | **A** / **D** / **E** / **F** / **K** | 查数字、复现素材、查接口、验收、查理由 |
+| L3 | 多少 / 为什么 | `APPENDIX_A_balance.md` / `APPENDIX_C_localization.md` / `APPENDIX_D_art_audio.md` / `APPENDIX_E_tech.md` / `APPENDIX_F_testing.md` / `DECISIONS.md` | **A** / **C** / **D** / **E** / **F** / **K** | 查数字、查文案、复现素材、查接口、验收、查理由 |
 
-还欠的是 B（交互与面板规格，现散在 R§7 / G§7 / B§7）、C（文案与本地化）、G（兼容矩阵，现散在 E§5）。
+还欠的是 B（交互与面板规格，现散在 R§7 / G§7 / B§7）、G（兼容矩阵，现散在 E§5）。
 
 ## 1. 我要……去哪看
 
@@ -35,6 +35,7 @@
 | 连续萃取 / 连续研磨的状态机 | B§3.8、G§4.6 |
 | 面板上有哪些控件、什么状态给什么提示 | R§7 / G§7 / B§7 |
 | 贴图多大、几色、判多少格 | D§1–§3 |
+| 某句面板文字 / 提示怎么写（中英） | C§3 |
 | 面板指示灯用哪几颗、什么颜色 | D§4 |
 | 音效从哪段录音剪的、多响、什么时候放 | D§5–§6 |
 | 怎么画一张新贴图 | S |
