@@ -4,9 +4,10 @@
 > **L3 ·「多少 / 为什么」** — 这一份是**所有玩家可见文字**的唯一权威：键名、中英对照、长度上限、术语表。
 > 数值看 [A](APPENDIX_A_balance.md)，界面控件看 [R](SPEC_roaster.md) / [G](SPEC_grinder.md) / [B](SPEC_brewer.md) §7，素材看 [D](APPENDIX_D_art_audio.md)。
 
-**状态：草稿 v3（2026-11-29，已审过「不口语化」并补齐缺项）**。`mod/Localization/` 还没落盘——落地时**按下表生成**
-`mod/Localization/{zh,en}.csv`，之后 **CSV 是权威**，本表退化为「为什么这么写 + 术语表」。
-（理由：CSV 是玩家真正读到的字节，文档再准也会漂。）
+**状态：v4 · 已落盘（2026-11-29）**。`mod/Localization/{zh,en}.csv` 已生成（各 138 条），
+由 `scripts/make_localization.py` 从本文件 §3 生成；**从此刻起 CSV 是权威**，本文件退化为
+「为什么这么写 + 术语表 + 生成脚本的输入」。改文案改 CSV，改完跑 `scripts/check_strings.py`
+（它会同时核对 CSV 与本文档、占位符、长度）。
 
 ---
 
@@ -130,6 +131,9 @@
 
 - 原版豆 `coffee_bean`：**名字、描述一律不改**（只换贴图）。
 - 成品的 `name` 不带品质；品质见标签与估价。名字越短，列表越整齐。
+- **手册物品由 `mod/Books/cc_manual.json` 的 `item` 块创建**（`PaperBookRegistry.CreateItem`）：
+  它只读 `nameLoc` / `descriptionLoc`（→ `name` 与 `shortDescription`），**没有 flavorText**。
+  所以 `cc.item.cc_book.flavor` 现在不会显示——要么接受没有风味那行，要么以后在代码里自己造物品（二选一，K 台账待记）。
 
 ### 3.4 面板字段（42）
 
@@ -400,20 +404,23 @@
 
 ---
 
-## 7. 落地清单（实现时照这个做）
+## 7. 落地清单（现状：前两步已完成）
 
-1. 建 `mod/Localization/en.csv` + `zh.csv`，键取 §3 全表（**en 必须全**，zh 缺了不会报错）。
-2. 加 `src/Text.cs`：`static string Get(string key, params object[] args) => ModHelper.GetLocalized(ModId, key, args);`
-3. 面板/状态/按钮：**每次刷新时**取（`MachineryText` 重建或 `SetText`）。
-4. 物品 `name` / `desc` / `flavor`：造物品时取一次（照原版 `LocHelper.GetLocalizedItem` 的时机）。
-5. 液体 `displayName`：注册时取一次。
-6. 机器上架：`AddNetworkUpgrade` 的 `title` / `description` / `subtitleLabel` 传闭包，不要传死字符串。
-7. 手册：paper JSON 用 `loc` 字段（`PaperUI.ResolveText` 会自动走模组 CSV），**不要**把中文写进 `text`。
-8. 上架页签：`SetNetworkTabLabel("coffee", () => Text.Get("cc.upgrade.tab"))`。
-9. 进度条标签：三个 `MachineryProgressBar` 共用 `cc.panel.progress_label`（`{0} / {1} s`），不要各写一套。
-8. 切语言测一遍：面板（立即变）→ 物品名（重进存档）→ 液体名（重进游戏）→ 手册（立即变）。
+1. ✅ **生成 CSV**：`python scripts\make_localization.py` → `mod/Localization/{zh,en}.csv`（138 条/份，无 BOM、值全加引号、按键排序）。
+2. ✅ **手册纸**：`mod/Books/cc_manual.json`（4 页 18 条，背景 `notebook_manual`，坐标按 314×402 的设计空间；
+   进游戏后按视觉再校准——现在的位置是排版估计，不是实测）。
+3. ⬜ **`src/Text.cs`**：`static string Get(string key, params object[] args) => ModHelper.GetLocalized(ModId, key, args);`
+4. ⬜ **面板/状态/按钮**：**每次刷新时**取（`MachineryText` 重建或 `SetText`）。
+5. ⬜ **物品 `name` / `desc` / `flavor`**：造物品时取一次（照原版 `LocHelper.GetLocalizedItem` 的时机）；
+   手册物品例外——它由 Books JSON 自动创建，只带 name/desc。
+6. ⬜ **液体 `displayName`**：注册时取一次。
+7. ⬜ **机器上架**：`AddNetworkUpgrade` 的 `title` / `description` / `subtitleLabel` 传闭包，不要传死字符串。
+8. ⬜ **上架页签**：`SetNetworkTabLabel("coffee", () => Text.Get("cc.upgrade.tab"))`。
+9. ⬜ **进度条标签**：三个 `MachineryProgressBar` 共用 `cc.panel.progress_label`（`{0} / {1} s`），不要各写一套。
+10. ⬜ **切语言实测**：面板（立即变）→ 物品名（重进存档）→ 液体名（重进游戏）→ 手册（立即变）。
 
----
+改文案的标准流程：**改 `mod/Localization/*.csv` → 跑 `python scripts\check_strings.py`**；
+若动了结构（加/删键），同步改本文件 §3 与 `scripts/make_localization.py` 的输入表。
 
 ## 8. 待定项
 
@@ -463,3 +470,14 @@
 
 **口径提醒**：`desc`（上架描述）与 `short`（物品一行）是两段不同的文字，不要复制粘贴；
 机器名/副标题/描述/短描述/风味 = 五段，物品 = 三段（name / desc / flavor）。
+
+### v4（2026-11-29，落盘）
+
+| 产物 | 内容 |
+|---|---|
+| `mod/Localization/zh.csv` | 138 条，UTF-8 无 BOM，值全部加引号 |
+| `mod/Localization/en.csv` | 138 条，与 zh 键集一一对应 |
+| `mod/Books/cc_manual.json` | 4 页（封面 / 时间轴 / 一杯的价值 / 注意事项），18 个文本元素，全部用 `loc` 指向 CSV；`item` 块声明 `cc_book` |
+| `mod/manifest.xml` | `<Description>` 从 v0 的生豆文案改成三台机器的一句话介绍（中英） |
+
+新增两个脚本：`scripts/make_localization.py`（生成）、`scripts/check_strings.py`（键集/占位符/长度/JSON 引用检查）。

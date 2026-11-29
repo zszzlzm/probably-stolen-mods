@@ -53,7 +53,12 @@
 | 玩家链路、里程碑、不做清单 | P | |
 | 一个决定的理由 | K | 正文只写结论，理由进台账 |
 
-改完跑 `python scripts\check_docs.py`；它会告诉你有没有人把数字写到了不该写的地方。
+改完跑两条：
+
+| 脚本 | 管什么 |
+|---|---|
+| `python scripts\check_docs.py` | 文档分层：数字越界、行号引用、§引用断链、banner |
+| `python scripts\check_strings.py` | 文案：CSV 键集 / 占位符 / 长度、手册 JSON 的 `loc`、CSV 与附录 C 对齐 |
 
 ## 3. 引用语法
 
@@ -76,4 +81,4 @@
 4. 每份文件都有 banner（层级 + 代号 + 权威范围）
 5. 每份文件只有一个 H1
 
-现在跑出来是 `docs=10 errors=0 warns=0`；**默认就把 warn 当失败**，`--lenient` 才只看 error。
+现在跑出来是 `docs=11 errors=0 warns=0`；**默认就把 warn 当失败**，`--lenient` 才只看 error。
