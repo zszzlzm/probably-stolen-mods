@@ -67,7 +67,7 @@
 | 机器 | `cc.machine.cc_roaster.name` / `.subtitle` / `.short` / `.desc` / `.flavor` | 三 × 五 |
 | 物品 | `cc.item.cc_coffee.name` / `.desc` / `.flavor` | 二 × 三 |
 | 面板字段 | `cc.panel.brewer.dose` … | 四十二 |
-| 状态与错误 | `cc.status.brewer.no_pulp` … | 二十七 |
+| 状态与错误 | `cc.status.brewer.no_bottle` … | 二十七 |
 | 手册 | `cc.manual.roast.1` … | 十八 |
 | 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 八 |
 | 弹窗 | `cc.dialog.dirty_water.body` / `.ok` | 二 |
