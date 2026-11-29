@@ -23,11 +23,20 @@ $exe      = Join-Path $game 'Probably Stolen.exe'
 $modDir   = Join-Path $game 'Mods\CoffeeCraft'
 $modId    = 'harness.coffee-craft'
 $storage  = Join-Path $env:USERPROFILE 'AppData\LocalLow\Questing Goose Studio\Probably Stolen'
-$report   = Join-Path $storage "ModData\$modId\selftest.txt"
 $playerLog = Join-Path $storage 'Player.log'
 
 function Test-GameRunning {
     [bool](Get-Process -Name 'Probably Stolen' -ErrorAction SilentlyContinue)
+}
+
+# ModData 下的目录名不是 modId 原样：点会变下划线（harness_coffee-craft）。
+# 别拼路径，直接找最新的 selftest.txt。
+function Find-Report {
+    $base = Join-Path $storage 'ModData'
+    if (-not (Test-Path $base)) { return $null }
+    Get-ChildItem $base -Recurse -Filter 'selftest.txt' -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 1
 }
 
 function Find-Python {
@@ -101,10 +110,8 @@ Write-Host "do now   : load a save -> F9 -> Spawn -> selftest machine"
 $deadline = (Get-Date).AddSeconds($TimeoutSec)
 $fresh = $null
 while ((Get-Date) -lt $deadline) {
-    if (Test-Path $report) {
-        $item = Get-Item $report
-        if ($item.LastWriteTime -gt $startedAt) { $fresh = $item; break }
-    }
+    $cand = Find-Report
+    if ($cand -and $cand.LastWriteTime -gt $startedAt) { $fresh = $cand; break }
     Start-Sleep -Seconds 3
 }
 
@@ -114,6 +121,7 @@ if (-not $fresh) {
     exit 1
 }
 
+$report = $fresh.FullName
 Write-Host ""
 Write-Host "--- $report ($($fresh.LastWriteTime.ToString('HH:mm:ss'))) ---"
 $lines = Get-Content $report -Encoding UTF8

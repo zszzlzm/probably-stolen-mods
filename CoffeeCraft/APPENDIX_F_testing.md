@@ -63,7 +63,7 @@
 把 `bottled_water`（750 ml，先灌满纯水）搬进 `mini_bottle`（250 ml），所以**期望值是算得出来的**：
 右瓶正好 250.0 ml 满、左瓶剩 500.0 ml，两个槽跑完要解锁。
 
-结果写进 `ModData/<modId>/selftest.txt`（路径也打进日志）。一份通过的报告长这样（`modules` 的两个数字跟着 `Balance.ModuleSlots` 走，改了仓的大小就跟着变）：
+结果写进 `ModData/harness_coffee-craft/selftest.txt`（路径也打进日志）。**目录名不是 modId 原样——点被换成了下划线**，所以别拼路径，按 `ModData/*/selftest.txt` 找最新的那份（`scripts/test-m0.ps1` 就是这么做的）。一份通过的报告长这样（`modules` 的两个数字跟着 `Balance.ModuleSlots` 走，改了仓的大小就跟着变）：
 
 ```text
 cc_probe selftest @ 2026-11-29 22:41:07
