@@ -79,10 +79,14 @@ class Doc(object):
         self.level, self.code, self.name, self.text = level, code, name, text
         self.lines = text.split('\n')
         self.sections = set()
+        self.kids = set()
         for line in self.lines:
             m = HEADING.match(line)
             if m:
                 self.sections.add(m.group(1))
+            m = re.match(r'\|\s*(K-\d+)\s*\|', line)
+            if m:
+                self.kids.add(m.group(1))
 
 
 def load_all(errors):
@@ -176,6 +180,11 @@ def check(docs, allow_pending):
                 sec = m2.group(1)
                 if sec not in d.sections:
                     errors.append((d.name, i, 'R3', '本文档没有 §%s' % sec))
+            if 'K' in docs:
+                for m2 in KREF_RE.finditer(line):
+                    kid = 'K-%02d' % int(m2.group(1))
+                    if kid not in docs['K'].kids:
+                        errors.append((d.name, i, 'R3', '%s 不在决策台账里' % kid))
     return errors, warns
 
 
