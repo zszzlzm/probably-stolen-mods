@@ -15,61 +15,48 @@ namespace FilterPrinterMod
 
     internal static class RetentionTargets
     {
-        internal const string AllId = "all";
-
-        /// <summary>普通水滤芯：不按物质拦截，交给原版按颗粒大小处理。</summary>
-        internal const string PlainId = "plain";
-
-        private static readonly HashSet<string> Contaminants = new HashSet<string>
-        {
-            "microbe",
-            "heavy_metal",
-            "organic_waste",
-            "mineral",
-            "chemical_contaminant",
-            "physical_contaminant",
-            "microplastic",
-            "plant_matter",
-            "debris",
-            "dream_cap_mush",
-            "nightmare_cap_mush",
-            "coffee_mush",
-        };
+        /// <summary>水也是一种普通截留目标：拦住水，其余物质通过（脱水 / 浓缩）。</summary>
+        internal const string WaterId = "water";
 
         internal static readonly string[] ContaminantIds =
         {
             "microbe", "heavy_metal", "organic_waste", "mineral", "chemical_contaminant",
-            "physical_contaminant", "microplastic", "plant_matter", "debris", AllId,
+            "physical_contaminant", "microplastic", "plant_matter", "debris",
         };
 
-        private static readonly string[] DrugIds =
+        private static readonly string[] FoodIds =
         {
-            "dream_cap_mush", "dream_cap_extract", "coffee_mush", "nightmare_extract",
-            "nightmare_cap_mush", "alcohol", "caffeine", "fanta", "synaprest",
+            "protein", "fat", "starch", "sugar", "wine_extract", WaterId,
         };
 
-        private static readonly string[] NutrientIds =
+        private static readonly string[] PrecursorIds =
         {
-            "protein", "fat", "starch", "sugar",
+            "dream_cap_mush", "coffee_mush", "nightmare_cap_mush",
+        };
+
+        private static readonly string[] ActiveIngredientIds =
+        {
+            "dream_cap_extract", "nightmare_extract", "caffeine", "fanta", "synaprest",
+            "nomore", "zyanide", "contraceptive", "livestock_steroid", "livestock_immunity",
         };
 
         private static readonly string[] ChemicalIds =
         {
-            "acid", "base", "chlorine", "zyanide", "reducing_agent", "stabilizing_agent",
-            "methylol", "lipobond_agent", "contraceptive", "livestock_steroid",
-            "livestock_immunity", "wine_extract", "nomore",
+            "acid", "base", "chlorine", "reducing_agent", "stabilizing_agent",
+            "methylol", "lipobond_agent", "alcohol",
         };
 
-        internal static readonly string[] CartridgeTargetIds = Combine(new[] { PlainId }, ContaminantIds, DrugIds, NutrientIds, ChemicalIds);
+        internal static readonly string[] CartridgeTargetIds = Combine(
+            ContaminantIds, FoodIds, PrecursorIds, ActiveIngredientIds, ChemicalIds);
 
         internal static List<RetentionCategory> BuildCategories()
         {
             List<RetentionCategory> result = new List<RetentionCategory>();
             HashSet<string> known = new HashSet<string>();
-            AddCategory(result, known, "tab.basic", new[] { PlainId });
             AddCategory(result, known, "tab.contaminants", ContaminantIds);
-            AddCategory(result, known, "tab.drugs", DrugIds);
-            AddCategory(result, known, "tab.nutrients", NutrientIds);
+            AddCategory(result, known, "tab.food", FoodIds);
+            AddCategory(result, known, "tab.precursors", PrecursorIds);
+            AddCategory(result, known, "tab.actives", ActiveIngredientIds);
             AddCategory(result, known, "tab.chemicals", ChemicalIds);
             return result;
         }
@@ -89,7 +76,7 @@ namespace FilterPrinterMod
             RetentionCategory category = new RetentionCategory(captionKey);
             foreach (string id in ids)
             {
-                if (id != AllId && id != PlainId && !Liquid.LiquidDict.ContainsKey(id))
+                if (!Liquid.LiquidDict.ContainsKey(id))
                 {
                     continue;
                 }
@@ -110,27 +97,11 @@ namespace FilterPrinterMod
             {
                 return false;
             }
-            if (target == PlainId)
-            {
-                return false;      // 不走物质拦截，由原版按颗粒大小处理
-            }
-            if (target == AllId)
-            {
-                return Contaminants.Contains(liquidId);
-            }
             return string.Equals(target, liquidId);
         }
 
         internal static string DisplayName(string liquidId)
         {
-            if (liquidId == AllId)
-            {
-                return Text.Get("target.all");
-            }
-            if (liquidId == PlainId)
-            {
-                return Text.Get("target.plain");
-            }
             Liquid liquid;
             if (!string.IsNullOrEmpty(liquidId) && Liquid.LiquidDict.TryGetValue(liquidId, out liquid) && liquid != null && !string.IsNullOrEmpty(liquid.displayName))
             {
