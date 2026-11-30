@@ -21,7 +21,7 @@
 | y | 高 | 中文宽 | 英文宽 | 键 | 中文 | 英文 |
 |---|---|---|---|---|---|---|
 | 34 | 24 | 112 | 168 | `cc.manual.process.1` | 烘焙机 · 定烘焙度 | Roaster · sets the roast |
-| 62 | 44 | 260 | 231 | `cc.manual.process.2` | 装电池，把装咖啡豆糊的瓶子放进原料瓶槽。 | Battery in, load the mash bottle. |
+| 62 | 44 | 286 | 259 | `cc.manual.process.2` | 装能量电池，把装咖啡豆糊的瓶子放进原料瓶槽。 | Energy cell in, load the mash bottle. |
 | 112 | 44 | 260 | 322 | `cc.manual.process.3` | 调火力后按「开始」；档位越高，全程越短。 | Set heat and press Start; higher runs shorter. |
 | 162 | 44 | 299 | 378 | `cc.manual.process.4` | 灯按阶段变色；要哪一档，就在那一段按「结束」。 | Lamps mark each stage; press Stop in the one you want. |
 
@@ -32,11 +32,11 @@
 | y | 高 | 中文宽 | 英文宽 | 键 | 中文 | 英文 |
 |---|---|---|---|---|---|---|
 | 34 | 24 | 112 | 168 | `cc.manual.process.5` | 研磨机 · 定研磨度 | Grinder · sets the grind |
-| 62 | 44 | 208 | 322 | `cc.manual.process.6` | 原料瓶、成品瓶各放一个，装电池。 | One input and one output bottle, plus battery. |
+| 62 | 44 | 234 | 371 | `cc.manual.process.6` | 原料瓶、成品瓶各放一个，装能量电池。 | One input and one output bottle, plus an energy cell. |
 | 112 | 44 | 351 | 434 | `cc.manual.process.7` | 调研磨度和剂量后按「研磨」；成品瓶写明烘焙度与研磨度。 | Set grind and dose, press Grind; the output bottle is labeled. |
 | 162 | 24 | 138 | 217 | `cc.manual.process.8` | 咖啡机 · 定杯量与水质 | Brewer · sets the cup and water |
-| 190 | 44 | 379 | 476 | `cc.manual.process.9` | 原料瓶、水箱各就位，装电池；1 模块解锁水量，2 个解锁连续。 | Input, water tank and battery; 1 module unlocks water, 2 continuous. |
-| 240 | 44 | 419 | 406 | `cc.manual.process.10` | 调剂量与水量后按「萃取」，成品进输出格；水质低于 80 % 按钮锁死。 | Set dose and water, press Brew. Water below 80 % locks it. |
+| 190 | 44 | 444 | 455 | `cc.manual.process.9` | 原料瓶、水箱各就位，装能量电池；1 个化学模块解锁水量，2 个解锁连续。 | Input, water tank, cell; 1 chemistry unlocks water, 2 continuous. |
+| 240 | 44 | 406 | 476 | `cc.manual.process.10` | 调剂量与水量后按「萃取」，成品进输出；水质低于 80 % 按钮锁死。 | Set dose and water, press Brew. Cups fill output; water <80 % locks. |
 
 ---
 
