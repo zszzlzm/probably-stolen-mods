@@ -32,7 +32,7 @@
 | y | 高 | 中文宽 | 英文宽 | 键 | 中文 | 英文 |
 |---|---|---|---|---|---|---|
 | 34 | 26 | 164 | 203 | `cc.manual.process.5` | 研磨机 · 决定咖啡的研磨度 | Grinder · sets the grind size |
-| 74 | 66 | 403 | 560 | `cc.manual.process.6` | 装能量电池，原料槽位放装有烘焙过的咖啡豆的瓶子、成品槽放空瓶。 | Energy cell in; roasted coffee in the input slot, an empty bottle at the output. |
+| 74 | 66 | 390 | 560 | `cc.manual.process.6` | 装能量电池，原料槽放装有烘焙过的咖啡豆的瓶子、成品槽放空瓶。 | Energy cell in; roasted coffee in the input slot, an empty bottle at the output. |
 | 146 | 66 | 520 | 511 | `cc.manual.process.7` | 调整研磨度和剂量到你想要的之后按「研磨」按钮；成品瓶会由机器写明烘焙度与研磨度。 | Set grind and dose, press Grind; the machine labels the bottle with both. |
 
 ---
@@ -42,8 +42,8 @@
 | y | 高 | 中文宽 | 英文宽 | 键 | 中文 | 英文 |
 |---|---|---|---|---|---|---|
 | 34 | 26 | 151 | 252 | `cc.manual.process.8` | 咖啡机 · 决定咖啡的杯量 | Espresso machine · sets the cup size |
-| 74 | 110 | 946 | 1120 | `cc.manual.process.9` | 装能量电池，原料槽位放装有烘焙过并且研磨过的咖啡豆的瓶子、水箱放入装着不低于80%纯度水的瓶子；1 个化学模块解锁水量调整功能，2 个解锁连续萃取功能。 | Energy cell in; ground coffee in the input slot, water of at least 80% purity in the tank. 1 chem module unlocks the water setting, 2 unlock continuous brewing. |
-| 190 | 44 | 403 | 469 | `cc.manual.process.10` | 调整剂量与水量到你想要的之后按「萃取」按钮，成品进入输出槽位。 | Set dose and water, press Brew; the cup drops into the output slot. |
+| 74 | 132 | 1126 | 1372 | `cc.manual.process.9` | 装能量电池，原料槽放装有烘焙过并且研磨过的咖啡豆的瓶子、水箱放入装着不低于 80 % 纯度水的瓶子；1 个化学模块解锁水量调整功能，2 个解锁连续萃取功能；低于 80 % 咖啡机无法工作。 | Energy cell in; ground coffee in the input slot, water of at least 80% purity in the tank. 1 chem module unlocks the water setting, 2 unlock continuous brewing; below 80% the machine will not run. |
+| 212 | 44 | 403 | 469 | `cc.manual.process.10` | 调整剂量与水量到你想要的之后按「萃取」按钮，成品进入输出槽位。 | Set dose and water, press Brew; the cup drops into the output slot. |
 
 ---
 
@@ -76,7 +76,7 @@
 | y | 高 | 中文宽 | 英文宽 | 键 | 中文 | 英文 |
 |---|---|---|---|---|---|---|
 | 34 | 26 | 52 | 70 | `cc.manual.grade.1` | 成品分级 | Cup Grades |
-| 74 | 44 | 310 | 427 | `cc.manual.grade.2` | Q 满分 100，越高越值钱；送到对的区还能多卖30%。 | Q runs 0–100; higher pays more, and the right Level adds 30%. |
+| 74 | 44 | 324 | 427 | `cc.manual.grade.2` | Q 满分 100，越高越值钱；送到对的区还能多卖 30 %。 | Q runs 0–100; higher pays more, and the right Level adds 30%. |
 | 124 | 22 | 207 | 245 | `cc.manual.grade.3` | 精品级 · Q 95–100 · 212–222 cr | Exceptional · Q 95–100 · 212–222 cr |
 | 152 | 22 | 200 | 210 | `cc.manual.grade.4` | 上品级 · Q 85–94 · 192–210 cr | Premium · Q 85–94 · 192–210 cr |
 | 180 | 22 | 200 | 189 | `cc.manual.grade.5` | 良品级 · Q 75–84 · 172–190 cr | Good · Q 75–84 · 172–190 cr |
@@ -105,7 +105,7 @@
 | 34 | 26 | 52 | 77 | `cc.manual.chain.1` | 三项注意 | Three notes |
 | 74 | 44 | 221 | 392 | `cc.manual.chain.2` | 搅拌阶段不加水；水在萃取阶段加入。 | Water is added at the brewing stage, not while blending. |
 | 124 | 44 | 364 | 469 | `cc.manual.chain.3` | 研磨后的咖啡粉倒入其他容器会清除研磨状态，恢复为未研磨。 | Pouring ground coffee into another container resets it to unground. |
-| 174 | 66 | 377 | 700 | `cc.manual.chain.4` | 焦咖啡粉研磨不会加分但是仍可萃取，仅价格低廉，不建议丢弃。 | Grinding burnt coffee earns no bonus, but it still brews; it just sells cheap, so do not discard it. |
+| 174 | 66 | 390 | 749 | `cc.manual.chain.4` | 焦咖啡粉研磨不会加分但是仍可萃取，只是赚得不多，不建议丢弃。 | Grinding burnt coffee earns no bonus, but it still brews; it just does not earn much, so do not discard it. |
 
 ---
 

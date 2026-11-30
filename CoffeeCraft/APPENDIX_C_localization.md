@@ -296,7 +296,7 @@
 | 键 | zh | en |
 |---|---|---|
 | `cc.manual.process.5` | 研磨机 · 决定咖啡的研磨度 | Grinder · sets the grind size |
-| `cc.manual.process.6` | 装能量电池，原料槽位放装有烘焙过的咖啡豆的瓶子、成品槽放空瓶。 | Energy cell in; roasted coffee in the input slot, an empty bottle at the output. |
+| `cc.manual.process.6` | 装能量电池，原料槽放装有烘焙过的咖啡豆的瓶子、成品槽放空瓶。 | Energy cell in; roasted coffee in the input slot, an empty bottle at the output. |
 | `cc.manual.process.7` | 调整研磨度和剂量到你想要的之后按「研磨」按钮；成品瓶会由机器写明烘焙度与研磨度。 | Set grind and dose, press Grind; the machine labels the bottle with both. |
 
 **第 4 页 · 操作流程：萃取**
@@ -304,7 +304,7 @@
 | 键 | zh | en |
 |---|---|---|
 | `cc.manual.process.8` | 咖啡机 · 决定咖啡的杯量 | Espresso machine · sets the cup size |
-| `cc.manual.process.9` | 装能量电池，原料槽位放装有烘焙过并且研磨过的咖啡豆的瓶子、水箱放入装着不低于80%纯度水的瓶子；1 个化学模块解锁水量调整功能，2 个解锁连续萃取功能。 | Energy cell in; ground coffee in the input slot, water of at least 80% purity in the tank. 1 chem module unlocks the water setting, 2 unlock continuous brewing. |
+| `cc.manual.process.9` | 装能量电池，原料槽放装有烘焙过并且研磨过的咖啡豆的瓶子、水箱放入装着不低于 80 % 纯度水的瓶子；1 个化学模块解锁水量调整功能，2 个解锁连续萃取功能；低于 80 % 咖啡机无法工作。 | Energy cell in; ground coffee in the input slot, water of at least 80% purity in the tank. 1 chem module unlocks the water setting, 2 unlock continuous brewing; below 80% the machine will not run. |
 | `cc.manual.process.10` | 调整剂量与水量到你想要的之后按「萃取」按钮，成品进入输出槽位。 | Set dose and water, press Brew; the cup drops into the output slot. |
 
 **第 5 页 · 烘焙时间轴**
@@ -332,7 +332,7 @@
 | 键 | zh | en |
 |---|---|---|
 | `cc.manual.grade.1` | 成品分级 | Cup Grades |
-| `cc.manual.grade.2` | Q 满分 100，越高越值钱；送到对的区还能多卖30%。 | Q runs 0–100; higher pays more, and the right Level adds 30%. |
+| `cc.manual.grade.2` | Q 满分 100，越高越值钱；送到对的区还能多卖 30 %。 | Q runs 0–100; higher pays more, and the right Level adds 30%. |
 | `cc.manual.grade.3` | 精品级 · Q 95–100 · 212–222 cr | Exceptional · Q 95–100 · 212–222 cr |
 | `cc.manual.grade.4` | 上品级 · Q 85–94 · 192–210 cr | Premium · Q 85–94 · 192–210 cr |
 | `cc.manual.grade.5` | 良品级 · Q 75–84 · 172–190 cr | Good · Q 75–84 · 172–190 cr |
@@ -361,7 +361,7 @@
 | `cc.manual.chain.1` | 三项注意 | Three notes |
 | `cc.manual.chain.2` | 搅拌阶段不加水；水在萃取阶段加入。 | Water is added at the brewing stage, not while blending. |
 | `cc.manual.chain.3` | 研磨后的咖啡粉倒入其他容器会清除研磨状态，恢复为未研磨。 | Pouring ground coffee into another container resets it to unground. |
-| `cc.manual.chain.4` | 焦咖啡粉研磨不会加分但是仍可萃取，仅价格低廉，不建议丢弃。 | Grinding burnt coffee earns no bonus, but it still brews; it just sells cheap, so do not discard it. |
+| `cc.manual.chain.4` | 焦咖啡粉研磨不会加分但是仍可萃取，只是赚得不多，不建议丢弃。 | Grinding burnt coffee earns no bonus, but it still brews; it just does not earn much, so do not discard it. |
 
 ### 3.7 上架（网络升级）
 
@@ -728,9 +728,12 @@ M3 实现过程中发现正文表格里缺这几条（面板槽位标题、进�
 | 页位 | `score.5`（上层区偏好浅烘…）从「一杯的价值」挪到「区域」页尾——区域的事归区域页 |
 | 排版 | 段间距与纸面下限各放宽一档（见 `scripts/layout_manual.py` 顶部常量）：中文变长后第 5 页抵到纸面下沿，仍留在圆角之内 |
 
-**两处待玩家定**：
+**两处当日定案**（K-91）：
 
-1. `process.6`「装有烘焙过的咖啡豆的瓶子」、`process.9` 同、`chain.4`「焦咖啡粉」——瓶里装的是**糊**，
-   豆在搅拌之前就没了（K-85 定的「同一物质一个叫法」）。要么这三处回到「糊 / 焦糊」，要么连液体名一起改成「粉」。
-2. `process.9` 写 `80%`、`grade.2` 写 `30%`（无空格），同页 `score.4` 写 `96 %`（有空格）。§4.2 现在是「中文留空格」，
-   三处不一致；要么统一留空格，要么把 §4.2 改成中文也不留。
+1. **「咖啡豆 / 咖啡粉 / 咖啡糊」三个词并存，不改**。玩家口径：模组本身要为玩法让步，手册负责的是真实感，两者不矛盾——
+   豆是原料、粉是磨过之后、糊是瓶里能倒的那团东西，玩家读手册时不会混淆。K-85 的「同一物质一个叫法」只约束**界面标签**
+   （面板、槽位、液体名），不约束手册正文的叙述。
+2. **中文百分号一律留空格**（`30 %`、`80 %`、`96 %`），与 §4.2 一致；英文照旧紧贴数字（`30%`）。
+
+其余按玩家 2026-11-30 20:30 的口径收口：`process.6` 两个槽都叫「槽」（`原料槽` / `成品槽`）；`process.9` 末尾补
+「低于 80 % 咖啡机无法工作」（原来只说了条件没说后果）；`chain.4` 的「仅价格低廉」改成「只是赚得不多」。
