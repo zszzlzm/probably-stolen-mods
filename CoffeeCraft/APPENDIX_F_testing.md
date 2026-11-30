@@ -235,6 +235,7 @@ fill        ok     pulp=40.0 ml grind=3, water=100.0 ml
 case math   ok     ... Q=100.0 price=222 (expected 100 / 222)
 case unground ok   Q=18.0 (expected about 18)
 case single ok     cups=1 Q=100 roast=0 value=222
+case owned  ok     IS_OWNED_TAG=True
 case single drain ok  pulp=21.5 ml (expected 21.5), water=70.0 ml (expected 70.0)
 case continuous ok     on=True (module count=2)
 case continuous cups ok  cups=2 in output=2 (expected 2)
@@ -248,6 +249,7 @@ RESULT      PASS
 |---|---|
 | `case single drain` | 浆扣 **18.50**、水扣 **30.00**，扣完必须正好剩 21.5 / 70.0。扣多了说明等比舀出没按 `d ÷ share` 算 |
 | `case single` 的 `Q` / `value` | 完美浅烘必须是 100 / 222；掉分多半是 s2 用了滑条值而不是**实际萃出** |
+| `case owned` | 必须是 `True`。变 `False` 说明工厂漏了 `GeneralHelper.SetItemOwned`，工具提示会挂「（未拥有）」 |
 | `case dirty` | 水占 50 % 时必须锁按钮（`Problem()` 非空），不能只是扣分 |
 
 ## 3. 调试手段

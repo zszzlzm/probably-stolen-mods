@@ -106,6 +106,7 @@
 
 1. 按 §4 算出 `Q`；
 2. 造一件 `cc_coffee`：`unitValue = round(PriceBase + PricePerQuality × Q)`（A§7.3）、`CC_QUALITY = Q`、`CC_ROAST = 档位`、化学成分见 §4.3；
+   工厂走的是 `ItemDirectory.CreateEmptyItem`，**必须自己补 `GeneralHelper.SetItemOwned`**，否则工具提示挂红字「（未拥有）」（还原蕨 §3.1 同一个坑）；
 3. `GraphUtils.TryAcceptAll(outputGrid, item)` 放进输出格（`MachineChemFinisher.ChemFinisher`）；
 4. 放完成音（§6）。
 

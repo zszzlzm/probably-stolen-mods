@@ -86,9 +86,25 @@ namespace CoffeeCraft
             item.unitValue = price;
             Tags.SetInt(item, Tags.Quality, (int)Math.Round(quality));
             Tags.SetInt(item, Tags.Roast, roast);
+
+            // 拥有标记：工厂从 `ItemDirectory.CreateEmptyItem` 起步，拿不到 `DirectoryMaster.Item`
+            // 默认给的那条 `IS_OWNED_TAG`，不补的话工具提示第一行会挂红字「（未拥有）」，
+            // 玩家会以为这杯不是自己的（还原蕨踩过同一个坑，见其 RETROSPECTIVE §3.1）。
+            // `onLoaded` 再补一次，顺手修好本次修复之前做出来的旧档成品。
+            item.onLoaded += MarkOwned;
+            MarkOwned(item);
             CoffeeCraftMod.Log.Log("coffee: roast=" + roast + " Q=" + Text.Decimal1(quality)
                 + " value=" + price + " ml=" + Text.Decimal1(Liquids.Ml(cup == null ? 0 : cup.TotalUnits())));
             return item;
+        }
+
+        /// <summary>补 `IS_OWNED_TAG`。创建时调一次，读档时经 `onLoaded` 再调一次。</summary>
+        private static void MarkOwned(GameItem item)
+        {
+            if (item != null)
+            {
+                GeneralHelper.SetItemOwned(item);
+            }
         }
 
         // ── 评分（A§5）──────────────────────────────────────────────

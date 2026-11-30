@@ -204,6 +204,10 @@ namespace CoffeeCraft
             Check("case single", cups == 1 && quality == 100 && roast == 0 && value == 222,
                 "cups=" + cups + " Q=" + quality + " roast=" + roast + " value=" + value);
 
+            // 工具提示的「（未拥有）」只有当 IS_OWNED_TAG 在时才不出现（还原蕨 §3.1 同一个坑）。
+            Check("case owned", cup != null && GeneralHelper.IsItemOwned(cup),
+                "IS_OWNED_TAG=" + (cup == null ? "-" : cup.IsTag("IS_OWNED_TAG").ToString()));
+
             float leftPulp = Liquids.Ml(Liquids.PulpAmount(pulp));
             float leftWater = Liquids.Ml(Liquids.AmountOf(water, "water"));
             Check("case single drain", Math.Abs(leftPulp - 21.5f) < 0.05f && Math.Abs(leftWater - 70f) < 0.05f,
