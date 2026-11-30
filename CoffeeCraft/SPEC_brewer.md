@@ -263,7 +263,7 @@ d     = 滑条值，dMin – dMax，步长 0.50 ml（缺省 = 一份）
 - 剂量值写机器标签 `CC_PULP_SETTING`（float，ml），连续开关写 `CC_CONTINUOUS_BREW`（bool）。
   和磨豆机的 `CC_DOSE_SETTING` 分开命名，免得两台机器的「剂量」互相串。
 - 换瓶 / 扣料后 `dMax` 会变：调 `SetRange(dMin, dMax, 0.5f)`，旧值由 `SetValue` 自己钳进新区间（`MachinerySlider.SetRange`、`MachinerySlider.SetValue`）。
-- **`CC_DOSE` 不再是输入**：一杯取多少由滑条定，磨豆机写的那个数退成纯显示（「这瓶磨了 18.50 ml」）。
+- **磨豆机不再写 `CC_DOSE`**：一杯取多少由滑条定；瓶里实际浆量直接从液体读，不靠标签。
   `s2` 因此只在「瓶里凑不出一份」时才真的掉分——磨少了是磨豆机的账，取多少是玩家的账，两张账分开记。
 
 两个预设按钮（`MachineryButton`）：**一份**（`d = clamp(d*, dMin, dMax)`）、**整瓶**（`d = dMax`），中间自己用滑条拨。

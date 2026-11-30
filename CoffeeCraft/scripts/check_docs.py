@@ -24,8 +24,8 @@ REPORT = os.path.join(HERE, 'tmp', 'docs_report.txt')
 DOCS = [
     ('L0', 'L0', 'README.md'),
     ('L1', 'P', 'PLAN.md'),
-    ('L2', 'R', 'SPEC_roaster.md'),
-    ('L2', 'G', 'SPEC_grinder.md'),
+    ('L2', 'R', 'docs/implemented/SPEC_roaster.md'),
+    ('L2', 'G', 'docs/implemented/SPEC_grinder.md'),
     ('L2', 'B', 'SPEC_brewer.md'),
     ('L2', 'S', 'SPRITE_PIPELINE.md'),
     ('L3', 'A', 'APPENDIX_A_balance.md'),

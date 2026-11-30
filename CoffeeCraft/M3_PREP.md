@@ -28,7 +28,7 @@
 | 项 | 现状 | 要做什么 |
 |---|---|---|
 | **Balance 常量** | 只有 `BrewWaterModules`、`BrewContinuousModules` | 按 A§7.3 补整组：`BrewSeconds`、`BrewMinPulpMl`、`BrewMaxPulpMl`、`DoseStepMl`、`BrewGapSeconds`、`BrewMaxCups`、`WaterMinMl/MaxMl/StepMl/DefaultMl`、`WaterPerPulp`、`WaterPurityFloor/Zero`、`TargetConcentration`、`ConcentrationFloor`、`PowerBrew`、`OptimalGrind/OptimalDoseMl`、`GrindTolerance/DoseToleranceMl`、`QualityWeights`、`PriceBase/PricePerQuality`、`RegionBonus`、`BrewCalories` |
-| **标签** | 只有 `CC_GRIND/CC_DOSE/CC_ROAST/CC_QUALITY` | 加 `CC_PULP_SETTING`（float ml）、`CC_WATER_SETTING`（int ml）、`CC_CONTINUOUS_BREW`（bool）；成品写 `CC_QUALITY` + `CC_ROAST` |
+| **标签** | 只有 `CC_GRIND/CC_ROAST/CC_QUALITY`（`CC_DOSE` 已删） | 加 `CC_PULP_SETTING`（float ml）、`CC_WATER_SETTING`（int ml）、`CC_CONTINUOUS_BREW`（bool）；成品写 `CC_QUALITY` + `CC_ROAST` |
 | **成品物品** | 未注册 | 新增 `cc_coffee` 工厂：`InitChemItem` + `FoodItemHelper.InitFoodItem` + `SetChemContentML`（照 `MedsItemDirectory` 咖啡因药片），价值运行时写 |
 | **机器** | 未注册 | `CoffeeCraftMod.OnItemDirectoryInit` 加 `Brewer.ItemId`；`OnModAssetsLoaded` 加「生成咖啡机」「自检：咖啡机」调试入口 |
 | **实现文件** | 无 | `src/Brewer.cs`、`BrewSelfTest.cs`、`BrewAudio.cs`（或复用 `GrindAudio` 的播放模式） |

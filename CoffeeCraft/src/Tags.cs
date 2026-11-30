@@ -13,8 +13,8 @@ namespace CoffeeCraft
         /// <summary>研磨度 1–10（1 最细）。瓶子上的过程参数。</summary>
         internal const string Grind = "CC_GRIND";
 
-        /// <summary>剂量：这次研磨搬走的**浆**量，单位 ml。</summary>
-        internal const string Dose = "CC_DOSE";
+        /// <summary>自动名称标记：瓶子上的名字是研磨机写的，不是玩家起的。倒浆时据此清名。</summary>
+        internal const string AutoName = "CC_AUTO_NAME";
 
         /// <summary>烘焙档：0 浅 / 1 中 / 2 深 / 3 焦（K-57）。瓶子上的过程参数。</summary>
         internal const string Roast = "CC_ROAST";
@@ -35,7 +35,7 @@ namespace CoffeeCraft
         internal const string ContinuousGrind = "CC_CONTINUOUS_GRIND";
 
         /// <summary>倒在瓶子上、倒进别的瓶 / 倒空时要清掉的那几个。</summary>
-        internal static readonly string[] BottleTags = { Grind, Dose, Roast };
+        internal static readonly string[] BottleTags = { Grind, Roast };
 
         internal static int GetInt(GameItem item, string tag)
         {
@@ -99,6 +99,16 @@ namespace CoffeeCraft
                     state.Disable();
                 }, skipValidate);
                 cleared = cleared == null ? tag : cleared + " " + tag;
+            }
+            // 研磨机起的名字跟着标签一起失效；玩家自己起的名字（没有 AutoName）不动。
+            if (cleared != null && item.GetTagReadonly(AutoName).IsEnabled())
+            {
+                GeneralHelper.RemoveCustomName(item);
+                item.ModifyTag(AutoName, state =>
+                {
+                    state.Reset();
+                    state.Disable();
+                }, skipValidate);
             }
             return cleared;
         }

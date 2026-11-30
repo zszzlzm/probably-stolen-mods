@@ -46,6 +46,7 @@ cc.manual.score.2,"Grind: the closer to the mark for that roast, the higher the 
 cc.manual.score.3,"Dose: the closer to the standard amount, the higher the score; a 2 ml deviation costs sharply."
 cc.manual.score.4,"Water: below 96 % costs points; below 80 % the machine will not run."
 cc.manual.score.5,"The upper district pays more for light roasts, the lower district for dark; medium is neutral in both."
+cc.name.pulp,"{0} · Grind {1}"
 cc.panel.brewer.all,"Whole bottle"
 cc.panel.brewer.batch,"Batch"
 cc.panel.brewer.brew,"Brew"

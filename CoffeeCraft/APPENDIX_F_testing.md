@@ -19,14 +19,14 @@
 4. 10–20 s 结束 → 液体换成 `cc_light`；20–30 s → `cc_medium`；30–40 s → `cc_dark`；40 s 不动 → 换 `cc_burnt` 并提示失败。
 5. 0–10 s 结束 → **什么都不换**，瓶里还是 `coffee_mush`（等于没烘，仍可喝/可卖）。
 6. 烘焙中存档退出 → 浆还在槽里、相没换、无残留状态。
-7. 研磨机：研磨度 3 + 8.20 s → 搬 41 ml 内容物、其中浆 18.5 ml，瓶上 `CC_GRIND=3`、`CC_DOSE=18.5`。
+7. 研磨机：研磨度 3 + 8.20 s → 搬 41 ml 内容物、其中浆 18.5 ml，瓶上 `CC_GRIND=3`，瓶名显示「浅烘咖啡浆 · 研磨 3」。
 8. 原料只剩 10 ml 内容物时设 11.00 s → 只搬 10 ml 并提示不足；连续模式磨到读数 18.50 ml 按「停止」→ 出 18.50 ml 浆并写标签。
 9. 咖啡机：18.5 ml 浅烘浆 + 研磨度 3 + 纯水 → 一件 Q≈100 的咖啡成品，物品价值约 222；换脏水 Q 与价值明显下降。
 10. 卖给上层顾客时浅烘 +30%、深烘 −30%；下层顾客相反；中烘都不变。
 11. 咖啡成品能喝，喝后有效果（咖啡因/少量精力）。
 12. 手册双击能读，写的时间轴/评分与实际一致。
 13. 咖啡机收未研磨的浆 → 照样出杯，Q = 18，卖 58（上层 75 / 下层 41）。
-14. 磨好的浆倒进另一个瓶子 → 两端 `CC_GRIND`/`CC_DOSE` 都清空，再萃取掉到 58。
+14. 磨好的浆倒进另一个瓶子 → 两端 `CC_GRIND` 与自定义名称都清掉，再萃取掉到 58。
 15. 研磨机空载（左槽没瓶 / 空瓶 / 不是浆）按启动 → 只播空转音、1.50 s 后自动复位，不扣电、不出浆。
 16. 烘焙机**不插化学模块** → 火力滑条只能拨到 2 档；插满 4 个 → 能拨到 10 档（A§2.3）。
 17. 研磨机 **0 个化学模块** → 连续研磨按钮灰着，悬停写「需要 1 个化学模块」；插 1 个 → 能开。
@@ -177,12 +177,12 @@ grind       ok     5 (expected 5)
 case preset ok     source=cc_medium 27 + water 33, dose=4.00 s
 case preset lock ok     source=ok target=ok (both must be locked while grinding)
 case preset ok     dose moved 9.0 ml pulp (expected 9.0), source left 40.0 ml (expected 40.0)
-case preset tag ok     CC_GRIND=5 CC_DOSE=9.0
+case preset tag ok     CC_GRIND=5 name=中烘咖啡浆 · 研磨 5
 case preset power ok     drew 8.0 (expected 8)
 case short  ok     source=cc_dark 6 + water 4 (10 ml), dose=8.00 s (40 ml planned)
 case short  ok     moved 6.0 ml pulp (expected 6.0), source left 0.0 ml (expected 0)
 case topup  ok     target already holds 6.0 ml, source=cc_light 10 + water 10, dose=2.00 s, grind=8
-case topup  ok     target pulp=11.0 ml (expected 11.0), CC_DOSE=5.0 (expected 5.0 = 最近一次), CC_GRIND=8 (expected 8)
+case topup  ok     target pulp=11.0 ml (expected 11.0), CC_GRIND=8 (expected 8), name=浅烘咖啡浆 · 研磨 8
 case idle   ok     source=water 20 ml, no pulp
 case idle no-lock ok     source slot locked=False
 case idle   ok     ran 1.52 s, target pulp=0, energy 0.00 (expected 0)
@@ -191,7 +191,7 @@ case mixed  ok     target pulp=0, source keeps both kinds
 case zero dose ok     dose=0.00 Problem()=剂量为 0
 case continuous ok     on=True (module count=1)
 case continuous runs ok     moved 6.1 ml content in 1.22 s (expected about 6.0)
-case continuous stop ok     CC_DOSE=3.6 ml, share=0.60 (expected 0.60)
+case continuous stop ok     pulp=3.6 ml, share=0.60 (expected 0.60)
 case odd    ok     source=cc_medium 100 + water 23.8 (123.8 ml), dose=4.90 s
 case odd    ok     moved 19.8 ml pulp (expected 19.79), stopped in 4.91 s
 case cont-empty ok     source=cc_light 3 + water 2 (5 ml), continuous on
@@ -204,9 +204,9 @@ RESULT       PASS
 | 看哪 | 说明 |
 |---|---|
 | `case preset` 的两个数 | 搬 20 ml 内容物、其中浆 **9.0**（= 20 × 浆占比，比例见 A§6），原料剩 **40.0**。浆对但内容物不对 = 比例算错；两个都不对 = 剂量算错（`dose × 5`） |
-| `CC_DOSE` | 必须是 **浆量**（9.0），不是内容物（20.0）。这是 G§4.2.1 唯一容易写反的地方 |
+| 瓶名 | 必须是「中烘咖啡浆 · 研磨 5」——浆量不再写标签，名字是玩家唯一能直接看到的档位 |
 | `case idle` 的 `energy 0.00` 与 `locked=False` | 空转不扣电、不锁槽是 G§3.4 的明确要求；扣了电或锁了槽说明空转走了真磨的分支 |
-| `case topup` | 右槽不要求空瓶（K-80）：旧浆 6.0 + 本次 5.0 = **11.0**，但两个标签只记最近一次——`CC_DOSE` 必须是 **5.0**、`CC_GRIND` 必须是 **8**。写成 11.0 说明还在累加；写成 20.0 说明把「已清空但旧值还在」的标签也加进来了 |
+| `case topup` | 右槽不要求空瓶（K-80）：旧浆 6.0 + 本次 5.0 = **11.0**，标签只记最近一次——`CC_GRIND` 必须是 **8**，名字也必须是「浅烘咖啡浆 · 研磨 8」。名字还是 5 说明没跟着这一炉更新 |
 
 `case short` 若报 `moved 6.0` 但 `source left` 不是 0，说明「搬到底即停」的条件没写；
 `case continuous stop` 的 `share` 若不是 0.60，说明连续模式的等比搬运被写成了「只搬浆」。
@@ -224,7 +224,7 @@ RESULT       PASS
 | 调试菜单 → Spawn → 技术验证机 | 生成一台测试机到玩家背包 | 每次改完机器骨架 |
 | 调试菜单 → Spawn → **自检：技术验证机** | 一键跑完 M0 冒烟并写 `selftest.txt`（§2.1） | 每次改完机器骨架与模块仓，**AI 复跑也走这条** |
 | 调试菜单 → Spawn → **自检：烘焙机** | 灌 20 ml 生浆 + 100 ml 水、插 2 个模块、5 档连跑**十炉**：四档、中→深、深 30 % 不变、混合瓶合并、生浆/熟浆不足 25 % 原样退回、焦瓶照常烘、焦+生合并成焦；每炉都对档位、浆体积、水、标签，写 `roastselftest.txt` | 每次改时间轴 / 换相 / 转化方向之后 |
-| 调试菜单 → Spawn → **自检：研磨机** | 一瓶 `cc_medium 27 + 水 33` 磨 4.00 s：验等比搬运、`CC_DOSE` 记浆、扣电 8、锁槽；再验原料不足、右槽不空、空转（不扣电不锁槽）、混液、剂量 0、连续模式按停结算，写 `grindselftest.txt` | 每次改搬运 / 标签 / 连续模式之后 |
+| 调试菜单 → Spawn → **自检：研磨机** | 一瓶 `cc_medium 27 + 水 33` 磨 4.00 s：验等比搬运、标签与自定义名称、扣电 8、锁槽；再验原料不足、右槽不空、空转（不扣电不锁槽）、混液、剂量 0、连续模式按停结算，写 `grindselftest.txt` | 每次改搬运 / 标签 / 连续模式之后 |
 | 日志里的 `postfix fired (n/3)` | 每个 Harmony 补丁在一局里**前三次无条件打一行**，之后只在真的清掉了标签时出声 | 确认补丁挂上了（玩家平时倒水不该刷屏） |
 | 日志里的 `probe refused: <原因>` | 按钮被拒时把原因写进日志 | 面板说一套、日志说另一套时，以日志为准 |
 | `scripts/check_strings.py` | 键集/占位符/长度/JSON 引用，改完文案就跑 | 每次动 CSV 或附录 C |

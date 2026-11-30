@@ -9,11 +9,11 @@ namespace CoffeeCraft
     ///
     /// 它验的是 M2 真正难对的那几条：
     /// * **等比搬运**（G§4.2.1）：浆走多少，水就按同一比例走；搬完「浆占比」不变；
-    /// * **剂量按浆记**（G§5.1）：`CC_DOSE` 是浆量，不是内容物；
+    /// * **浆量不写标签**（G§5.1）：瓶里实际浆量随时可读；研磨度写进自定义名称，物品栏可见；
     /// * **三种截断**（G§4.4）：原料不足时只搬剩的，并提示「仅可搬出」；
     /// * **空转**（G§3.4）：料不对时真转 1.50 s、**不扣电、不锁槽、不出浆**；
     /// * **连续研磨**（G§4.6）：1 个模块解锁，开着时不自停，按「停止」才结算；
-    /// * **右槽不要求空瓶**（K-80）：接着磨时两个标签都只记**最近一次**；
+    /// * **右槽不要求空瓶**（K-80）：接着磨时标签只记**最近一次**；
     /// * **两种锁按钮的理由**（G§3.4）：剂量 0 / 右瓶装满 → `Problem()` 非空；
     /// * **预设模式按时间停**（回归）：成分除不尽时逐相取整会差几个 0.001 ml，
     ///   结束条件必须看时间，不能看「搬够了」——否则机器一直转（2026-11-30 实测踩到）。
@@ -173,7 +173,7 @@ namespace CoffeeCraft
             }
         }
 
-        // ── ① 预设剂量：等比搬运、CC_DOSE 记浆 ─────────────────────
+        // ── ① 预设剂量：等比搬运、标签与名称 ───────────────────────
         private static void PresetCase()
         {
             if (!started)
@@ -213,9 +213,9 @@ namespace CoffeeCraft
                 "dose moved " + Text.Decimal1(pulp) + " ml pulp (expected 9.0), source left "
                 + Text.Decimal1(left) + " ml (expected 40.0)");
             Check("case preset tag", Tags.GetInt(target, Tags.Grind) == Grind
-                && Math.Abs(Tags.GetFloat(target, Tags.Dose) - 9f) < 0.15f,
+                && GeneralHelper.HasCustomName(target),
                 "CC_GRIND=" + Tags.GetInt(target, Tags.Grind)
-                + " CC_DOSE=" + Text.Decimal1(Tags.GetFloat(target, Tags.Dose)));
+                + " name=" + (GeneralHelper.GetCustomName(target) ?? "-"));
             Check("case preset power", Math.Abs((energyBefore - Energy()) - Balance.PowerGrind) < 1,
                 "drew " + Text.Decimal1(energyBefore - Energy()) + " (expected " + Balance.PowerGrind + ")");
             Next();
@@ -260,7 +260,7 @@ namespace CoffeeCraft
             {
                 started = true;
                 timer = 0f;
-                // 上一炉（short）在右瓶里留了 6.0 ml 浆、CC_GRIND=5、CC_DOSE=6.0。
+                // 上一炉（short）在右瓶里留了 6.0 ml 浆、CC_GRIND=5。
                 FillSource(Liquids.Light, 10f, 10f);      // 50 % 浓度
                 run.OnGrindChanged(8);                    // 故意换一档，看标签到底记哪一次
                 run.NudgeDose(2.0f - run.DoseSeconds);    // 2.00 s = 10 ml 内容物 = 5 ml 浆
@@ -279,11 +279,10 @@ namespace CoffeeCraft
                 return;
             }
             float pulp = Liquids.Ml(Liquids.PulpAmount(target));
-            float dose = Tags.GetFloat(target, Tags.Dose);
             int level = Tags.GetInt(target, Tags.Grind);
-            Check("case topup", Math.Abs(pulp - 11f) < 0.05f && Math.Abs(dose - 5f) < 0.05f && level == 8,
-                "target pulp=" + Text.Decimal1(pulp) + " ml (expected 11.0), CC_DOSE="
-                + Text.Decimal1(dose) + " (expected 5.0 = 最近一次), CC_GRIND=" + level + " (expected 8)");
+            Check("case topup", Math.Abs(pulp - 11f) < 0.05f && level == 8,
+                "target pulp=" + Text.Decimal1(pulp) + " ml (expected 11.0), CC_GRIND="
+                + level + " (expected 8), name=" + (GeneralHelper.GetCustomName(target) ?? "-"));
             run.OnGrindChanged(Grind);                    // 后续用例按 5 档继续
             Next();
         }
@@ -413,7 +412,7 @@ namespace CoffeeCraft
             float content = Liquids.Ml(run.MovedContent);
             float share = content > 0f ? pulp / content : 0f;
             Check("case continuous stop", pulp > 1f && Math.Abs(share - 0.6f) < 0.02f,
-                "CC_DOSE=" + Text.Decimal1(pulp) + " ml, share=" + Text.Decimal2(share)
+                "pulp=" + Text.Decimal1(pulp) + " ml, share=" + Text.Decimal2(share)
                 + " (expected 0.60)");
             Check("case continuous tag", Tags.GetInt(target, Tags.Grind) == Grind,
                 "CC_GRIND=" + Tags.GetInt(target, Tags.Grind));

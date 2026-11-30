@@ -108,7 +108,7 @@ Liquid.LiquidDict = Liquid.InitLiquidDict();  // public static，重建字典
 | 机器窗口/面板 | `MachineHelper.CreateMachineryWindow / Panel / PowerPanel / SetupBatterySlot / GetBodyStorage` | `MachineHelper.SetupBatterySlot`–`GetBatterySlot` |
 | 面板控件 | `MachineryStack` / `MachineryText` / `MachinerySlider` / `MachineryProgressBar` / `MachineryButton` / `IndicatorElement` | 同名类 |
 | 音效 | `Sounds/*.wav` → `ModHelper.PlaySound(modId, key)` | `ModLoader.LoadSoundsCoroutine`、`ModHelper.PlaySound` |
-| 物品标签 | `ModifyTag` / `GetTagReadonly`（`CC_GRIND`/`CC_DOSE`/`CC_QUALITY`/`CC_ROAST`） | 通用 |
+| 物品标签 | `ModifyTag` / `GetTagReadonly`（`CC_GRIND`/`CC_QUALITY`/`CC_ROAST`） | 通用 |
 | 新增液体 | 见 §2 | `Liquid`、ChemX `3836660755` 的 `LiquidRegistry` |
 | 顾客/定价 | `StoreClient.buyPriceModifier`、`OnItemSold`，派系 `FACTION_UPPER_LEVEL`/`FACTION_LOWER_LEVEL` | `StoreClient` |
 | 生豆改色 | Harmony postfix `HydroponicDirectory.CoffeeBean` → `SetSpriteAndShapeFromMod` | 本仓库既有做法 |
@@ -190,7 +190,7 @@ ModHook.OnCreateTooltipLate;
 | 目标 | 时机 | 干什么 | 在哪定义 |
 |---|---|---|---|
 | `HydroponicDirectory.CoffeeBean` | postfix | 把豆的贴图换成 `cc_bean_green` | §7 最后一行 |
-| `WaterHelper.TransferLiquid` | postfix | 倒进另一个瓶子 → 两端清 `CC_GRIND`/`CC_DOSE`/`CC_ROAST` | G§5.5 |
+| `WaterHelper.TransferLiquid` | postfix | 倒进另一个瓶子 → 两端清 `CC_GRIND`/`CC_ROAST` 与自定义名称 | G§5.5 |
 | `WaterHelper.EmptyContainer` | postfix | 倒空 → 清同一批标签 | G§5.5 |
 
 > 三处都不改原版逻辑，只挂回调；其余功能走官方 API，不改原版类。

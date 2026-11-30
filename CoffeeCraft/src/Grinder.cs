@@ -9,11 +9,11 @@ namespace CoffeeCraft
     ///
     /// 一句话：左边原料瓶、右边空瓶，玩家挑**研磨度**（1–10）和**剂量**（0.00–11.00 s），
     /// 按「研磨」后按 5 ml 内容物/秒**整瓶等比**搬一段进右瓶，结束时往右瓶写两个标签
-    /// `CC_GRIND` / `CC_DOSE`（G§5.1）。
+    /// `CC_GRIND` 与自定义名称（G§5.1）。
     ///
     /// 五处容易写错的：
     /// * **它是唯一不换液体的机器**：磨完液体种类不变，只多两个标签；
-    /// * **搬的是内容物，记的是浆**：`d = 内容物 × share`（G§4.2.1），`CC_DOSE` 记浆量；
+    /// * **搬的是内容物，记的是研磨度**：`d = 内容物 × share`（G§4.2.1），`CC_GRIND` 记档位；
     /// * **等比**：浆走多少，水 / 脂肪 / 蛋白 / 咖啡因 / 杂质按同一比例一起走（G§4.2.1）；
     /// * **两种失败要分开**：料的问题（没瓶 / 空瓶 / 不是浆 / 混了两种）→ 按钮照亮，按下去**空转 1.5 s**；
     ///   机器没准备好（右槽不空 / 没电 / 剂量 0）→ 按钮锁死 + 悬停说明（G§3.4 / G§7.3）；
@@ -545,7 +545,7 @@ namespace CoffeeCraft
             /// 右槽**满了** / 没电 / 剂量 0。料的问题**不在这里**，走 <see cref="IdleReason"/>。
             ///
             /// 右槽**不要求是空瓶**（2026-11-30 玩家定）：可以往已经磨过的瓶里接着磨，
-            /// `CC_DOSE` 累加、`CC_GRIND` 记这一次的档位（K-80）。只有真装不下（剩余容量 0）才锁。
+            /// 标签只记这一次的档位（K-80）。只有真装不下（剩余容量 0）才锁。
             /// </summary>
             internal string Problem()
             {
@@ -899,6 +899,43 @@ namespace CoffeeCraft
                 Refresh();
             }
 
+            /// <summary>
+            /// 把「浅烘咖啡浆 · 研磨 3」写进原版自定义名称（CUSTOM_NAME_TAG），
+            /// 玩家在物品栏、工具提示、容器标题里都能直接看到（和 Scanner Auto-Name 同一条通道）。
+            /// 混了两种浆时不写：名字只能描述其中一种，反而误导。
+            /// </summary>
+            private static void SetPulpName(GameItem bottle, int grind)
+            {
+                int level = Liquids.RoastLevelOf(bottle);
+                if (level < 0)
+                {
+                    ClearAutoName(bottle);
+                    return;
+                }
+                Liquid liquid;
+                string pulpName = Liquid.LiquidDict.TryGetValue(Liquids.RoastIds[level], out liquid)
+                    && liquid != null && !string.IsNullOrEmpty(liquid.displayName)
+                    ? liquid.displayName
+                    : Liquids.RoastIds[level];
+                GeneralHelper.SetCustomName(bottle, Text.Get("cc.name.pulp", pulpName, grind));
+                Tags.SetInt(bottle, Tags.AutoName, 1);
+            }
+
+            /// <summary>只清研磨机自己起的名字；玩家用蓝色标签机起的名字不动。</summary>
+            private static void ClearAutoName(GameItem bottle)
+            {
+                if (bottle == null || !Tags.IsOn(bottle, Tags.AutoName))
+                {
+                    return;
+                }
+                GeneralHelper.RemoveCustomName(bottle);
+                bottle.ModifyTag(Tags.AutoName, state =>
+                {
+                    state.Reset();
+                    state.Disable();
+                });
+            }
+
             private void Finish(string reason)
             {
                 Tick.Remove(Step);
@@ -912,11 +949,11 @@ namespace CoffeeCraft
 
                 if (right != null && movedPulp > 0)
                 {
-                    // 可以往磨过的瓶里接着磨：两个标签都只记**最近一次**（K-80）。
-                    // 剂量不累加——G§5.2 里 `CC_DOSE` 早就不是评分输入了（咖啡机按实际取料量算分），
-                    // 所以「这瓶最后一次磨的是什么」比「磨过几次加起来多少」更有用。
+                    // 可以往磨过的瓶里接着磨：标签只记**最近一次**（K-80）。
+                    // 浆量不写标签——瓶里实际的浆量随时可读，咖啡机也按实际取料算分；
+                    // 玩家要看的「研磨几档」写进原版自定义名称，物品栏和提示框里直接可见。
                     Tags.SetInt(right, Tags.Grind, grind);
-                    Tags.SetFloat(right, Tags.Dose, Liquids.Ml(movedPulp));
+                    SetPulpName(right, grind);
                 }
                 try
                 {

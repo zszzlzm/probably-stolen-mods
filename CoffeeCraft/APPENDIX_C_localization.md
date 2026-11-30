@@ -147,6 +147,7 @@
 | `cc.panel.roaster.heat_value` | {0} 档 · {1} | Level {0} · {1} |
 | `cc.panel.roaster.heat_cap` | 上限 {0} 档 | Max {0} levels |
 | `cc.panel.roaster.progress` | 进度 | Progress |
+| `cc.name.pulp` | {0} · 研磨 {1} | {0} · Grind {1} |
 | `cc.panel.progress_label` | {0} / {1} s | {0} / {1} s |
 | `cc.panel.roaster.remain` | 剩余 | Left |
 | `cc.panel.roaster.phase_dehydrate` | 脱水 | Drying |
@@ -369,7 +370,7 @@
 | 键 | 用途 |
 |---|---|
 | `CC_GRIND` | 研磨度 |
-| `CC_DOSE` | 浆量 |
+| `CC_AUTO_NAME` | 自动名称标记（内部） |
 | `CC_QUALITY` | 评分（0–100） |
 | `CC_ROAST` | 烘焙档（区域加价用） |
 
