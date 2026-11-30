@@ -70,6 +70,8 @@ namespace CoffeeCraft
         private static void OnGameLoadedEarly()
         {
             Liquids.Register();
+            // 顺序不能反：Register 会重建 LiquidDict，颜色必须在它之后写。
+            LiquidRecolor.Apply();
             Tick.Ensure();
         }
 
