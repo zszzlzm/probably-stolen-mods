@@ -30,6 +30,12 @@ namespace CoffeeCraft
         private static readonly Color NormalColor = MachineryStyle.BODY_TEXT;
         private static readonly Color WarnColor = MachineryStyle.PROGRESS_FILL_WARNING;
 
+        /// <summary>
+        /// 逐相取整的容差（内部单位，0.02 ml）。每相最多丢 1 个内部单位，一瓶十来相也远小于这个数；
+        /// 比它也大的缺口只可能是「原料真的不够」。用来判断「搬够了」和「是不是被截断」。
+        /// </summary>
+        private const int RoundTolerance = 20;
+
         /// <summary>机器实例 → 这一台的状态。</summary>
         private static readonly Dictionary<GameItem, GrindRun> runs = new Dictionary<GameItem, GrindRun>();
 
@@ -790,9 +796,14 @@ namespace CoffeeCraft
                     }
                 }
 
-                if (movedContent >= contentTarget)
+                // 结束条件（G§3.2 / G§4.4）：
+                // ① 预设模式**以时间为准**——剂量是时间定死的（`dose × 5`），不能靠「搬够了」：
+                //    逐相取整时每相最多丢 1 个内部单位，累计量会永远差 0.001~0.007 ml，永远等不到相等。
+                // ② 任何模式：搬够了（原料见底 / 瓶子装满），留 `RoundTolerance` 的取整余量。
+                bool timeUp = !continuous && elapsed >= doseSeconds;
+                if (timeUp || movedContent >= contentTarget - RoundTolerance)
                 {
-                    Finish("target");
+                    Finish(timeUp ? "time" : "target");
                 }
             }
 
@@ -893,7 +904,7 @@ namespace CoffeeCraft
                 loopStarted = false;
                 audio.Stop();
 
-                bool truncated = !continuous && movedContent + 2 < plannedUnits;
+                bool truncated = !continuous && plannedUnits - movedContent > RoundTolerance;
                 GameItem right = target.childItem;
 
                 if (right != null && movedPulp > 0)

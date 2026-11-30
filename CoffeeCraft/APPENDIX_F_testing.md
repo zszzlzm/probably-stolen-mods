@@ -191,6 +191,10 @@ case zero dose ok     dose=0.00 Problem()=剂量为 0
 case continuous ok     on=True (module count=1)
 case continuous runs ok     moved 6.1 ml content in 1.22 s (expected about 6.0)
 case continuous stop ok     CC_DOSE=3.6 ml, share=0.60 (expected 0.60)
+case odd    ok     source=cc_medium 100 + water 23.8 (123.8 ml), dose=4.90 s
+case odd    ok     moved 19.8 ml pulp (expected 19.79), stopped in 4.91 s
+case cont-empty ok     source=cc_light 3 + water 2 (5 ml), continuous on
+case cont-empty ok     moved 3.0 ml pulp (expected 3.0), source left 0.0 ml
 RESULT       PASS
 ```
 
@@ -204,6 +208,10 @@ RESULT       PASS
 
 `case short` 若报 `moved 6.0` 但 `source left` 不是 0，说明「搬到底即停」的条件没写；
 `case continuous stop` 的 `share` 若不是 0.60，说明连续模式的等比搬运被写成了「只搬浆」。
+
+`case odd` 是**回归用例**：100 : 23.8 这种除不尽的组合，逐相取整后累计量永远差几个 0.001 ml。
+它的 `stopped in 4.9x s` 就是断言——**要是这一行等不到，研磨机会一直转**（K-79）。
+`case cont-empty` 验的是连续模式自己会在原料见底时停（同一套容差）。
 
 ---
 

@@ -13,7 +13,9 @@ namespace CoffeeCraft
     /// * **三种截断**（G§4.4）：原料不足时只搬剩的，并提示「仅可搬出」；
     /// * **空转**（G§3.4）：料不对时真转 1.50 s、**不扣电、不锁槽、不出浆**；
     /// * **连续研磨**（G§4.6）：1 个模块解锁，开着时不自停，按「停止」才结算；
-    /// * **两种锁按钮的理由**（G§3.4）：剂量 0 / 右槽不空 → `Problem()` 非空。
+    /// * **两种锁按钮的理由**（G§3.4）：剂量 0 / 右槽不空 → `Problem()` 非空；
+    /// * **预设模式按时间停**（回归）：成分除不尽时逐相取整会差几个 0.001 ml，
+    ///   结束条件必须看时间，不能看「搬够了」——否则机器一直转（2026-11-30 实测踩到）。
     ///
     /// 结果写进 ModData 文件夹的 <c>grindselftest.txt</c>。
     /// </summary>
@@ -156,6 +158,12 @@ namespace CoffeeCraft
                     break;
                 case 6:
                     ContinuousCase();
+                    break;
+                case 7:
+                    OddPresetCase();
+                    break;
+                case 8:
+                    ContinuousEmptyCase();
                     break;
                 default:
                     Tick.Remove(Watch);
@@ -383,6 +391,89 @@ namespace CoffeeCraft
                 + " (expected 0.60)");
             Check("case continuous tag", Tags.GetInt(target, Tags.Grind) == Grind,
                 "CC_GRIND=" + Tags.GetInt(target, Tags.Grind));
+            Next();
+        }
+
+        // ── ⑦ 不可整除的组合：预设模式必须按时间停（回归）───────────
+        // 逐相取整时每相最多丢 1 个内部单位，累计量永远差几个 0.001 ml——
+        // 如果结束条件写成「搬够了」，这一炉会一直转下去（2026-11-30 玩家实测踩到）。
+        private static void OddPresetCase()
+        {
+            if (!started)
+            {
+                started = true;
+                timer = 0f;
+                if (run.Continuous)
+                {
+                    run.ToggleContinuous();
+                }
+                FillSource(Liquids.Medium, 100f, 23.8f);
+                ClearTarget();
+                run.NudgeDose(4.9f - run.DoseSeconds);
+                Ok("case odd", "source=cc_medium 100 + water 23.8 (123.8 ml), dose="
+                    + Text.Decimal2(run.DoseSeconds) + " s");
+                run.Start();
+                if (!run.IsRunning)
+                {
+                    Fail("case odd: start refused");
+                    Next();
+                }
+                return;
+            }
+            if (run.IsRunning)
+            {
+                if (timer > 12f)
+                {
+                    Fail("case odd: still running after " + Text.Decimal2(timer)
+                        + " s（预设模式必须按剂量时间停）");
+                    run.Stop("selftest");
+                }
+                return;
+            }
+            // 期望：24.5 ml 内容物 × (100 / 123.8) = 19.79 ml 浆
+            float pulp = Liquids.Ml(Liquids.PulpAmount(target));
+            Check("case odd", Math.Abs(pulp - 19.79f) < 0.03f,
+                "moved " + Text.Decimal1(pulp) + " ml pulp (expected 19.79), stopped in "
+                + Text.Decimal2(timer) + " s");
+            Next();
+        }
+
+        // ── ⑧ 连续模式：原料见底要自己停 ───────────────────────────
+        private static void ContinuousEmptyCase()
+        {
+            if (!started)
+            {
+                started = true;
+                timer = 0f;
+                if (!run.Continuous)
+                {
+                    run.ToggleContinuous();
+                }
+                ClearTarget();
+                FillSource(Liquids.Light, 3f, 2f);
+                Ok("case cont-empty", "source=cc_light 3 + water 2 (5 ml), continuous on");
+                run.Start();
+                if (!run.IsRunning)
+                {
+                    Fail("case cont-empty: start refused");
+                    Next();
+                }
+                return;
+            }
+            if (run.IsRunning)
+            {
+                if (timer > 12f)
+                {
+                    Fail("case cont-empty: source 搬空了还在转");
+                    run.Stop("selftest");
+                }
+                return;
+            }
+            float pulp = Liquids.Ml(Liquids.PulpAmount(target));
+            float left = Liquids.Ml(Liquids.TotalAmount(source));
+            Check("case cont-empty", Math.Abs(pulp - 3f) < 0.03f && left <= 0.02f,
+                "moved " + Text.Decimal1(pulp) + " ml pulp (expected 3.0), source left "
+                + Text.Decimal1(left) + " ml");
             Next();
         }
 
