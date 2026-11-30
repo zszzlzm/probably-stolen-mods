@@ -767,9 +767,9 @@ M3 实现过程中发现正文表格里缺这几条（面板槽位标题、进�
 
 | 事实 | 依据 |
 |---|---|
-| `PaperBookData.chrome` 默认是空 list，`PaperJson.Normalize` 缺字段也只补空 list | `PaperBookData.cs:39` / `PaperJson.cs:52` |
-| 只有**代码建书**（`PaperUI.Create`）才会自动填 `PaperStarters.DefaultChrome`；**JSON 建书**（`PaperBookRegistry`）不会 | `PaperUI.cs:156` vs `PaperUI.cs:160` |
-| 翻页只能靠 `flip_left` / `flip_right` 这两个 chrome 按钮，没有手势翻页 | `PaperUI.cs:1114` |
+| `PaperBookData.chrome` 默认是空 list，`PaperJson.Normalize` 缺字段也只补空 list | `PaperBookData.chrome` 字段声明 / `PaperJson.Normalize` |
+| 只有**代码建书**（`PaperUI.Create`）才会自动填 `PaperStarters.DefaultChrome`；**JSON 建书**（`PaperBookRegistry`）不会 | `PaperUI.Create` vs `PaperUI.FromData` |
+| 翻页只能靠 `flip_left` / `flip_right` 这两个 chrome 按钮，没有手势翻页 | `PaperUI` 的 `flip_left` / `flip_right` 分支 |
 
 于是这本书一页控件都没有，卡在封面。补上 5 个元素（close / zoom / flip_left / flip_right / page_indicator），
 坐标按 `DefaultChrome(314×402, scale)` 复算——实测屏幕上的书页是 **628×804 px，正好 2.0 倍**，所以 `scale = 2`、`num = 0.5`。
