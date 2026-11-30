@@ -55,13 +55,14 @@ SRC = {
 # 两个文件，对应两种玩法（2026-12-01 玩家定）：
 #   grinder_run  —— 预设研磨：11.0 s 一次过、**不循环**，所以永远不会有回绕；
 #   grinder_loop —— 连续研磨：稳态循环，**开头不带起转**，磨多久都不会重放"启动"。
-# 稳态段只有 1.90-7.20 s（5.3 s），循环再长就必然把起转卷进来，所以取 4.40 s。
-LOOP_SECONDS = 4.40
+# 稳态段是 1.70-7.20 s（5.5 s）——这是「听不出循环」的硬上限，所以循环取 5.40 s
+# （+0.10 s 折接缝正好吃满），11.0 s 的预设版本因此只有两个 5.40 s，不再 2.5 圈。
+LOOP_SECONDS = 5.20
 RUN_SECONDS = 11.00             # = GrindMaxSeconds，预设模式一次过的长度
 XFADE_SECONDS = 0.10
-LOOP_START_HINT = 1.90          # 只在 1.90-7.20 s 这段里找最稳的一截
-LOOP_SEARCH_END = 7.20
-LOOP_MIN_START = 0.60           # 相对 region：即源里 2.50 s 起，彻底避开 1.3-1.7 s 的起转
+LOOP_START_HINT = 1.90          # 起转在 1.3-1.7 s，1.9 起才真正平稳
+LOOP_SEARCH_END = 7.30
+LOOP_MIN_START = 0.0            # 没有躲的余地了：整段稳态都用上
 LOOP_RMS_DBFS = -20.0
 
 START_SEG = (1.48, 0.40)        # 电机起转：跳过 1.36 s 那个开关声和随后的空隙
@@ -108,6 +109,23 @@ def biquad(x, sr, kind, fc, q=0.707):
         x2, x1 = x1, v
         y2, y1 = y1, out
         y[i] = out
+    return y
+
+
+def level(x, sr, win_s=0.50, max_boost_db=12.0):
+    """把缓慢的响度漂移压平。
+
+    录音是一口气磨完的：豆子越磨越少，音量一路掉（2-3 s 是 −17 dB，7 s 已经 −25.6 dB）。
+    直接拿它做循环，就是「越磨越小声、然后突然跳回最响」——2026-12-01 玩家听到的
+    「快速就是一个循环」就是这个。这里按 0.5 s 帧 RMS 算平滑包络，反着除回去，
+    **只改电平不改音色**；增益封顶 12 dB，免得把安静段连手机底噪一起放大。
+    """
+    n = max(3, int(win_s * sr))
+    env = np.sqrt(np.convolve(x ** 2, np.ones(n) / n, mode="same"))
+    floor = np.percentile(env, 50) * 10 ** (-max_boost_db / 20.0)
+    env = np.maximum(env, floor)
+    y = x / env
+    y *= np.sqrt((x ** 2).mean()) / (np.sqrt((y ** 2).mean()) + 1e-12)
     return y
 
 
@@ -182,8 +200,9 @@ def main():
 
     print("构建研磨机音效（源：refs/audio/grinder/）")
 
-    # --- 稳态循环（连续研磨用）：从 2.50 s 之后取，开头不带起转 ---
-    region = full[int(LOOP_START_HINT * sr):int(LOOP_SEARCH_END * sr)]
+    # --- 稳态循环（连续研磨用）：从 1.90 s 之后取，开头不带起转；先压平响度漂移 ---
+    flat = level(full, sr)
+    region = flat[int(LOOP_START_HINT * sr):int(LOOP_SEARCH_END * sr)]
     start = pick_loop_window(region[int(LOOP_MIN_START * sr):], sr, LOOP_SECONDS, XFADE_SECONDS)
     start += int(LOOP_MIN_START * sr)
     seg = region[start:start + int((LOOP_SECONDS + XFADE_SECONDS) * sr)]

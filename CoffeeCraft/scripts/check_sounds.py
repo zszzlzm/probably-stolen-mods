@@ -24,16 +24,16 @@ SEAM_MAX_PCT = 99.0
 
 # 名字 -> (毫秒, 峰值 dBFS, RMS dBFS)，None 表示这一项不检查
 EXPECT = {
-    "roaster_run":    (5000, -11.9, -28.0),
+    "roaster_run":    (7200, -11.4, -28.0),
     "crack1_a":       (105, -3.0, -27.0),
     "crack1_b":       (205, -3.0, -28.8),
     "crack1_c":       (298, -3.0, -26.9),
     "crack2_a":       (127, -6.0, -24.6),
     "crack2_b":       (274, -6.0, -26.0),
     "roast_done":     (750, -6.0, -18.7),
-    "grinder_start":  (400, -8.6, -23.2),
-    "grinder_run":    (11000, -6.1, -19.7),
-    "grinder_loop":   (4400, -6.1, -20.0),
+    "grinder_start":  (400, -10.4, -25.0),
+    "grinder_run":    (11000, -7.9, -20.0),
+    "grinder_loop":   (5200, -7.9, -20.0),
     "grinder_done":   (550, -4.0, -22.9),
     "grinder_puff":   (280, -9.0, -27.5),
     "grinder_empty":  (1500, -14.0, -29.4),

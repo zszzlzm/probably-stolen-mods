@@ -25,12 +25,11 @@ HERE = pathlib.Path(__file__).resolve().parents[1]
 SRC = HERE / "refs" / "audio" / "roast_recording.wav"
 OUT = HERE / "mod" / "Sounds" / "roaster_run.wav"
 
-LOOP_SECONDS = 5.0
+# 2026-12-01 玩家定：**尽量少改、尽量多用原始素材**——滚筒有挡板，5-7 秒一轮本来就是
+# 真实节奏，不用怕循环。所以直接取整条录音，只折 0.15 s 接缝（源 7.36 s，7.20+0.15 正好）。
+LOOP_SECONDS = 7.20
 XFADE_SECONDS = 0.15
-# 起点下限：原版那段 2.00 s 在源里是 3.00-5.00 s（当时按抖动最低选的），5.00 s 的窗口
-# 从 1-2 s 起会把最"嘶"的那段也包进来，音色变亮、和原版不像。2.20 s 起能整段包住
-# 原来那 2 s，只往后补安静的 5.2-7.2 s；源只有 7.36 s，再往后就吃到"收工"了。
-SEARCH_MIN_SECONDS = 2.20
+SEARCH_MIN_SECONDS = 0.0        # 整条都用，没有挑的余地
 TARGET_RMS_DBFS = -28.0
 
 
