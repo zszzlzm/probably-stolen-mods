@@ -227,6 +227,7 @@ namespace CoffeeCraft
             private bool running;
             private bool idleOnly;
             private bool stopping;
+            private bool loopStarted;
             private float elapsed;
             private float gapLeft;
             private float nextRefresh;
@@ -728,6 +729,7 @@ namespace CoffeeCraft
                 running = true;
                 idleOnly = false;
                 stopping = false;
+                loopStarted = false;
                 elapsed = 0f;
                 gapLeft = 0f;
                 cupIndex++;
@@ -788,6 +790,13 @@ namespace CoffeeCraft
                 }
 
                 elapsed += dt;
+                // 起转音播完再接泵声（D§6.5 的 +0.27 s）。M3 落地时漏了这一句，
+                // 结果 brewer_run 一次都没响过，咖啡机只剩「咔」一声——2026-12-01 玩家发现。
+                if (!loopStarted && elapsed >= Balance.BrewLoopDelaySeconds)
+                {
+                    loopStarted = true;
+                    audio.StartLoop();
+                }
                 progress.SetValue(elapsed / Balance.BrewSeconds);
                 nextRefresh -= dt;
                 if (nextRefresh <= 0f)

@@ -90,6 +90,9 @@ namespace CoffeeCraft
         /// <summary>连续萃取的杯间间隔（B§3.8）。</summary>
         internal const float BrewGapSeconds = 0.6f;
 
+        /// <summary>起转音播多久之后接泵声（D§6.5）。</summary>
+        internal const float BrewLoopDelaySeconds = 0.27f;
+
         /// <summary>一批上限（= 输出格 4×4 的物理上限）。</summary>
         internal const int BrewMaxCups = 8;
 
