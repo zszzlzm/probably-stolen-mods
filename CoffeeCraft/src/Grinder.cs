@@ -26,6 +26,10 @@ namespace CoffeeCraft
         private const string SlotAtlas = "Items/water_container4";
         private const string SlotSprite = "xl";
 
+        /// <summary>状态行的两种颜色：常规用原版正文色，卡点用原版「警告」色（不新增色值）。</summary>
+        private static readonly Color NormalColor = MachineryStyle.BODY_TEXT;
+        private static readonly Color WarnColor = MachineryStyle.PROGRESS_FILL_WARNING;
+
         /// <summary>机器实例 → 这一台的状态。</summary>
         private static readonly Dictionary<GameItem, GrindRun> runs = new Dictionary<GameItem, GrindRun>();
 
@@ -245,8 +249,10 @@ namespace CoffeeCraft
             private bool loopStarted;
             private float nextRefresh;
             private string message;
+            private bool messageWarn;
 
             private string lastLine;
+            private bool lastLineWarn;
             private string lastDose;
 
             internal bool IsRunning => running;
@@ -441,7 +447,20 @@ namespace CoffeeCraft
                 string problem = Problem();
                 grindButton.SetDisabled(problem != null);
                 grindButton.SetDescription(problem);
-                SetLine(message ?? problem ?? "");
+                if (message != null)
+                {
+                    SetLine(message, messageWarn);
+                }
+                else if (problem != null)
+                {
+                    SetLine(problem, true);
+                }
+                else
+                {
+                    // 料不对时按钮照亮（要空转），但先把原因用警示色写在状态行上（G§3.4）。
+                    string idle = IdleReason();
+                    SetLine(idle ?? "", idle != null);
+                }
             }
 
             /// <summary>剂量那一行：「8.00 s → 40.00 ml（含浆 18.00 ml）」（G§7.2）。</summary>
@@ -500,14 +519,17 @@ namespace CoffeeCraft
                 return Liquids.PulpAmount(left) / (float)total;
             }
 
-            private void SetLine(string value)
+            /// <summary>状态行：剩余 / 已搬 / 结果 / 卡点。卡点用警示色（`MachineryText.SetColor`）。</summary>
+            private void SetLine(string value, bool warn = false)
             {
-                if (value == lastLine)
+                if (value == lastLine && warn == lastLineWarn)
                 {
                     return;
                 }
                 lastLine = value;
+                lastLineWarn = warn;
                 lineText.SetText(value);
+                lineText.SetColor(warn ? WarnColor : NormalColor);
             }
 
             // ── 判定 ───────────────────────────────────────────────────
@@ -595,6 +617,7 @@ namespace CoffeeCraft
                 if (problem != null)
                 {
                     message = problem;
+                    messageWarn = true;
                     Refresh();
                     CoffeeCraftMod.Log.Log("grinder refused: " + problem);
                     return;
@@ -621,6 +644,7 @@ namespace CoffeeCraft
                 if (!drawn)
                 {
                     message = Text.Get("cc.status.grinder.no_power", Balance.PowerGrind);
+                    messageWarn = true;
                     Refresh();
                     return;
                 }
@@ -640,6 +664,7 @@ namespace CoffeeCraft
                 CollectParts(left);
 
                 message = null;
+                messageWarn = false;
                 running = true;
                 idleOnly = false;
                 elapsed = 0f;
@@ -672,6 +697,7 @@ namespace CoffeeCraft
             private void StartIdle(string reason)
             {
                 message = reason;
+                messageWarn = true;
                 running = true;
                 idleOnly = true;
                 elapsed = 0f;
@@ -679,7 +705,7 @@ namespace CoffeeCraft
                 grindButton.SetText(Text.Get("cc.panel.grinder.stop_btn"));
                 grindButton.SetDisabled(true);
                 grindButton.SetDescription(null);
-                SetLine(reason);
+                SetLine(reason, true);
                 Tick.Add(Step);
                 audio.Empty();
                 CoffeeCraftMod.Log.Log("grind idle: " + reason);
@@ -895,15 +921,18 @@ namespace CoffeeCraft
                 if (movedPulp <= 0)
                 {
                     message = Text.Get("cc.status.grinder.short", Text.Decimal1(0f));
+                    messageWarn = true;
                 }
                 else if (truncated && reason != "stopped")
                 {
                     message = Text.Get("cc.status.grinder.short", Text.Decimal1(Liquids.Ml(movedContent)));
+                    messageWarn = true;
                 }
                 else
                 {
                     message = Text.Get("cc.status.grinder.done",
                         Text.Decimal1(Liquids.Ml(movedPulp)), grind);
+                    messageWarn = false;
                 }
 
                 audio.PlayDone();

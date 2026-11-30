@@ -136,6 +136,22 @@ Liquid.LiquidDict = Liquid.InitLiquidDict();  // public static，重建字典
 | `MachineryText.Status(label, value)` 自己拼冒号 | 传「剩余」得到「剩余: 0.00 s」 | 只能传标签，别自己加冒号 |
 | 面板**没有独立状态行** | `cc.status.roaster.*` 四个键得有地方显示 | 阶段文字那一行兼作状态行：烘焙中显示阶段，其余时候显示结果 / 卡点（`RoastRun.SetLine`） |
 
+### 8.2 颜色：文字有、按钮没有（M2 查证）
+
+| 控件 | 颜色 | 出处 |
+|---|---|---|
+| `MachineryText` | **有** `SetColor(Color)`，直接写 `textNode.text.color` | `MachineryText.SetColor` |
+| `CustomUIElement`（拾荒手记用的那套） | **有** `SetTextColor` / `SetImageColor` | 自绘窗口，不受面板风格约束 |
+| `MachineryButton` | **没有**：`ApplyState(Sprite, Color tint, Color textColor)` 是私有方法，状态切换时把文字色写死成 `MachineryStyle.BUTTON_TEXT`；`plate` / `textNode` 是私有 `readonly` 字段；`MachineryStyle.BUTTON_TEXT` 是 `public static readonly Color`（结构体，连赋值都不行） | `MachineryButton.ApplyState` |
+
+想做彩色按钮只有三条路，代价递增：
+
+1. **给状态行染色**（现在用的）：卡点用原版警示色 `MachineryStyle.PROGRESS_FILL_WARNING`，结果用 `BODY_TEXT`。零风险、不碰原版。
+2. **`SetFaceSprites`** 换自定义底板：能换按钮**底板**颜色，文字色还是深灰。
+3. **Harmony postfix `MachineryButton.ApplyState`**：postfix 里写 `___textNode.text.color`（私有字段按名字取），查一张「按钮 → 颜色」的静态表，查不到就不动。留给 M5 统一做面板配色（K-77）。
+
+**颜色一律复用 `MachineryStyle` 里的既有常量**，别自己写十六进制——那套色值已经和原版面板对齐了。
+
 **一个控件建了必须放进容器**（`MachineryStack` / 面板），否则它不排版也不显示——M0 的「化学模块 n / 4」就是这么消失过一次。
 
 **槽位序号是按面板顺序数出来的**（`MachineryPanelRow.GetStorage`），所以三台的排布都固定成：

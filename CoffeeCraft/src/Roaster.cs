@@ -23,6 +23,10 @@ namespace CoffeeCraft
         private const string SlotAtlas = "Items/water_container4";
         private const string SlotSprite = "xl";
 
+        /// <summary>状态行的两种颜色：常规用原版正文色，卡点用原版「警告」色（不新增色值）。</summary>
+        private static readonly Color NormalColor = MachineryStyle.BODY_TEXT;
+        private static readonly Color WarnColor = MachineryStyle.PROGRESS_FILL_WARNING;
+
         /// <summary>机器实例 → 这一炉的运行状态。</summary>
         private static readonly Dictionary<GameItem, RoastRun> runs = new Dictionary<GameItem, RoastRun>();
 
@@ -224,9 +228,13 @@ namespace CoffeeCraft
             /// <summary>上一次动作的结果（「完成：浅烘咖啡浆」）；不随槽位事件消失。</summary>
             private string message;
 
+            /// <summary>这条 message 是不是「卡点」（决定状态行的颜色）。</summary>
+            private bool messageWarn;
+
             // 每帧刷新的文字：内容没变就不重排
             private string lastRemain;
             private string lastLine;
+            private bool lastLineWarn;
 
             internal bool IsRunning => running;
 
@@ -353,7 +361,19 @@ namespace CoffeeCraft
                 start.SetDisabled(problem != null);
                 start.SetDescription(problem);
                 // 空着、没电两种卡点在面板上直接说清（K-73）；焦浆不拦，只先提一句。
-                SetLine(message ?? problem ?? Hint());
+                string hint = Hint();
+                if (message != null)
+                {
+                    SetLine(message, messageWarn);
+                }
+                else if (problem != null)
+                {
+                    SetLine(problem, true);
+                }
+                else
+                {
+                    SetLine(hint, hint.Length > 0);
+                }
             }
 
             /// <summary>现在按「开始」会卡在哪；null = 可以开始（R§3.1）。</summary>
@@ -394,6 +414,7 @@ namespace CoffeeCraft
                 if (problem != null)
                 {
                     message = problem;
+                    messageWarn = true;
                     RefreshStatic();
                     CoffeeCraftMod.Log.Log("roaster refused: " + problem);
                     return;
@@ -413,11 +434,13 @@ namespace CoffeeCraft
                 if (!drawn)
                 {
                     message = Text.Get("cc.tooltip.roaster.no_power", Balance.PowerRoast);
+                    messageWarn = true;
                     RefreshStatic();
                     return;
                 }
 
                 message = null;
+                messageWarn = false;
                 running = true;
                 elapsed = 0f;
                 total = Roaster.TotalFor(heat);
@@ -571,6 +594,7 @@ namespace CoffeeCraft
                 }
 
                 string outcome;
+                messageWarn = false;
                 if (level >= 0 && volume > 0)
                 {
                     string target = Liquids.RoastIds[level];
@@ -703,14 +727,17 @@ namespace CoffeeCraft
             }
 
             /// <summary>中间那一行：烘焙中是阶段名，其余时候是结果 / 卡点 / 空。</summary>
-            private void SetLine(string value)
+            /// <param name="warn">卡点用警示色（`MachineryText.SetColor`，A 项）；结果与阶段用常规色。</param>
+            private void SetLine(string value, bool warn = false)
             {
-                if (value == lastLine)
+                if (value == lastLine && warn == lastLineWarn)
                 {
                     return;
                 }
                 lastLine = value;
+                lastLineWarn = warn;
                 phaseText.SetText(value);
+                phaseText.SetColor(warn ? WarnColor : NormalColor);
             }
 
             private void ApplyPhaseLine()
