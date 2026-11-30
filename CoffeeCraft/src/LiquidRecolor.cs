@@ -1,3 +1,5 @@
+using HarmonyLib;
+
 namespace CoffeeCraft
 {
     /// <summary>
@@ -13,8 +15,9 @@ namespace CoffeeCraft
     ///
     /// 两个必须知道的后果：
     /// * 颜色不进存档，是渲染时从 <c>Liquid</c> 静态表读的，所以老存档的瓶子下一帧就变，不用迁移；
-    /// * <c>Liquid.GetColorBase</c> 把色相 60–170（绿）一律归 <c>dark</c> 瓶底，所以这两瓶的底图
-    ///   会从 <c>red</c> 变 <c>dark</c>——这是预期内的，原版微生物 / 氯也是绿 + dark。
+    /// * <c>Liquid.GetColorBase</c> 把色相 60–170（绿）一律归 <c>dark</c> 瓶底，所以豆糊那瓶的底图
+    ///   会从 <c>red</c> 变 <c>dark</c>——这是预期内的，原版微生物 / 氯也是绿 + dark；
+    ///   咖啡因例外：它是浅色，落在 dark 上会发灰，所以由 <see cref="CaffeineBasePatch"/> 特判成 <c>blue</c>。
     /// </summary>
     internal static class LiquidRecolor
     {
@@ -49,6 +52,52 @@ namespace CoffeeCraft
             }
 
             liquid.color = hex;
+        }
+
+        /// <summary>
+        /// 是不是咖啡因那管浅色。入参可能是 <c>#bcc591</c> 也可能是 <c>BCC591</c>（`ColorToHex` 的格式不保证），
+        /// 所以先去掉 <c>#</c> 再忽略大小写比较。
+        /// </summary>
+        internal static bool IsBeanHighlight(string hex)
+        {
+            if (string.IsNullOrEmpty(hex))
+            {
+                return false;
+            }
+
+            string value = hex.Trim();
+            if (value.StartsWith("#"))
+            {
+                value = value.Substring(1);
+            }
+
+            return string.Equals(value, BeanHighlight, System.StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    /// <summary>
+    /// 让**纯咖啡因**的瓶子用 <c>blue</c> 底图。
+    ///
+    /// 原版 <c>Liquid.GetColorBase</c> 只认 blue / red / dark 三档，绿色一律归 dark；而
+    /// `#BCC591` 这种浅色压在 dark 底图上会发灰。原版对纯白酒精就是这个处理——`ffffff` 特判成 blue。
+    /// 这里照抄同一招：**只改瓶底分类，不改色值**，tint 仍然是 `#BCC591`。
+    ///
+    /// 局限：入参是**瓶内混色后的平均色**，不是单个液体的颜色。所以
+    /// * 纯咖啡因 → 平均色就是 `bcc591` → 命中，走 blue；
+    /// * 兑水不影响（水没有 `color`，不参与加权平均），仍是 blue；
+    /// * 和别的有色液体混 → 平均色变了，退回 dark（和原版稀释酒精一样的行为）。
+    /// </summary>
+    [HarmonyPatch(typeof(Liquid), nameof(Liquid.GetColorBase))]
+    internal static class CaffeineBasePatch
+    {
+        private static void Postfix(string hexColor, ref string __result)
+        {
+            if (__result != "dark" || !LiquidRecolor.IsBeanHighlight(hexColor))
+            {
+                return;
+            }
+
+            __result = "blue";
         }
     }
 }

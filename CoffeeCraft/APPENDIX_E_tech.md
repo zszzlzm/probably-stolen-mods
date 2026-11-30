@@ -45,6 +45,9 @@ Liquid.LiquidDict = Liquid.InitLiquidDict();  // public static，重建字典
   里直接赋值即可（`Liquid` 的静态初始化早于模组加载，patch 静态构造来不及）。但**必须排在
   `LiquidDict` 重建之后**——`InitLiquidDict` 建的是同一批对象，顺序对了才不会被覆盖。
   当前改的是 `coffee_mush` 和 `caffeine`，见 `src/LiquidRecolor.cs` 与 D§3.1。
+- 咖啡因的**瓶底档位**另需一个 Harmony postfix：`Liquid.GetColorBase` 只认 blue/red/dark，浅色会被判成
+  dark 而发灰，所以 `CaffeineBasePatch` 在 postfix 里把「dark 且输入 = `bcc591`」改成 `blue`
+  （原版对纯白酒精的 `ffffff → blue` 是同一招）。
 - **幂等**：`Liquid.Liquids` 里已经有同 id 就跳过并打一行警告。重复注册会真的出事——
   `TransferLiquid` 是遍历 `Liquid.Liquids` 逐相搬运的，同一个液体出现两次就搬两遍。
 - `isEvaporative` **保持 false**：`boilingPoint` 只当数值字段填，不调 `SetBoilingPoint`（那会顺手把
