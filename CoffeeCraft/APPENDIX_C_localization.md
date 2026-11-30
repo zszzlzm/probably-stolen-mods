@@ -248,8 +248,8 @@
 | `cc.status.brewer.not_pulp` | 瓶内不是咖啡浆 | That is not coffee pulp |
 | `cc.status.brewer.too_little` | 浆不足一杯（至少 {0} ml） | Not enough pulp for a cup (needs {0} ml) |
 | `cc.status.brewer.half` | 仅 {0} ml，本杯为半份 | Only {0} ml — half a dose |
-| `cc.status.brewer.no_water` | 水槽为空 | No water |
-| `cc.status.brewer.not_water` | 水槽内须为水 | The water slot needs water |
+| `cc.status.brewer.no_water` | 水箱为空 | No water |
+| `cc.status.brewer.not_water` | 水箱内须为水 | The water slot needs water |
 | `cc.status.brewer.water_short` | 水仅余 {0} ml，本杯需 {1} ml | Only {0} ml of water left; this cup needs {1} ml |
 | `cc.status.brewer.water_thin` | 水量仅够萃出 {0} | Water only extracts {0} |
 | `cc.status.brewer.dirty` | 水质过低（{0} %） | Water quality too low ({0} %) |
@@ -332,7 +332,7 @@
 | `cc.tooltip.grinder.zero_dose` | 剂量为 0，请先设定时间 | Dose is zero; set a duration first |
 | `cc.tooltip.grinder.need_module` | 需要 {0} 个化学模块 | Needs {0} chem module |
 | `cc.tooltip.brewer.not_pulp` | 浆瓶内不是咖啡浆 | The pulp slot does not hold coffee pulp |
-| `cc.tooltip.brewer.not_water` | 水槽内须为水 | The water slot needs water |
+| `cc.tooltip.brewer.not_water` | 水箱内须为水 | The water slot needs water |
 | `cc.tooltip.brewer.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.tooltip.need_module` | 需要 {0} 个化学模块 | Requires {0} chemistry module(s) |
 
@@ -594,7 +594,7 @@ M3 实现过程中发现正文表格里缺这几条（面板槽位标题、进�
 | 键 | zh | en |
 |---|---|---|
 | `cc.panel.brewer.pulp_slot` | 浆瓶 | Pulp |
-| `cc.panel.brewer.water_slot` | 水槽 | Water |
+| `cc.panel.brewer.water_slot` | 水箱 | Water |
 | `cc.panel.brewer.output` | 输出 | Output |
 | `cc.panel.brewer.progress` | 进度 | Progress |
 | `cc.panel.brewer.grind` | {0} · 研磨 {1} | {0} · grind {1} |

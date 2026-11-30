@@ -7,7 +7,7 @@ namespace CoffeeCraft
     /// <summary>
     /// 咖啡机 `cc_brewer`（B§1–§7）。
     ///
-    /// 一句话：左边浆瓶、中间水槽，玩家用两根滑条定**一杯多大**（剂量）和**一杯多淡**（水量），
+    /// 一句话：左边浆瓶、中间水箱，玩家用两根滑条定**一杯多大**（剂量）和**一杯多淡**（水量），
     /// 按「萃取」后机器把浆按比例舀出一份、加 `W` ml 水，2.50 s 后压出一件 `cc_coffee`。
     ///
     /// 四条容易写错的：
@@ -41,7 +41,7 @@ namespace CoffeeCraft
             return runs.TryGetValue(machine, out run) ? run : null;
         }
 
-        /// <summary>物品工厂（B§2）。槽位顺序 0 电池 / 1 模块 / 2 浆瓶 / 3 水槽 / 4 输出。</summary>
+        /// <summary>物品工厂（B§2）。槽位顺序 0 电池 / 1 模块 / 2 浆瓶 / 3 水箱 / 4 输出。</summary>
         internal static GameItem Create()
         {
             GameSlotInventory battery = new GameSlotInventory();
@@ -333,7 +333,7 @@ namespace CoffeeCraft
                 Refresh();
             }
 
-            /// <summary>往水槽里放水：水质不达标就弹原版的单按钮窗（B§7.2）。</summary>
+            /// <summary>往水箱里放水：水质不达标就弹原版的单按钮窗（B§7.2）。</summary>
             internal void OnWaterSlotChanged()
             {
                 GameItem bottle = waterSlot.childItem;
