@@ -756,7 +756,7 @@ namespace CoffeeCraft
                 if (!loopStarted && elapsed >= Balance.GrindLoopDelaySeconds)
                 {
                     loopStarted = true;
-                    audio.StartLoop();
+                    audio.StartLoop(continuous);
                 }
 
                 int goal = (int)(elapsed * Balance.GrindMlPerSecond * 1000f);

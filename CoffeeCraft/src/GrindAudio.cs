@@ -23,7 +23,10 @@ namespace CoffeeCraft
         private const float VolumeEmpty = 0.65f;
 
         private const string StartKey = "grinder_start";
-        private const string LoopKey = "grinder_run";
+        // 预设与连续两个文件（K-100）：预设那 11.0 s 一次过、不循环；连续那 4.40 s 是
+        // 不带起转的稳态，loop = true 磨多久都不重放"启动"。
+        private const string RunKey = "grinder_run";
+        private const string LoopKey = "grinder_loop";
         private const string DoneKey = "grinder_done";
         private const string PuffKey = "grinder_puff";
         private const string EmptyKey = "grinder_empty";
@@ -43,19 +46,23 @@ namespace CoffeeCraft
             PlayOnce(start, StartKey, VolumeStart, pitch);
         }
 
-        internal void StartLoop()
+        /// <summary>
+        /// 接上底噪。<paramref name="continuous"/> = 连续研磨：用 4.40 s 的稳态循环；
+        /// 预设研磨用 11.0 s 的一次过版本（= <c>GrindMaxSeconds</c>），所以永远不会有回绕。
+        /// </summary>
+        internal void StartLoop(bool continuous)
         {
             if (loop == null)
             {
                 return;
             }
-            AudioClip clip = Clip(LoopKey);
+            AudioClip clip = Clip(continuous ? LoopKey : RunKey);
             if (clip == null)
             {
                 return;
             }
             loop.clip = clip;
-            loop.loop = true;
+            loop.loop = continuous;
             loop.volume = VolumeLoop;
             loop.pitch = start == null ? 1f : start.pitch;
             if (!loop.isPlaying)

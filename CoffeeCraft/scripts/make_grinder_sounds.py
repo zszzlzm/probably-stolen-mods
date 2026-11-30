@@ -52,12 +52,16 @@ SRC = {
     "idle2": "空载启动2.m4a",
 }
 
-# 2.20 s：11.0 s 的最长一次研磨正好 5 圈（0.50 s 那版是 22 圈，听得出周期）。
-# 再长就超过「1.90-7.20 s 稳态段」的长度了——这一段只有 5.3 s。
-LOOP_SECONDS = 2.20
+# 两个文件，对应两种玩法（2026-12-01 玩家定）：
+#   grinder_run  —— 预设研磨：11.0 s 一次过、**不循环**，所以永远不会有回绕；
+#   grinder_loop —— 连续研磨：稳态循环，**开头不带起转**，磨多久都不会重放"启动"。
+# 稳态段只有 1.90-7.20 s（5.3 s），循环再长就必然把起转卷进来，所以取 4.40 s。
+LOOP_SECONDS = 4.40
+RUN_SECONDS = 11.00             # = GrindMaxSeconds，预设模式一次过的长度
 XFADE_SECONDS = 0.10
 LOOP_START_HINT = 1.90          # 只在 1.90-7.20 s 这段里找最稳的一截
 LOOP_SEARCH_END = 7.20
+LOOP_MIN_START = 0.60           # 相对 region：即源里 2.50 s 起，彻底避开 1.3-1.7 s 的起转
 LOOP_RMS_DBFS = -20.0
 
 START_SEG = (1.48, 0.40)        # 电机起转：跳过 1.36 s 那个开关声和随后的空隙
@@ -178,25 +182,31 @@ def main():
 
     print("构建研磨机音效（源：refs/audio/grinder/）")
 
-    # --- 循环：只在研磨段里找最稳的 0.60 s，折 0.10 s 接缝 ---
+    # --- 稳态循环（连续研磨用）：从 2.50 s 之后取，开头不带起转 ---
     region = full[int(LOOP_START_HINT * sr):int(LOOP_SEARCH_END * sr)]
-    start = pick_loop_window(region, sr, LOOP_SECONDS, XFADE_SECONDS)
+    start = pick_loop_window(region[int(LOOP_MIN_START * sr):], sr, LOOP_SECONDS, XFADE_SECONDS)
+    start += int(LOOP_MIN_START * sr)
     seg = region[start:start + int((LOOP_SECONDS + XFADE_SECONDS) * sr)]
     loop = seam_crossfade(seg, sr, XFADE_SECONDS)
     gain = 10 ** (LOOP_RMS_DBFS / 20) / (np.sqrt((loop ** 2).mean()) + 1e-12)
     loop = loop * gain
-    print("  循环取自 %.2f s（抖动够稳，且回绕处最连续）" % (LOOP_START_HINT + start / sr))
-    write("grinder_run.wav", loop, sr)
+    print("  稳态循环取自 %.2f s（不带起转，回绕处最连续）" % (LOOP_START_HINT + start / sr))
+    write("grinder_loop.wav", loop, sr)
+
+    # --- 预设模式一次过：同一段铺满 11.0 s，播放时 loop = false，所以没有回绕 ---
+    times = int(np.ceil(RUN_SECONDS * sr / float(len(loop))))
+    run = np.tile(loop, times)[:int(RUN_SECONDS * sr)]
+    write("grinder_run.wav", run, sr)
 
     # --- 起转：同一只麦克风，跟循环同一个增益，接上去不会跳电平 ---
     a = int(START_SEG[0] * sr)
-    start = full[a:a + int(START_SEG[1] * sr)] * gain
+    st = full[a:a + int(START_SEG[1] * sr)] * gain
     # 起转段末尾还没到稳态：整段再提一点，让"交给循环"那一刻电平跟循环开头对齐
-    tail = start[-int(0.12 * sr):]
+    tail = st[-int(0.12 * sr):]
     head_ref = loop[:int(0.12 * sr)]
-    start = start * (np.sqrt((head_ref ** 2).mean()) / (np.sqrt((tail ** 2).mean()) + 1e-12))
-    start = fade(start, sr, 0.0, 0.03)
-    write("grinder_start.wav", start, sr)
+    st = st * (np.sqrt((head_ref ** 2).mean()) / (np.sqrt((tail ** 2).mean()) + 1e-12))
+    st = fade(st, sr, 0.0, 0.03)
+    write("grinder_start.wav", st, sr)
 
     # --- 出粉杯"叮" ---
     src, t0, dur = DING_SEG

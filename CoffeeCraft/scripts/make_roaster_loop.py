@@ -27,6 +27,10 @@ OUT = HERE / "mod" / "Sounds" / "roaster_run.wav"
 
 LOOP_SECONDS = 5.0
 XFADE_SECONDS = 0.15
+# 起点下限：原版那段 2.00 s 在源里是 3.00-5.00 s（当时按抖动最低选的），5.00 s 的窗口
+# 从 1-2 s 起会把最"嘶"的那段也包进来，音色变亮、和原版不像。2.20 s 起能整段包住
+# 原来那 2 s，只往后补安静的 5.2-7.2 s；源只有 7.36 s，再往后就吃到"收工"了。
+SEARCH_MIN_SECONDS = 2.20
 TARGET_RMS_DBFS = -28.0
 
 
@@ -99,7 +103,8 @@ def main():
     for _ in range(3):                      # 36 dB/oct, to kill the phone wind hiss
         x = biquad(x, sr, "lowpass", 4500.0)
 
-    start = pick_loop_window(x, sr, LOOP_SECONDS, XFADE_SECONDS)
+    start = pick_loop_window(x[int(SEARCH_MIN_SECONDS * sr):], sr, LOOP_SECONDS, XFADE_SECONDS)
+    start += int(SEARCH_MIN_SECONDS * sr)
     seg = x[start:start + int((LOOP_SECONDS + XFADE_SECONDS) * sr)]
     print("  循环取自 %.2f s（抖动够稳，且回绕处最连续）" % (start / sr))
     seg = seam_crossfade(seg, sr, XFADE_SECONDS)

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""核对 mod/Sounds 里 15 个音效：格式、时长、峰值、RMS、循环接缝。
+"""核对 mod/Sounds 里 16 个音效：格式、时长、峰值、RMS、循环接缝。
 
 只读，不改任何文件；有一项不对就以非零退出。
 表里的期望值就是 APPENDIX_D_art_audio.md §5 那张表。
@@ -24,15 +24,16 @@ SEAM_MAX_PCT = 99.0
 
 # 名字 -> (毫秒, 峰值 dBFS, RMS dBFS)，None 表示这一项不检查
 EXPECT = {
-    "roaster_run":    (5000, -11.7, -28.0),
+    "roaster_run":    (5000, -11.9, -28.0),
     "crack1_a":       (105, -3.0, -27.0),
     "crack1_b":       (205, -3.0, -28.8),
     "crack1_c":       (298, -3.0, -26.9),
     "crack2_a":       (127, -6.0, -24.6),
     "crack2_b":       (274, -6.0, -26.0),
     "roast_done":     (750, -6.0, -18.7),
-    "grinder_start":  (400, -11.3, -25.8),
-    "grinder_run":    (2200, -7.4, -20.0),
+    "grinder_start":  (400, -8.6, -23.2),
+    "grinder_run":    (11000, -6.1, -19.7),
+    "grinder_loop":   (4400, -6.1, -20.0),
     "grinder_done":   (550, -4.0, -22.9),
     "grinder_puff":   (280, -9.0, -27.5),
     "grinder_empty":  (1500, -14.0, -29.4),
@@ -41,7 +42,7 @@ EXPECT = {
     "brewer_empty":   (2500, -14.0, -24.9),
 }
 
-LOOPS = ("roaster_run", "grinder_run", "brewer_run")
+LOOPS = ("roaster_run", "grinder_loop", "brewer_run")
 
 
 def read(path):
@@ -102,15 +103,15 @@ def main():
 
     for key in sorted(set(EXPECT) - seen):
         errs.append("%s.wav 缺失" % key)
-    if len(seen) != 15:
-        errs.append("文件数 %d ≠ 15" % len(seen))
+    if len(seen) != 16:
+        errs.append("文件数 %d ≠ 16" % len(seen))
 
     print()
     if errs:
         for e in errs:
             print("FAIL", e)
         return 1
-    print("15/15 全部通过（%d 字节）" % sum(
+    print("16/16 全部通过（%d 字节）" % sum(
         os.path.getsize(os.path.join(SND, k + ".wav")) for k in EXPECT))
     return 0
 
