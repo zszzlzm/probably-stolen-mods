@@ -64,6 +64,28 @@
       ]
     },
     {
+      "name": "grade",
+      "elements": [
+        { "type": "text", "loc": "cc.manual.grade.1", "style": "title", "x": 26, "y": 34, "w": 262, "h": 24 },
+        { "type": "text", "loc": "cc.manual.grade.2", "style": "body", "x": 30, "y": 66, "w": 254, "h": 32 },
+        { "type": "text", "loc": "cc.manual.grade.3", "style": "body", "x": 30, "y": 106, "w": 254, "h": 24 },
+        { "type": "text", "loc": "cc.manual.grade.4", "style": "body", "x": 30, "y": 134, "w": 254, "h": 24 },
+        { "type": "text", "loc": "cc.manual.grade.5", "style": "body", "x": 30, "y": 162, "w": 254, "h": 24 },
+        { "type": "text", "loc": "cc.manual.grade.6", "style": "body", "x": 30, "y": 190, "w": 254, "h": 24 },
+        { "type": "text", "loc": "cc.manual.grade.7", "style": "body", "x": 30, "y": 218, "w": 254, "h": 24 },
+        { "type": "text", "loc": "cc.manual.grade.8", "style": "body", "x": 30, "y": 246, "w": 254, "h": 24 }
+      ]
+    },
+    {
+      "name": "region",
+      "elements": [
+        { "type": "text", "loc": "cc.manual.grade.9", "style": "title", "x": 26, "y": 34, "w": 262, "h": 24 },
+        { "type": "text", "loc": "cc.manual.grade.10", "style": "body", "x": 30, "y": 66, "w": 254, "h": 44 },
+        { "type": "text", "loc": "cc.manual.grade.11", "style": "body", "x": 30, "y": 118, "w": 254, "h": 44 },
+        { "type": "text", "loc": "cc.manual.grade.12", "style": "body", "x": 30, "y": 170, "w": 254, "h": 44 }
+      ]
+    },
+    {
       "name": "notes",
       "elements": [
         { "type": "text", "loc": "cc.manual.chain.1", "style": "title", "x": 26, "y": 36, "w": 262, "h": 26 },

@@ -69,7 +69,7 @@
 | 物品 | `cc.item.cc_coffee.name` / `.desc` / `.flavor` | 二 × 三 |
 | 面板字段 | `cc.panel.brewer.dose` … | 四十五 |
 | 状态与错误 | `cc.status.brewer.no_bottle` … | 二十七 |
-| 手册 | `cc.manual.process.1` … | 二十八 |
+| 手册 | `cc.manual.process.1` … | 四十 |
 | 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 九 |
 | 弹窗 | `cc.dialog.dirty_water.body` / `.ok` | 二 |
 | 上架（套装） | `cc.upgrade.kit.title` / `.subtitle` / `.desc` / `cc.upgrade.bought` | 三 + 一 |
@@ -313,7 +313,33 @@
 | `cc.manual.score.4` | 水质：低于 96 % 逐级扣分；低于 80 % 不予开工。 | Water: below 96 % costs points; below 80 % the machine will not run. |
 | `cc.manual.score.5` | 上层区偏好浅烘，下层区偏好深烘；中烘在两区均无增减。 | The upper district pays more for light roasts, the lower district for dark; medium is neutral in both. |
 
-**第 6 页 · 注意事项**
+**第 6 页 · 成品分级**
+
+| 键 | zh | en |
+|---|---|---|
+| `cc.manual.grade.1` | 成品分级 | Cup Grades |
+| `cc.manual.grade.2` | Q 满分 100，越高越值钱；送到对的区还能多卖三成。 | Q runs 0–100; higher pays more, and the right district adds a third. |
+| `cc.manual.grade.3` | 精品级 · Q 95–100 · 212–222 cr | Exceptional · Q 95–100 · 212–222 cr |
+| `cc.manual.grade.4` | 上品级 · Q 85–94 · 192–210 cr | Fine · Q 85–94 · 192–210 cr |
+| `cc.manual.grade.5` | 良品级 · Q 75–84 · 172–190 cr | Good · Q 75–84 · 172–190 cr |
+| `cc.manual.grade.6` | 合格级 · Q 60–74 · 142–170 cr | Fair · Q 60–74 · 142–170 cr |
+| `cc.manual.grade.7` | 次品级 · Q 40–59 · 102–140 cr | Poor · Q 40–59 · 102–140 cr |
+| `cc.manual.grade.8` | 废品级 · Q 0–39 · 22–100 cr | Ruined · Q 0–39 · 22–100 cr |
+
+> 六档区间由 A§7.3 的价格公式推出，首尾相接、无空隙；改 `PriceBase` / `PricePerQuality` 时这张表要跟着重算。
+
+**第 7 页 · 区域**
+
+| 键 | zh | en |
+|---|---|---|
+| `cc.manual.grade.9` | 区域差异 | Where the Cups Sell |
+| `cc.manual.grade.10` | 浅烘送上层区 +30 %；送到下层 −30 %。 | Light roast: upper +30 %, lower −30 %. |
+| `cc.manual.grade.11` | 深烘送下层区 +30 %；送到上层 −30 %。 | Dark roast: lower +30 %, upper −30 %. |
+| `cc.manual.grade.12` | 中烘两区都不加不减；焦糊送哪都是 −50 %。 | Medium is neutral either way; burnt is −50 % anywhere. |
+
+> 区域加成叠在原版的零售加价 / 小费之上（E§9 的 `OnAddedToWeightedArea`），所以面板上会多出「地区口味」一行。
+
+**第 8 页 · 注意事项**
 
 | 键 | zh | en |
 |---|---|---|
