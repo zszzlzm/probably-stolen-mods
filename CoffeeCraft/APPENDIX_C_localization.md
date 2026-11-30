@@ -780,3 +780,30 @@ M3 实现过程中发现正文表格里缺这几条（面板槽位标题、进�
 2. **横向字宽原来高估 1.7 倍**。截图里 254 宽的一行排得下 **34 个汉字** → 7.5 设计单位/全角（不是 13）。
    `layout_manual.py` / `dump_manual_text.py` 已改成 7.5 / 4.2，并按 `PAPER_BOTTOM = 372` 校验；
    改完 9 页最长的一页排到 y=296，离翻页键还有 78。
+
+### v15（2026-11-30，手册改 flow 排版 + 自绘 chrome 图标）
+
+玩家第二次实机截图里，页码「第1/9页」摆对了、翻页键位置也对了，但**三颗按钮还是蓝方块**。
+蓝方块不是布局问题，是贴图没取到：`PaperUI.BuildButton` 在 `PaperAssets.Resolve` 返回 null 时
+把 `image.color` 设成 `(0.3, 0.5, 0.8)`——就是截图里那个蓝。原版按钮贴图（`paper_buttons_close1` /
+`paper_buttons_screen_0` / `paper_buttons_l_1` / `paper_buttons1`）靠 `Resources/PaperUI/PaperAssetCatalog`
+查名字，本体运行时这份目录取不到，所以默认解析必然失败。
+
+两条路：自绘小图（工坊里同类书就是这么做的），或继续赌默认解析。改成前者：
+
+| 改动 | 内容 |
+|---|---|
+| chrome 贴图 | 新增 `mod/Textures/Paper/cc_btn_{close,zoom,left,right}.png`，由 `scripts/make_manual_icons.py` 生成（超采样 8 倍后缩到 56×60，显示 28×30，墨色取 `PaperTextStyle.INK`）。chrome 元素显式写 `"sprite": "harness.coffee-craft:cc_btn_*"`——`Textures/Paper/*.png` 以文件名为键注册，带模组前缀就能查到 |
+| 正文排版 | 从「脚本算 y/h」换成 **`flow`**（`VerticalLayoutGroup`）：每页一个 `flow` 框（`x=30, w=254`），文字元素挂在它下面、`w=0 h=0 autoHeight wrap`，段高由 TMP 自己撑。`scripts/layout_manual.py` 现在只决定页序、标题和分几段 |
+| 检查工具 | `dump_manual_text.py` 不再估行数/报超框（没意义了），只按段落顺序列中英对照 |
+
+**为什么这次不会再估错**：`flow` 是引擎自己排的，248/254 宽、字号、行距、语言切换全由它算，
+脚本里已经没有「字宽」「行高」「行数」这些常量。换语言、改文案都不需要重排。
+
+**两条旧结论作废**（记在这里，免得以后翻到还以为有效）：K-89 的「按实际宽度算行数」与 v14 的
+「`PAPER_BOTTOM = 372` 校验」都是给自绘坐标兜底的，flow 版不再需要；`PAPER_BOTTOM` 只留在
+`layout_manual.py` 里当 flow 框的下沿（344，让出页码框与翻页键）。
+
+坐标沿用上一版的 `scale=1` 那套（`DefaultChrome(314×402, 1)`）：页码框 66 宽、翻页键在 91/195.5，
+页码与按钮不会撞。v14 里「`scale=2`」的推论已被实测推翻——`scale=2` 时页码框只有 33 宽，
+放不下「第1/9页」，那正是第一张截图里页码压到按钮上的原因。

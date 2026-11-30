@@ -1,17 +1,19 @@
 # -*- coding: utf-8 -*-
-"""按文案实际宽度重排 `mod/Books/cc_manual.json` 的 9 页。
+"""生成 `mod/Books/cc_manual.json` 的 9 页（flow 自动排版版）。
 
-为什么要它：手册的每个文字元素是**固定高**的 TMP 框（`PaperUI` 里
-`overflowMode = TextOverflowModes.Overflow`、`enableAutoSizing = false`），文字比框高就会往下压到
-下一段。文案一改（尤其英文比中文长一倍），旧坐标就靠不住了。
+**为什么从「算坐标」换成 flow**：原来自绘坐标要靠脚本估行数（字宽、行高、行数），估错就会压字；
+而且每次改文案都得重算。`flow` 元素在引擎里就是一个 `VerticalLayoutGroup`
+（`PaperUI.BuildFlow`：`childControlWidth/Height = true`），子元素 `w/h` 给 0、`autoHeight: true`
+就由 TMP 自己撑高——压字和超框在这个结构下不可能发生。
 
-算法：
-  * 每个元素的行数 = max(中文行数, 英文行数)，按 254 宽、全角 13 px / 半角 7 px、行高 22 px 估；
-  * `h = 行数 × 22`（`title` 固定 26、`serif_title` 固定 34）；
-  * 同页元素自上而下排，段间距 `GAP`，首页标题下留 `LEAD`。
+这一版只决定三件事：页序、每页的标题、每页正文分成几段（段间距 `SPACING`）。
+文案本身在 `mod/Localization/*.csv`，改文案不用动这个脚本；改页序/拆段才动。
 
-坐标空间：`notebook_manual` 的设计尺寸是 **314 × 402**（`PaperStarters.DefaultChrome`），
-纸面可写到 y ≈ 370，所以每页都还留了一百多单位的余量——**不需要为了放不下而拆页**。
+坐标空间：`notebook_manual` 的设计尺寸 314 × 402（屏幕上整页 ×2）。正文框下沿停在
+`PAPER_BOTTOM`，给 y≈346 起的页码框和翻页键让位。
+
+chrome 的图标是自己画的（`scripts/make_manual_icons.py`）：原版 `paper_buttons_*` 靠
+`PaperAssetCatalog` 查名字，本体运行时取不到，按钮会退化成蓝方块。
 
     python scripts\\layout_manual.py
 """
@@ -21,38 +23,34 @@ import os
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOK = os.path.join(HERE, 'mod', 'Books', 'cc_manual.json')
-ZH = os.path.join(HERE, 'mod', 'Localization', 'zh.csv')
-EN = os.path.join(HERE, 'mod', 'Localization', 'en.csv')
 
-LINE = 22        # 行高（原版 body = Noto Serif 7.5，实测行距约 20–22 设计单位）
-GAP = 6          # 段间距
-LEAD = 14        # 标题与正文之间额外留白
-BOX_W = 254
-# 实测：截图里一行排得下 34 个汉字 → 254 / 34 ≈ 7.5 单位/全角。
-# 原来按 13 估，横向放大了 1.7 倍，会把两行的文案算成三行、把整页撑长。
-ZH_PX = 7.5
-ASCII_PX = 4.2   # 同字号下 Noto Serif 的拉丁字宽约为全角的 .48–.56，取偏大值以免少算行
+SPACING = 7         # 段间距（设计单位）
 BODY_X, BODY_W = 30, 254
-TITLE_X, TITLE_W, TITLE_H = 26, 262, 26
-SERIF_TITLE_Y, SERIF_TITLE_H = 44, 34
-TITLE_Y = 34
-# 正文下沿：纸面 402 高，y≈346 起是原版 chrome（页码框 + 翻页键），正文不能压上去
-PAPER_BOTTOM = 344
+PAPER_BOTTOM = 344  # 正文框下沿；再往下是页码框（346.5）与翻页键（358）
 
-# 原版 chrome（PaperStarters.DefaultChrome(design=314×402, scale=1)）：
-# 缺了它这本书就没有翻页按钮、没有页码——JSON 建书不会自动补，只有代码建书才会。
-# scale 取 1 而不是 2：页码框 66 宽才放得下「第 1/9 页」（≈45），取 2 只剩 33，页码会和翻页键撞上。
+TITLE_X, TITLE_W, TITLE_H, TITLE_Y = 26, 262, 26, 34
+SERIF_TITLE_Y, SERIF_TITLE_H = 44, 34
+LEAD = 14           # 标题与正文之间
+
+MOD_ID = 'harness.coffee-craft'
+
+# chrome：位置/尺寸照 PaperStarters.DefaultChrome(314×402, scale=1) 抄，
+# 只有 sprite 换成自己的（键 = Textures/Paper/<文件名>，前面加模组 id）。
 CHROME = [
-    {'type': 'button', 'action': 'close', 'id': 'close', 'x': 280, 'y': 5, 'w': 28, 'h': 30},
-    {'type': 'button', 'action': 'zoom', 'id': 'zoom', 'x': 233, 'y': 7, 'w': 28, 'h': 30},
-    {'type': 'button', 'action': 'flip_left', 'id': 'flip_left', 'x': 91, 'y': 358, 'w': 32, 'h': 32},
-    {'type': 'button', 'action': 'flip_right', 'id': 'flip_right', 'x': 195.5, 'y': 359, 'w': 28, 'h': 30},
+    {'type': 'button', 'action': 'close', 'id': 'close', 'x': 280, 'y': 5, 'w': 28, 'h': 30,
+     'sprite': MOD_ID + ':cc_btn_close'},
+    {'type': 'button', 'action': 'zoom', 'id': 'zoom', 'x': 233, 'y': 7, 'w': 28, 'h': 30,
+     'sprite': MOD_ID + ':cc_btn_zoom'},
+    {'type': 'button', 'action': 'flip_left', 'id': 'flip_left', 'x': 91, 'y': 358, 'w': 32, 'h': 32,
+     'sprite': MOD_ID + ':cc_btn_left'},
+    {'type': 'button', 'action': 'flip_right', 'id': 'flip_right', 'x': 195.5, 'y': 359, 'w': 28, 'h': 30,
+     'sprite': MOD_ID + ':cc_btn_right'},
     {'type': 'text', 'action': 'page_indicator', 'id': 'page_indicator', 'style': 'page_number',
      'align': 'center', 'valign': 'middle', 'wrap': False,
      'x': 124, 'y': 346.5, 'w': 66, 'h': 50},
 ]
 
-# 9 页：封面 → 三台机器各一页操作 → 时间轴 → 一杯的价值 → 分级 → 区域 → 注意事项
+# 9 页：封面 → 三台机器各一页 → 时间轴 → 一杯的价值 → 分级 → 区域 → 注意事项
 PAGES = [
     ('cover', 'cc.manual.about.1', ['cc.manual.about.2', 'cc.manual.about.3']),
     ('process_roast', 'cc.manual.process.1',
@@ -76,70 +74,42 @@ PAGES = [
 ]
 
 
-def load_csv(path):
-    out = {}
-    for line in io.open(path, encoding='utf-8-sig'):
-        line = line.rstrip('\n')
-        if not line or line.startswith('#') or ',' not in line:
-            continue
-        key, value = line.split(',', 1)
-        out[key] = value.strip().strip('"')
-    return out
+def build_page(name, title_key, body_keys, cover):
+    title_style = 'serif_title' if cover else 'title'
+    title_y = SERIF_TITLE_Y if cover else TITLE_Y
+    title_h = SERIF_TITLE_H if cover else TITLE_H
 
+    title = {'type': 'text', 'id': name + '_title', 'loc': title_key, 'style': title_style,
+             'x': TITLE_X, 'y': title_y, 'w': TITLE_W, 'h': title_h, 'wrap': False}
+    if cover:
+        title['align'] = 'center'
 
-def width(text):
-    return sum(ZH_PX if ord(ch) > 0x2E7F else ASCII_PX for ch in text)
+    flow_y = title_y + title_h + LEAD
+    flow = {'type': 'flow', 'id': name + '_flow', 'x': BODY_X, 'y': flow_y,
+            'w': BODY_W, 'h': PAPER_BOTTOM - flow_y, 'spacing': SPACING}
 
-
-def lines(text):
-    return max(1, -(-width(text) // BOX_W))
+    elements = [title, flow]
+    for i, key in enumerate(body_keys, start=1):
+        elements.append({
+            'type': 'text', 'id': '%s_p%d' % (name, i), 'flow': flow['id'],
+            'loc': key, 'style': 'body',
+            'autoHeight': True, 'w': 0, 'h': 0, 'wrap': True,
+        })
+    return {'name': name, 'elements': elements}
 
 
 def main():
     book = json.load(io.open(BOOK, encoding='utf-8-sig'))
-    zh, en = load_csv(ZH), load_csv(EN)
-    old = {p['name']: p for p in book['pages']}
-
-    pages, report = [], []
-    for name, title_key, body_keys in PAGES:
-        seq = []
-        if name == 'cover':
-            seq.append({'type': 'text', 'loc': title_key, 'style': 'serif_title',
-                        'x': TITLE_X, 'y': SERIF_TITLE_Y, 'w': TITLE_W, 'h': SERIF_TITLE_H,
-                        'align': 'center'})
-            y = SERIF_TITLE_Y + SERIF_TITLE_H + LEAD
-        else:
-            seq.append({'type': 'text', 'loc': title_key, 'style': 'title',
-                        'x': TITLE_X, 'y': TITLE_Y, 'w': TITLE_W, 'h': TITLE_H})
-            y = TITLE_Y + TITLE_H + LEAD
-
-        for key in body_keys:
-            n = max(lines(zh.get(key, '')), lines(en.get(key, '')))
-            h = n * LINE
-            seq.append({'type': 'text', 'loc': key, 'style': 'body',
-                        'x': BODY_X, 'y': y, 'w': BODY_W, 'h': h})
-            report.append((name, key, width(zh.get(key, '')), width(en.get(key, '')), n, y, h))
-            y += h + GAP
-
-        bottom = seq[-1]['y'] + seq[-1]['h']
-        if bottom > PAPER_BOTTOM:
-            raise SystemExit('%s 排到 y=%d，超过纸面 %d' % (name, bottom, PAPER_BOTTOM))
-        pages.append({'name': name, 'elements': seq})
-
-    # 保留原来的页级字段（除 elements 外的其它键）
-    for page in pages:
-        for k, v in old.get(page['name'], {}).items():
-            if k not in ('name', 'elements'):
-                page[k] = v
-
+    pages = [build_page(name, title_key, body_keys, name == 'cover')
+             for name, title_key, body_keys in PAGES]
     book['pages'] = pages
     book['chrome'] = CHROME
     io.open(BOOK, 'w', encoding='utf-8', newline='\n').write(
         json.dumps(book, ensure_ascii=False, indent=1) + '\n')
 
     print('pages=%d elements=%d' % (len(pages), sum(len(p['elements']) for p in pages)))
-    for name, key, wz, we, n, y, h in report:
-        print('  %-13s %-22s zh=%3d en=%3d  %d 行  y=%3d h=%2d' % (name, key, wz, we, n, y, h))
+    for name, _, body_keys in PAGES:
+        print('  %-13s title + %d 段' % (name, len(body_keys)))
 
 
 if __name__ == '__main__':

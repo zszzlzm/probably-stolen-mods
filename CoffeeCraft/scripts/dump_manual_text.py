@@ -6,10 +6,8 @@
 
     python scripts\\dump_manual_text.py
 
-会顺带标出「可能超框」的行：按每个元素的高 `h` 估能放几行（22 设计单位/行），
-再按 33 个汉字 / 60 个英文字符每行估容量（实测：254 宽的一行排得下 34 个汉字，
-即 7.5 单位/全角；手册在屏幕上是整页 ×2 显示，所以看着像 15 px 的字）。
-超了就是真机上可能压到下一行的。
+正文是 `flow` 自动排版的（引擎里的 VerticalLayoutGroup），所以这里不再估行数、不再报「超框」——
+段高由 TMP 自己撑，只有段落数量与页序值得核对。
 """
 import io
 import json
@@ -33,12 +31,6 @@ PAGE_TITLES = {
     'notes': u'注意事项',
 }
 
-LINE_PX = 22          # 一行大约占的高度（设计单位）
-BOX_W = 254           # 正文元素的宽度
-ZH_PX = 7.5           # 一个全角字的宽度（设计单位；屏幕上是 ×2，所以看着像 15 px）
-ASCII_PX = 4.2        # 一个半角字符的宽度
-
-
 def load_csv(path):
     out = {}
     for line in io.open(path, encoding='utf-8-sig'):
@@ -50,19 +42,6 @@ def load_csv(path):
     return out
 
 
-def capacity(h):
-    # 这个高度大约能放几行
-    return max(1, int(h // LINE_PX))
-
-
-def width_of(text):
-    # 按显示宽度估：全角 13 px，其余 7 px
-    total = 0
-    for ch in text:
-        total += ZH_PX if ord(ch) > 0x2E7F else ASCII_PX
-    return total
-
-
 def main():
     book = json.load(io.open(BOOK, encoding='utf-8-sig'))
     zh = load_csv(ZH)
@@ -71,15 +50,13 @@ def main():
     lines = []
     lines.append(u'# 咖啡工艺手册 · 文案总览')
     lines.append(u'')
-    total = sum(len(p['elements']) for p in book['pages'])
-    lines.append(u'共 **%d 页**、**%d** 个文字元素。下表按页面在游戏里从上到下的顺序排列，'
-                 u'`y` / `h` 是元素在书页设计坐标里的位置与高度。' % (len(book['pages']), total))
+    total = sum(1 for p in book['pages'] for e in p['elements'] if e.get('loc'))
+    lines.append(u'共 **%d 页**、**%d** 条文案。正文由 `flow` 自动排版，下表按页面段落顺序排列。'
+                 % (len(book['pages']), total))
     lines.append(u'')
     lines.append(u'> 这份文件由 `scripts/dump_manual_text.py` 生成，读的是 `mod/Books/cc_manual.json`'
                  u' 与 `mod/Localization/zh.csv` / `en.csv`，不是手抄。改完文案重跑一次即可。')
     lines.append(u'')
-
-    warnings = []
 
     for index, page in enumerate(book['pages'], start=1):
         name = page['name']
@@ -88,50 +65,32 @@ def main():
         lines.append(u'')
         lines.append(u'## 第 %d 页 · %s' % (index, title))
         lines.append(u'')
-        lines.append(u'| y | 高 | 中文宽 | 英文宽 | 键 | 中文 | 英文 |')
-        lines.append(u'|---|---|---|---|---|---|---|')
-        rows = sorted(page['elements'], key=lambda e: e['y'])
-        for el in rows:
-            key = el.get('loc', '')
+        lines.append(u'| 样式 | 键 | 中文 | 英文 |')
+        lines.append(u'|---|---|---|---|')
+        for el in page['elements']:
+            key = el.get('loc')
+            if not key:
+                continue
             zh_text = zh.get(key, u'（缺）')
             en_text = en.get(key, u'（缺）')
-            style = el.get('style', 'body')
-            zh_w = width_of(zh_text)
-            en_w = width_of(en_text)
-            lines.append(u'| %d | %d | %d | %d | `%s` | %s | %s |'
-                         % (el['y'], el.get('h', 30), zh_w, en_w, key,
+            lines.append(u'| %s | `%s` | %s | %s |'
+                         % (el.get('style', 'body'), key,
                             zh_text.replace('|', '\\|'),
                             en_text.replace('|', '\\|')))
-
-            cap = capacity(el.get('h', 30))
-            room = cap * BOX_W
-            for label, body in ((u'中文', zh_text), (u'英文', en_text)):
-                need = width_of(body)
-                if need > room:
-                    warnings.append((index, key, u'%s 需 %d px / 这个高度只放得下 %d px（%d 行）'
-                                     % (label, need, room, cap)))
         lines.append(u'')
 
     lines.append(u'---')
     lines.append(u'')
-    if warnings:
-        lines.append(u'## 可能超框的元素')
-        lines.append(u'')
-        lines.append(u'按全角 %.1f px / 半角 %.1f px、每行 %d px、行高 %d px 估算，下面这些可能排不下：'
-                     % (ZH_PX, ASCII_PX, BOX_W, LINE_PX))
-        lines.append(u'')
-        for page_no, key, detail in warnings:
-            lines.append(u'- 第 %d 页 `%s`：%s' % (page_no, key, detail))
-    else:
-        lines.append(u'## 排版检查')
-        lines.append(u'')
-        lines.append(u'按全角 %.1f px / 半角 %.1f px、每行 %d px、行高 %d px 估算，没有元素超出所在的高度。'
-                     % (ZH_PX, ASCII_PX, BOX_W, LINE_PX))
+    lines.append(u'## 排版')
+    lines.append(u'')
+    lines.append(u'正文全部挂在 `flow` 下（`autoHeight`），段高由字体自己撑；'
+                 u'`scripts/layout_manual.py` 只决定页序、标题与分几段。'
+                 u'所以这份文档不需要「超框」检查——真要挤，指的是页数与段数安排。')
     lines.append(u'')
 
     io.open(OUT, 'w', encoding='utf-8', newline='\n').write(u'\n'.join(lines))
-    print('wrote %s (%d lines, %d pages, %d elements, %d warnings)'
-          % (OUT, len(lines), len(book['pages']), total, len(warnings)))
+    print('wrote %s (%d lines, %d pages, %d strings)'
+          % (OUT, len(lines), len(book['pages']), total))
 
 
 if __name__ == '__main__':
