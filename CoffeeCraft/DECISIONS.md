@@ -156,7 +156,7 @@
 | K-67 | 文档分层 | 采用 L0–L3 渐进式披露：一条事实只有一个权威文件；引用用 `X§N`，不再用行号 |
 | K-68 | M0 怎么验证 | **做一台调试机 `cc_probe`**（两只容器槽 + 电池 + 一个「转移」按钮，2 秒搬运，只用调试菜单生成）。理由：烘焙机是单槽原地换相，验证不了「双槽搬运 + 锁槽 + 每帧面板」那条链路；拿真机器试则会把 M1 的结构提前定死。撤掉只需删掉 `directory.Add` 一行（C§3.11 那 17 条文案一起删） |
 | K-69 | 模块仓 | **三台都做**，化学模块（`MODULE_TYPE_CHEM`）4×4 仓：烘焙机 `2 + 2×n` 档火力（0 个只有 1–2 档，4 个到 10 档）、研磨机 1 个解锁连续研磨、咖啡机 1 个解锁水量滑条 / 2 个解锁连续萃取。照原版加热板：`MachineBlender.SetupChemModuleGrid` + 模块插进去 `SetModuleStuck`（要抽取器才拔得出）。门槛数字在 A§2.3，实现坑在 E§8 |
-| K-70 | 手册没有风味行 | **接受**。`mod/Books/cc_manual.json` 的 `item` 块只能给 `name` + `shortDescription`（`PaperBookRegistry.CreateItem`），不带 `flavorText`；`cc.item.cc_book.flavor` 留着不显示，等哪天手册改成代码造物品再用。不在 M1 里为这一行改结构 |
+| K-70 | 手册没有风味行 | **接受**。`mod/Books/cc_manual.json` 的 `item` 块只能给 `name` + `shortDescription`（`PaperBookRegistry.CreateItem`），不带 `flavorText`；`cc.item.cc_book.flavor` 留着不显示，等哪天手册改成代码造物品再用。不在 M1 里为这一行改结构。**2026-11-30 了结**：确认 `PaperItemData` 只有 `name` / `description` 两个字段、原版 `ChemistryGuide()` 也只设这两项，该通道不存在，故把 flavor 的内容并入 desc（「一本实用手册…双击阅读。」），删除这个死键 |
 | K-71 | 改完怎么复跑 | **一条命令**：`scripts/test-m0.ps1` = 查进程 → 构建部署 → `tools/trust_local.py` 重签 → 起游戏 → 等 `selftest.txt` 新于启动时刻 → 打全文并判 PASS/FAIL（退出码 0/1/2）。理由：这三步以前每次手抄，最容易漏的是重签——审核按哈希，只部署不重签，游戏里显示「未审核（已禁用）」，和改坏了分不清。规程写在 F§4 |
 | K-72 | 模块数超过 4 怎么办 | **封顶，不删也不拦**。`Modules.Count` 一律夹到 `ModuleSlots`，`RawCount` 留原样给日志与自检；超员只记一行 `module bay overflow`。不删的理由：能让仓超员的只有绕过格子碰撞的强塞（自检的 `UncheckedAccept`、别的 mod），玩家拖放受几何限制最多 4 个；而在存档还原路径上删物品会**吃掉玩家的模块**，代价比多算一个档位大得多。`mayInventoryAddItemFunc` 门口拦截也一样留作后手——挡不住还原时的超员，还可能静默丢东西 |
 | K-73 | 烘焙机的状态放哪 | **复用「阶段文字」那一行**：烘焙中显示阶段，其余时候显示完成 / 卡点。理由：R§7 与附录 C 都没给独立的状态行键，为了四个 `cc.status.roaster.*` 再加一个控件和一条文案反而更乱。代价是「完成：浅烘咖啡浆」会把阶段名顶掉——这正好是想要的（一炉结束了，阶段已经没有意义） |

@@ -69,7 +69,7 @@
 | 物品 | `cc.item.cc_coffee.name` / `.desc` / `.flavor` | 二 × 三 |
 | 面板字段 | `cc.panel.brewer.dose` … | 四十五 |
 | 状态与错误 | `cc.status.brewer.no_bottle` … | 二十七 |
-| 手册 | `cc.manual.roast.1` … | 十八 |
+| 手册 | `cc.manual.roast.1` … | 十七 |
 | 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 九 |
 | 弹窗 | `cc.dialog.dirty_water.body` / `.ok` | 二 |
 | 上架（套装） | `cc.upgrade.kit.title` / `.subtitle` / `.desc` / `cc.upgrade.bought` | 三 + 一 |
@@ -127,14 +127,14 @@
 | `cc.item.cc_coffee.desc` | 一杯已完成的咖啡。品质与售价记录在物品上。 | A finished cup of coffee. Its quality and price are recorded on the item. |
 | `cc.item.cc_coffee.flavor` | 太空环境标准液体包装的一份咖啡。在任何环境下都可以轻松饮用。 | One serving of coffee in standard space-grade liquid packaging. Easy to drink in any environment. |
 | `cc.item.cc_book.name` | 咖啡工艺手册 | Coffee Craft Manual |
-| `cc.item.cc_book.desc` | 双击阅读：烘焙时间轴、评分规则与工艺流程。 | Double-click to read: roast timeline, scoring rules, and the production chain. |
-| `cc.item.cc_book.flavor` | 一本实用手册，收录了咖啡制作的基础知识。 | A practical manual covering the basics of coffee making. |
+| `cc.item.cc_book.desc` | 一本实用手册，收录了咖啡制作的基础知识。双击阅读。 | A practical manual covering the basics of coffee making. Double-click to read. |
 
 - 原版豆 `coffee_bean`：**名字、描述一律不改**（只换贴图）。
 - 成品的 `name` 不带品质；品质见标签与估价。名字越短，列表越整齐。
 - **手册物品由 `mod/Books/cc_manual.json` 的 `item` 块创建**（`PaperBookRegistry.CreateItem`）：
-  它只读 `nameLoc` / `descriptionLoc`（→ `name` 与 `shortDescription`），**没有 flavorText**。
-  所以 `cc.item.cc_book.flavor` 现在不会显示——要么接受没有风味那行，要么以后在代码里自己造物品（二选一，K 台账待记）。
+  它只读 `nameLoc` / `descriptionLoc`（→ `name` 与 `shortDescription`），**没有 flavorText 通道**
+  （`PaperItemData` 只有 `name` / `description`，原版 `ChemistryGuide()` 同样只设这两个）。
+  所以原本分开写的 flavor 已并入 desc（2026-11-30），不再保留单独的风味键。
 
 ### 3.4 面板字段（45）
 
@@ -270,13 +270,13 @@
 |---|---|---|
 | `cc.manual.about.1` | 咖啡工艺 | Coffee Craft |
 | `cc.manual.about.2` | 自一颗生豆至一杯咖啡，其间为烘焙、研磨、萃取三道工序。 | Roasting, grinding and brewing: three processes between a bean and a cup. |
-| `cc.manual.about.3` | 先用搅拌机将豆打成糊，三台机器依次处理，最后由咖啡机压制成杯。 | Beans are blended into a mash, the three machines run in order, and the brewer presses the result into a cup. |
+| `cc.manual.about.3` | 先用搅拌机将豆打成糊，三台机器依次处理，最后由咖啡机萃取成杯。 | Beans are blended into a mash, the three machines run in order, and the brewer extracts it into a cup. |
 
 **第 2 页 · 烘焙时间轴**
 
 | 键 | zh | en |
 |---|---|---|
-| `cc.manual.roast.1` | 烘焙时间轴（一档） | Roast timeline (level 1) |
+| `cc.manual.roast.1` | 烘焙时间轴 | Roast timeline |
 | `cc.manual.roast.2` | 脱水：0–10 s，绿灯；此段结束不改变档位。 | Drying: 0–10 s, green light. Ending here changes nothing. |
 | `cc.manual.roast.3` | 一爆：10–20 s，黄灯，爆裂声趋密；此时结束为浅烘。 | First crack: 10–20 s, yellow light, cracks quicken. Ending here yields a light roast. |
 | `cc.manual.roast.4` | 一爆尾声：20–30 s，橙灯；此时结束为中烘。 | Tailing first crack: 20–30 s, orange light. Medium roast. |
