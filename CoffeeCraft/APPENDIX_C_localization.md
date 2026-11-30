@@ -86,13 +86,17 @@
 
 | 键 | zh | en |
 |---|---|---|
-| `cc.liquid.cc_light.name` | 浅烘咖啡糊 | Light Roast Mash |
-| `cc.liquid.cc_medium.name` | 中烘咖啡糊 | Medium Roast Mash |
-| `cc.liquid.cc_dark.name` | 深烘咖啡糊 | Dark Roast Mash |
-| `cc.liquid.cc_burnt.name` | 焦咖啡糊 | Burnt Mash |
+| `cc.liquid.cc_light.name` | 浅烘咖啡糊 | Light Roast Coffee Mush |
+| `cc.liquid.cc_medium.name` | 中烘咖啡糊 | Medium Roast Coffee Mush |
+| `cc.liquid.cc_dark.name` | 深烘咖啡糊 | Dark Roast Coffee Mush |
+| `cc.liquid.cc_burnt.name` | 焦咖啡糊 | Burnt Coffee Mush |
 
-- 瓶子提示里会拼成「浅烘咖啡浆 · 18.50 ml」，所以**名字本身不要带括号或单位**。
-- 全称（手册/首次出现）可以用 `cc.liquid.*.full`：浅烘咖啡浆（一爆末）／Light roast coffee pulp (end of first crack)——**暂不启用**，留给手册那一页。
+- 瓶子提示里会拼成「浅烘咖啡糊 · 18.50 ml」，所以**名字本身不要带括号或单位**。
+- **英文用 `Mush`，与原版 `liquid_coffee_bean_mush` = `Coffee Bean Mush` 同族**（`Dream Cap Mush` / `Nightmare Cap Mush` 同理）：
+  同一种物质分成 `Mash` / `Mush` 两个词，玩家会以为是两样东西；而 `mash` 在英文里是啤酒/威士忌的糖化醪，
+  咖啡行业不用这个词（咖啡说 `grounds` 或 `slurry`）。四个名字都带 `Coffee`，因为化学扫描仪那张全液体表里
+  它们会和 `Coffee Bean Mush`、`Dream Cap Mush` 排在一起，省掉 `Coffee` 就分不清是咖啡还是蘑菇。
+- 全称（手册/首次出现）可以用 `cc.liquid.*.full`：浅烘咖啡糊（一爆末）／Light roast coffee mush (end of first crack)——**暂不启用**，留给手册那一页。
 
 ### 3.2 机器（3）
 
@@ -100,21 +104,25 @@
 |---|---|---|
 | `cc.machine.cc_roaster.name` | 咖啡烘焙机 | Coffee Roaster |
 | `cc.machine.cc_roaster.subtitle` | 咖啡工艺 · 第一台 | Coffee Craft · I |
-| `cc.machine.cc_roaster.short` | 按时间轴烘焙咖啡糊，成品档位由结束时刻决定。 | Roasts mash on a timeline; the roast level follows the moment you stop. |
-| `cc.machine.cc_roaster.desc` | 按时间轴将咖啡糊烘焙至目标档位；依据指示灯与爆裂声判断结束时刻。 | Roasts coffee mash to the selected level. The indicator lights and the cracks show when to stop. |
+| `cc.machine.cc_roaster.short` | 按时间轴烘焙咖啡糊，成品档位由结束时刻决定。 | Roasts coffee mush on a timeline; the roast level follows the moment you stop. |
+| `cc.machine.cc_roaster.desc` | 按时间轴将咖啡糊烘焙至目标档位；依据指示灯与爆裂声判断结束时刻。 | Roasts coffee mush to the selected roast level. The indicator lights and the cracks show when to stop. |
 | `cc.machine.cc_roaster.flavor` | 一台大幅度增加了功率的电热半热风咖啡烘焙机，面板上装着四盏指示灯。 | An electric semi-hot-air coffee roaster with its power substantially raised. Four indicator lights on the panel. |
 | `cc.machine.cc_grinder.name` | 咖啡研磨机 | Coffee Grinder |
 | `cc.machine.cc_grinder.subtitle` | 咖啡工艺 · 第二台 | Coffee Craft · II |
-| `cc.machine.cc_grinder.short` | 按研磨度与剂量搬运糊料，并把参数写入标签。 | Moves mash at the selected grind and dose, and tags the bottle. |
+| `cc.machine.cc_grinder.short` | 按研磨度与剂量搬运糊料，并把参数写入标签。 | Moves coffee mush at the selected grind and dose, and tags the bottle. |
 | `cc.machine.cc_grinder.desc` | 设定研磨度与剂量；两项参数共同决定成品的品质与售价。 | Sets the grind and the dose. Together they decide the cup's quality and price. |
 | `cc.machine.cc_grinder.flavor` | 一台改装过的单次研磨磨豆机，刀盘被换成了高碳中铬型冷作模具钢 Cr8Mo2SiV，电渣重熔工艺。 | A modified single-dose grinder. The burrs were swapped for Cr8Mo2SiV — a high-carbon, medium-chromium cold-work die steel made by electroslag remelting. |
 | `cc.machine.cc_brewer.name` | 咖啡机 | Coffee Brewer |
 | `cc.machine.cc_brewer.subtitle` | 咖啡工艺 · 第三台 | Coffee Craft · III |
-| `cc.machine.cc_brewer.short` | 按剂量取料、按水量萃取，压出一件成品。 | Draws mash by dose, brews with water, presses out one cup. |
-| `cc.machine.cc_brewer.desc` | 配水萃取，压制为可出售或饮用的咖啡成品。 | Brews with water and presses the mash into a cup that can be sold or drunk. |
+| `cc.machine.cc_brewer.short` | 按剂量取料、按水量萃取，压出一件成品。 | Draws coffee by dose, brews with water, presses out one cup. |
+| `cc.machine.cc_brewer.desc` | 配水萃取，压制为可出售或饮用的咖啡成品。 | Brews with water and presses the coffee into a cup that can be sold or drunk. |
 | `cc.machine.cc_brewer.flavor` | 崭新出厂的半自动意式咖啡机。水路采用全锅炉设计，适应无重力以及低气压环境，广受各地用户好评。 | A brand-new semi-automatic espresso machine. Its full-boiler water circuit is built for zero-gravity and low-pressure environments, and it is well regarded wherever it ships. |
 
 - `en` 里机器名首字母大写、不写「Machine」；`subtitle` 是上架列表里那行小字。
+- **第三台的名字与 `flavor` 自相矛盾**：`flavor` 说它是半自动意式机（`semi-automatic espresso machine`），
+  名字却是 `Coffee Brewer`——英文里 `brewer` 指美式滴滤/批量机，不是意式机。改名要连带
+  `cc.machine.cc_brewer.name` / `cc.manual.process.8` / `cc.manual.about.3` / `cc.upgrade.kit.desc` 四处的
+  `brewer`，而 `Espresso Machine` 又违反上面「不写 Machine」这条，故列为待定（§8 #7）。
 - 机器物品的工具提示会依次显示 **名字 → `short`（白字一行）→ `flavor`（灰斜体）**（`GameItemElement` 的渲染顺序）；
   `desc` 只在上架面板里出现，两者不要写成同一句。
 - 三台的 `desc` 都要能在**两行内**读完（上架面板宽度见 §4.1）。
@@ -166,11 +174,11 @@
 | `cc.panel.grinder.target` | 成品瓶 | Output |
 | `cc.panel.grinder.grind` | 研磨度 | Grind |
 | `cc.panel.grinder.grind_value` | {0} · {1} | {0} · {1} |
-| `cc.panel.grinder.grind_1` … `_10` | 粉末级 / 面粉级 / 极细 / 很细 / 细 / 中细 / 中 / 中粗 / 粗 / 极粗 | Powder / Flour / Extra fine / Very fine / Fine / Medium fine / Medium / Medium coarse / Coarse / Extra coarse |
+| `cc.panel.grinder.grind_1` … `_10` | 粉末级 / 面粉级 / 极细 / 很细 / 细 / 中细 / 中 / 中粗 / 粗 / 极粗 | Powder / Superfine / Extra fine / Very fine / Fine / Medium fine / Medium / Medium coarse / Coarse / Extra coarse |
 | `cc.panel.grinder.dose` | 剂量 | Dose |
-| `cc.panel.grinder.dose_value` | {0} s → {1} ml（含料 {2} ml） | {0} s → {1} ml ({2} ml mash) |
-| `cc.panel.grinder.conc` | 料占比 | Mash share |
-| `cc.panel.grinder.conc_value` | {0} % | {0} % |
+| `cc.panel.grinder.dose_value` | {0} s → {1} ml（含料 {2} ml） | {0} s → {1} ml ({2} ml coffee) |
+| `cc.panel.grinder.conc` | 料占比 | Coffee share |
+| `cc.panel.grinder.conc_value` | {0} % | {0}% |
 | `cc.panel.grinder.left` | 余量 | Left |
 | `cc.panel.grinder.room` | 可装 | Room |
 | `cc.panel.grinder.progress` | 进度 | Progress |
@@ -182,10 +190,10 @@
 
 | 键 | zh | en |
 |---|---|---|
-| `cc.panel.brewer.pulp` | 料 | Mash |
+| `cc.panel.brewer.pulp` | 料 | Mush |
 | `cc.panel.brewer.pulp_value` | {0} · {1} | {0} · {1} |
 | `cc.panel.brewer.left` | 余量 | Left |
-| `cc.panel.brewer.share` | 料占比 | Mash share |
+| `cc.panel.brewer.share` | 料占比 | Coffee share |
 | `cc.panel.brewer.draw` | 取料 | Draw |
 | `cc.panel.brewer.dose` | 剂量 | Dose |
 | `cc.panel.brewer.dose_value` | {0} ml · {1} | {0} ml · {1} |
@@ -205,8 +213,8 @@
 
 | 键 | zh | en |
 |---|---|---|
-| `cc.panel.module` | 化学模块 | Chemistry |
-| `cc.panel.modules` | 化学模块 {0} / {1} | Chemistry {0} / {1} |
+| `cc.panel.module` | 化学模块 | Chem Module |
+| `cc.panel.modules` | 化学模块 {0} / {1} | Chem Modules {0} / {1} |
 
 - 化学模块仓那块面板的标题用 `cc.panel.module`（和原版机器一样，标签是「化学模块」而不是「模块」——这台机器只收这一种）。
 - 计数行 `cc.panel.modules` 三台共用，`{1}` 恒为 `ModuleSlots`（A§7.4），所以换仓位不用改文案。
@@ -217,7 +225,7 @@
 
 | 键 | zh | en |
 |---|---|---|
-| `cc.status.roaster.no_pulp` | 原料瓶内无可用料 | No usable mash in the bottle |
+| `cc.status.roaster.no_pulp` | 原料瓶内无可用料 | No usable coffee in the bottle |
 | `cc.status.roaster.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.status.roaster.running` | 烘焙中 | Roasting |
 | `cc.status.roaster.done` | 完成：{0} | Done: {0} |
@@ -230,14 +238,14 @@
 |---|---|---|
 | `cc.status.grinder.no_slot` | 槽内没有可研磨的料 | Nothing to grind |
 | `cc.status.grinder.empty_bottle` | 瓶内无液体 | The bottle is empty |
-| `cc.status.grinder.not_pulp` | 瓶内无咖啡糊 | That is not mash |
+| `cc.status.grinder.not_pulp` | 瓶内无咖啡糊 | That is not coffee |
 | `cc.status.grinder.mixed` | 瓶内混了两种烘焙度 | Two roast levels in one bottle |
 | `cc.status.grinder.full` | 右槽的瓶子已经装满了 | The right bottle is full |
 | `cc.status.grinder.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.status.grinder.zero_dose` | 剂量为 0 | Dose is zero |
 | `cc.status.grinder.short` | 仅可搬出 {0} ml | Only {0} ml can be moved |
 | `cc.status.grinder.remain` | 剩余 {0} s | {0} s left |
-| `cc.status.grinder.moved` | 已搬 {0} ml · 含料 {1} ml | Moved {0} ml · {1} ml mash |
+| `cc.status.grinder.moved` | 已搬 {0} ml · 含料 {1} ml | Moved {0} ml · {1} ml coffee |
 | `cc.status.grinder.done` | 已出 {0} ml · 研磨度 {1} | {0} ml out · grind {1} |
 
 **咖啡机（12）**
@@ -245,14 +253,14 @@
 | 键 | zh | en |
 |---|---|---|
 | `cc.status.brewer.no_bottle` | 原料瓶为空 | No input bottle |
-| `cc.status.brewer.not_pulp` | 瓶内不是咖啡糊 | That is not coffee mash |
-| `cc.status.brewer.too_little` | 料不足一杯（至少 {0} ml） | Not enough mash for a cup (needs {0} ml) |
+| `cc.status.brewer.not_pulp` | 瓶内不是咖啡糊 | That is not coffee |
+| `cc.status.brewer.too_little` | 料不足一杯（至少 {0} ml） | Not enough coffee for a cup (needs {0} ml) |
 | `cc.status.brewer.half` | 仅 {0} ml，本杯为半份 | Only {0} ml — half a dose |
 | `cc.status.brewer.no_water` | 水箱为空 | No water |
 | `cc.status.brewer.not_water` | 水箱内须为水 | The water slot needs water |
 | `cc.status.brewer.water_short` | 水仅余 {0} ml，本杯需 {1} ml | Only {0} ml of water left; this cup needs {1} ml |
 | `cc.status.brewer.water_thin` | 水量仅够萃出 {0} | Water only extracts {0} |
-| `cc.status.brewer.dirty` | 水质过低（{0} %） | Water quality too low ({0} %) |
+| `cc.status.brewer.dirty` | 水质过低（{0} %） | Water purity too low ({0}%) |
 | `cc.status.brewer.batch` | 第 {0} 杯 / 共 {1} 杯 · 余 {2} 杯 | Cup {0} of {1} · {2} more |
 | `cc.status.brewer.done` | 完成：{0} 分 · 价值 {1} | Done: {0} points · worth {1} |
 
@@ -270,16 +278,16 @@
 |---|---|---|
 | `cc.manual.about.1` | 咖啡工艺 | Coffee Craft |
 | `cc.manual.about.2` | 自一颗生豆至一杯咖啡，其间为烘焙、研磨、萃取三道工序。 | Roasting, grinding and brewing: three processes between a bean and a cup. |
-| `cc.manual.about.3` | 先用搅拌机将豆打成糊，三台机器依次处理，最后由咖啡机萃取成杯。 | Beans are blended into a mash, the three machines run in order, and the brewer extracts it into a cup. |
+| `cc.manual.about.3` | 先用搅拌机将豆打成糊，三台机器依次处理，最后由咖啡机萃取成杯。 | Beans are blended into coffee mush; the three machines run in order, and the brewer extracts a cup. |
 
 **第 2 页 · 操作流程：烘焙**
 
 | 键 | zh | en |
 |---|---|---|
 | `cc.manual.process.1` | 烘焙机 · 定烘焙度 | Roaster · sets the roast |
-| `cc.manual.process.2` | 装能量电池，把装咖啡豆糊的瓶子放进原料瓶槽。 | Energy cell in, load the mash bottle. |
+| `cc.manual.process.2` | 装能量电池，把装咖啡豆糊的瓶子放进原料瓶槽。 | Energy cell in, load the bottle of coffee mush. |
 | `cc.manual.process.3` | 调火力后按「开始」；档位越高，全程越短。 | Set heat and press Start; higher runs shorter. |
-| `cc.manual.process.4` | 灯按阶段变色；要哪一档，就在那一段按「结束」。 | Lamps mark each stage; press Stop in the one you want. |
+| `cc.manual.process.4` | 灯按阶段变色；要哪一档，就在那一段按「结束」。 | The lights mark each stage; press Stop in the one you want. |
 
 **第 3 页 · 操作流程：研磨与萃取**
 
@@ -289,8 +297,8 @@
 | `cc.manual.process.6` | 原料瓶、成品瓶各放一个，装能量电池。 | One input and one output bottle, plus an energy cell. |
 | `cc.manual.process.7` | 调研磨度和剂量后按「研磨」；成品瓶写明烘焙度与研磨度。 | Set grind and dose, press Grind; the output bottle is labeled. |
 | `cc.manual.process.8` | 咖啡机 · 定杯量与水质 | Brewer · sets the cup and water |
-| `cc.manual.process.9` | 原料瓶、水箱各就位，装能量电池；1 个化学模块解锁水量，2 个解锁连续。 | Input, water tank, cell; 1 chemistry unlocks water, 2 continuous. |
-| `cc.manual.process.10` | 调剂量与水量后按「萃取」，成品进输出；水质低于 80 % 按钮锁死。 | Set dose and water, press Brew. Cups fill output; water <80 % locks. |
+| `cc.manual.process.9` | 原料瓶、水箱各就位，装能量电池；1 个化学模块解锁水量，2 个解锁连续。 | Input, water tank, cell; 1 chem module unlocks water, 2 continuous. |
+| `cc.manual.process.10` | 调剂量与水量后按「萃取」，成品进输出；水质低于 80 % 按钮锁死。 | Set dose and water, press Brew. Cups fill output; water <80% locks. |
 
 **第 4 页 · 烘焙时间轴**
 
@@ -299,8 +307,8 @@
 | `cc.manual.roast.1` | 烘焙时间轴（1 档） | Roast timeline (level 1) |
 | `cc.manual.roast.2` | 脱水：0–10 s，绿灯；此段结束不改变档位。 | Drying: 0–10 s, green light. Ending here changes nothing. |
 | `cc.manual.roast.3` | 一爆：10–20 s，黄灯，爆裂声趋密；此时结束为浅烘。 | First crack: 10–20 s, yellow light, cracks quicken. Ending here yields a light roast. |
-| `cc.manual.roast.4` | 一爆尾声：20–30 s，橙灯；此时结束为中烘。 | Tailing first crack: 20–30 s, orange light. Medium roast. |
-| `cc.manual.roast.5` | 二爆：30–40 s，红灯，爆裂声转钝；此时结束为深烘。 | Second crack: 30–40 s, red light, cracks grow dull. Dark roast. |
+| `cc.manual.roast.4` | 一爆尾声：20–30 s，橙灯；此时结束为中烘。 | End of first crack: 20–30 s, orange light. Medium roast. |
+| `cc.manual.roast.5` | 二爆：30–40 s，红灯，爆裂声转钝；此时结束为深烘。 | Second crack: 30–40 s, red light, the cracks turn faint. Dark roast. |
 | `cc.manual.roast.6` | 超过 40 s 判定为焦；红灯闪烁，机器自动结束。 | Past 40 s the batch burns: the light flashes red and the machine stops automatically. |
 
 **第 5 页 · 一杯的价值**
@@ -310,17 +318,17 @@
 | `cc.manual.score.1` | 一杯的价值取决于三项指标 | A cup's value rests on three factors |
 | `cc.manual.score.2` | 研磨度：越接近该档最佳值，得分越高。 | Grind: the closer to the mark for that roast, the higher the score. |
 | `cc.manual.score.3` | 剂量：取料量越接近标准值，得分越高；偏差 2 ml 即显著失分。 | Dose: the closer the drawn amount to the standard, the higher the score; a 2 ml deviation costs sharply. |
-| `cc.manual.score.4` | 水质：低于 96 % 逐级扣分；低于 80 % 不予开工。 | Water: below 96 % costs points; below 80 % the machine will not run. |
-| `cc.manual.score.5` | 上层区偏好浅烘，下层区偏好深烘；中烘在两区均无增减。 | The upper district pays more for light roasts, the lower district for dark; medium is neutral in both. |
+| `cc.manual.score.4` | 水质：低于 96 % 逐级扣分；低于 80 % 不予开工。 | Water: below 96% costs points; below 80% the machine will not run. |
+| `cc.manual.score.5` | 上层区偏好浅烘，下层区偏好深烘；中烘在两区均无增减。 | The Upper Levels pay more for light roasts, the Lower Levels for dark; medium is neutral in both. |
 
 **第 6 页 · 成品分级**
 
 | 键 | zh | en |
 |---|---|---|
 | `cc.manual.grade.1` | 成品分级 | Cup Grades |
-| `cc.manual.grade.2` | Q 满分 100，越高越值钱；送到对的区还能多卖三成。 | Q runs 0–100; higher pays more, and the right district adds a third. |
+| `cc.manual.grade.2` | Q 满分 100，越高越值钱；送到对的区还能多卖三成。 | Q runs 0–100; higher pays more, and the right Level adds 30%. |
 | `cc.manual.grade.3` | 精品级 · Q 95–100 · 212–222 cr | Exceptional · Q 95–100 · 212–222 cr |
-| `cc.manual.grade.4` | 上品级 · Q 85–94 · 192–210 cr | Fine · Q 85–94 · 192–210 cr |
+| `cc.manual.grade.4` | 上品级 · Q 85–94 · 192–210 cr | Premium · Q 85–94 · 192–210 cr |
 | `cc.manual.grade.5` | 良品级 · Q 75–84 · 172–190 cr | Good · Q 75–84 · 172–190 cr |
 | `cc.manual.grade.6` | 合格级 · Q 60–74 · 142–170 cr | Fair · Q 60–74 · 142–170 cr |
 | `cc.manual.grade.7` | 次品级 · Q 40–59 · 102–140 cr | Poor · Q 40–59 · 102–140 cr |
@@ -332,10 +340,10 @@
 
 | 键 | zh | en |
 |---|---|---|
-| `cc.manual.grade.9` | 区域差异 | Where the Cups Sell |
-| `cc.manual.grade.10` | 浅烘送上层区 +30 %；送到下层 −30 %。 | Light roast: upper +30 %, lower −30 %. |
-| `cc.manual.grade.11` | 深烘送下层区 +30 %；送到上层 −30 %。 | Dark roast: lower +30 %, upper −30 %. |
-| `cc.manual.grade.12` | 中烘两区都不加不减；焦糊送哪都是 −50 %。 | Medium is neutral either way; burnt is −50 % anywhere. |
+| `cc.manual.grade.9` | 区域差异 | Where Cups Sell Best |
+| `cc.manual.grade.10` | 浅烘送上层区 +30 %；送到下层 −30 %。 | Light roast: Upper Levels +30%, Lower Levels −30%. |
+| `cc.manual.grade.11` | 深烘送下层区 +30 %；送到上层 −30 %。 | Dark roast: Lower Levels +30%, Upper Levels −30%. |
+| `cc.manual.grade.12` | 中烘两区都不加不减；焦糊送哪都是 −50 %。 | Medium is neutral either way; burnt is −50% anywhere. |
 
 > 区域加成叠在原版的零售加价 / 小费之上（E§9 的 `OnAddedToWeightedArea`），所以面板上会多出「地区口味」一行。
 
@@ -345,8 +353,8 @@
 |---|---|---|
 | `cc.manual.chain.1` | 三项注意 | Three notes |
 | `cc.manual.chain.2` | 搅拌阶段不加水；水在萃取阶段加入。 | Water is added at the brewing stage, not while blending. |
-| `cc.manual.chain.3` | 研磨后的糊倒入其他容器会清除研磨状态，恢复为未研磨。 | Pouring ground mash into another container clears its grind state; it reverts to unground. |
-| `cc.manual.chain.4` | 焦糊仍可出售，仅价格低廉，不建议丢弃。 | Burnt mash still sells at a low price; discarding it is not advised. |
+| `cc.manual.chain.3` | 研磨后的糊倒入其他容器会清除研磨状态，恢复为未研磨。 | Pouring ground coffee into another container resets it to unground. |
+| `cc.manual.chain.4` | 焦糊仍可出售，仅价格低廉，不建议丢弃。 | Burnt coffee still sells at a low price; discarding it is not advised. |
 
 ### 3.7 上架（网络升级）
 
@@ -374,15 +382,15 @@
 
 | 键 | zh | en |
 |---|---|---|
-| `cc.tooltip.roaster.no_pulp` | 原料瓶内没有可烘焙的料 | No mash to roast |
+| `cc.tooltip.roaster.no_pulp` | 原料瓶内没有可烘焙的料 | No coffee to roast |
 | `cc.tooltip.roaster.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.tooltip.grinder.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.tooltip.grinder.zero_dose` | 剂量为 0，请先设定时间 | Dose is zero; set a duration first |
-| `cc.tooltip.grinder.need_module` | 需要 {0} 个化学模块 | Needs {0} chem module |
-| `cc.tooltip.brewer.not_pulp` | 原料瓶内不是咖啡糊 | The input slot does not hold coffee mash |
+| `cc.tooltip.grinder.need_module` | 需要 {0} 个化学模块 | Needs {0} Chem Modules |
+| `cc.tooltip.brewer.not_pulp` | 原料瓶内不是咖啡糊 | The input slot does not hold coffee |
 | `cc.tooltip.brewer.not_water` | 水箱内须为水 | The water slot needs water |
 | `cc.tooltip.brewer.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
-| `cc.tooltip.need_module` | 需要 {0} 个化学模块 | Requires {0} chemistry module(s) |
+| `cc.tooltip.need_module` | 需要 {0} 个化学模块 | Requires {0} Chem Modules |
 
 ### 3.9 机器能力行（物品悬停，红字，3）
 
@@ -407,7 +415,7 @@
 
 | 键 | zh | en |
 |---|---|---|
-| `cc.dialog.dirty_water.body` | 水质 {0} %，低于 80 %，本机不予开工。换一瓶水后再试。 | Water quality is {0} %, below 80 %. The machine will not run. Replace the water and try again. |
+| `cc.dialog.dirty_water.body` | 水质 {0} %，低于 80 %，本机不予开工。换一瓶水后再试。 | Water purity is {0}%, below 80%. The machine will not run. Replace the water and try again. |
 | `cc.dialog.dirty_water.ok` | 知道了 | Understood |
 
 ### 3.10 不进 UI 的内部标签
@@ -470,9 +478,11 @@
 
 ### 4.2 数字
 
-- 体积一律 `{0:0.00} ml`（两位小数，`18.50 ml`）；百分比 `{0:0.##} %`（`98.4 %`，整数不带小数）；
-  分数 `{0:0.#}`（`88` / `88.5`）；金额 `{0}`：只印数字，不加千分位（和原版一致）。
-- **数字与单位之间留一个空格**（`18.50 ml`、`98.4 %`、`12 s`）；中文里也一样。
+- 体积一律 `{0:0.00} ml`（两位小数，`18.50 ml`）；百分比 `{0:0.##} %` 中文、`{0:0.##}%` 英文
+  （`98.4 %` / `98.4%`，整数不带小数）；分数 `{0:0.#}`（`88` / `88.5`）；金额 `{0}`：只印数字，不加千分位（和原版一致）。
+- **数字与单位之间留一个空格**（`18.50 ml`、`12 s`；中文的 `98.4 %` 也留）。
+- **百分号是例外：英文紧贴数字**（`80%`、`−30%`）——原版 63 处百分比无一带空格，`Max Purity: {0}%` 即是；
+  跟着原版走才不像机翻。中文照旧留空格。
 - 时间用秒，2 位小数只在进度行（如 `12.34 s`），其余用 1 位。
 - 英文里不要 `mls`，就是 `ml`；不要 `degrees`。
 
@@ -503,18 +513,23 @@
 
 | 概念 | zh | en | 不要用 |
 |---|---|---|---|
-| 浆 | 浆 / 咖啡浆 | pulp | mush、paste、slurry |
-| 烘焙度 | 烘焙度（浅/中/深/焦） | roast / light·medium·dark·burnt | 档位（那是火力） |
+| 糊（本模组的物质） | 咖啡糊（浅烘/中烘/深烘/焦） | **mush**（`Coffee Bean Mush` 同族） | ~~pulp~~（咖啡行业特指果肉）、~~mash~~（那是啤酒的糖化醪）、paste、slurry |
+| 烘焙度 | 烘焙度（浅/中/深/焦） | roast level / light·medium·dark·burnt | 档位（那是火力） |
 | 火力档 | 火力 · N 档 | heat · level N | 温度、火候 |
 | 研磨度 | 研磨度 · N | grind · N | 细度、目数 |
-| 剂量 | 剂量（ml 浆） | dose | 用量、克数 |
-| 浆占比 | 浆占比 | pulp share | 浓度、占比 |
+| 剂量 | 剂量（ml 料） | dose | 用量、克数 |
+| 料占比 | 料占比 | coffee share | ~~pulp share~~、浓度、占比 |
 | 浓度（一杯的） | 浓度 | strength | 浓度系数 |
-| 萃取 | 萃取 | brew | 冲、泡 |
+| 萃取 | 萃取 | brew / extract | 冲、泡 |
 | 干烧 | 干烧 | dry run | 空转（那是研磨机） |
 | 空转 | 空转 | dry spin | 干烧 |
 | 件（成品计数） | 件 / 杯 | cup | 个、份（份是剂量） |
 | 一批（连续） | 这批 · 第 n 杯 | batch · cup n | 轮 |
+| 上下层区 | 上层区 / 下层区 | **Upper Levels / Lower Levels** | ~~district~~、upper/lower area |
+| 化学模块 | 化学模块 | **Chem Module**（原版标签同词） | ~~Chemistry~~、chemistry module、chemical equipment module（那是完整物品名） |
+| 水质（百分比） | 水质 | **water purity** | ~~water quality~~（原版两种都有；取的就是 `GetWaterPurity`，统一用 purity） |
+| 分级（85–94） | 上品级 | **Premium** | ~~Fine~~（英语里 fine 弱于 good，排在 good 之上会被读反） |
+| 研磨第 2 档 | 面粉级 | **Superfine** | ~~Flour~~（面粉是比喻不是档名） |
 
 ---
 
@@ -542,10 +557,12 @@
 |---|---|---|---|
 | 1 | 机器名要不要带「咖啡」前缀 | 咖啡烘焙机 / 咖啡研磨机 / 咖啡机 | 烘焙机 / 研磨机 / 咖啡机（更短，但上架列表里可能撞原版机器） |
 | 2 | 成品叫「咖啡」还是「咖啡（成品）」 | 咖啡 | 一杯咖啡 / 成品咖啡 |
-| 3 | 10 档研磨度的形容词 | **已定：1 粉末级 … 10 极粗**（十档全写） | 只写数字、只留 3 档形容词 |
+| 3 | 10 档研磨度的形容词 | **已定：1 粉末级 … 10 极粗**（十档全写）；英文 2 档已由 `Flour` 改 `Superfine`（K-87） | 只写数字、只留 3 档形容词 |
 | 4 | 手册语气 | **已定：书面说明文体**，不用第二人称 | —（如需更硬，可改成「本机器用于……」的纯说明书腔） |
 | 5 | 焦浆的提示要不要更狠 | 「焦了也能卖」 | 「糊了，但还能卖几个钱」 |
 | 6 | 要不要加 `zh-Hans.csv` 别名 | 不加（跟 Pharmacy / 游戏一致用 `zh`） | 加一份，防 Unity locale 码是 `zh-Hans` |
+| 7 | 第三台机器的英文名 | `Coffee Brewer`（与 `flavor` 的 espresso machine 矛盾） | `Espresso Machine`（行业正名，但违反 §3.2「不写 Machine」）/ `Espresso Brewer`（两头不靠，不建议） |
+| 8 | 手册英文 5 行超框（第 4/5/8 页） | 按 12 个字/行估：`about.2` `roast.2` `roast.4` `score.2` `chain.2` 只放得下 1 行却写成 1.5–2 行 | 逐条压到 36 字符/行，或把元素 `h` 加高、后续元素下移（页高 288 已排满，得先减一条） |
 
 ---
 
@@ -644,13 +661,13 @@ M3 实现过程中发现正文表格里缺这几条（面板槽位标题、进�
 | `cc.panel.brewer.water_slot` | 水箱 | Water |
 | `cc.panel.brewer.output` | 输出 | Output |
 | `cc.panel.brewer.progress` | 进度 | Progress |
-| `cc.panel.brewer.grind` | {0} · 研磨 {1} | {0} · grind {1} |
-| `cc.panel.brewer.unground` | {0} · 未研磨 | {0} · unground |
+| `cc.panel.brewer.grind` | {0} · 研磨 {1} | {0} · Grind {1} |
+| `cc.panel.brewer.unground` | {0} · 未研磨 | {0} · Unground |
 | `cc.panel.brewer.pulp_empty` | 空 | Empty |
 | `cc.panel.brewer.pulp_mixed` | 混合 | Mixed |
 | `cc.panel.brewer.dose_hint` | 每杯 | per cup |
 | `cc.panel.brewer.water_value` | {0} ml · 推荐 {1} | {0} ml · rec. {1} |
-| `cc.panel.brewer.conc_value` | {0} % · ×{1} | {0} % · ×{1} |
+| `cc.panel.brewer.conc_value` | {0} % · ×{1} | {0}% · ×{1} |
 | `cc.panel.brewer.estimate_value` | Q {0} · {1} cr | Q {0} · {1} cr |
 | `cc.panel.brewer.stop` | 停止 | Stop |
 | `cc.status.brewer.mixed` | 瓶内混了两种烘焙度 | Two roast levels in one bottle |
@@ -664,3 +681,22 @@ M3 实现过程中发现正文表格里缺这几条（面板槽位标题、进�
 | `cc.tooltip.machine.brew_cap` | 水 {0}–{1} ml | Water {0}–{1} ml |
 | `cc.coffee.region` | 地区口味 | Local taste |
 | `cc.brewer.selftest` | 自检：咖啡机 | Self-test: brewer |
+
+### v9（2026-11-30，英文术语校对 K-87）
+
+按「英文咖啡行业习惯 + 与原版用词一致」两条尺子过了一遍全部 213 条英文，改动 45 条：
+
+| 类别 | 改法 | 依据 |
+|---|---|---|
+| 物质名 | `Mash` → `Mush`（4 条液体名 + 8 条正文里的 mash） | 原版 `liquid_coffee_bean_mush` = `Coffee Bean Mush`；`mash` 是啤酒糖化醪 |
+| 机器描述里的 mash | 多数改成 `coffee` 或 `mush`，避免 `mash` 这个外来词反复出现 | 同上 |
+| 区域 | `upper/lower district` → `Upper Levels / Lower Levels` | 原版 `faction_name_upper_level` / `..._lower_level` |
+| 百分比 | `80 %` → `80%`（英文 8 条） | 原版 63 处全是紧贴；中文保持空格 |
+| 分级 85–94 | `Fine` → `Premium` | 英语里 fine 弱于 good，排在 good 之上会被读反 |
+| 研磨第 2 档 | `Flour` → `Superfine` | 面粉是比喻，不是档名；且和 Powder 谁更细分不清 |
+| 一爆尾声 | `Tailing first crack` → `End of first crack` | 行业说 first crack ends / development；`tailing` 不是术语 |
+| 二爆爆裂声 | `cracks grow dull` → `the cracks turn faint` | 二爆声是变弱变脆，不是变钝 |
+| 化学模块 | `Chemistry` / `chemistry module(s)` / `chem module` 三种写法统一成 `Chem Module` | 原版面板标签 `mech_*_label_module` = `Chem Module`；顺手修掉 `Needs 1 chem module` 的单复数 |
+| 水质 | `water quality` → `water purity`（3 条） | 读的是 `WaterHelper.GetWaterPurity`；原版 feature 名也是 `Water Purity` |
+| 面板标签 | `{0} · grind {1}` → `Grind`、`unground` → `Unground` | 标签统一首字母大写（与 M3 补表一致） |
+| 手册措辞 | `Lamps` → `The lights`、`clears its grind state` → `resets it to unground`、`adds a third` → `adds 30%`、`Where the Cups Sell` → `Where Cups Sell Best` | 前者与原版 `indicator lights` 对齐；`a third` 与 +30 % 不是一个数 |
