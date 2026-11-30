@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """生成手册 chrome 用的四个按钮图标（`mod/Textures/Paper/cc_btn_*.png`）。
 
-为什么需要自己画：原版 chrome 按钮的贴图靠 `PaperAssetCatalog`（`Resources/PaperUI/`）查名字，
-这份目录在本体运行时取不到，`PaperAssets.Resolve` 返回 null，`PaperUI.BuildButton` 就会把
-`image.color` 设成 `(0.3, 0.5, 0.8)`——真机上看到的那几块蓝方块就是它。JSON 建的书不会自己补，
-所以只能自己带贴图（工坊里同类的书也是这么做的）。
+为什么要自己画：原版按钮贴图（`paper_buttons_close1` 等）确实在 `sharedassets1` 里，但
+`PaperAssets.Resolve` 取图只有三条路——`PaperAssetCatalog`（`Resources/PaperUI/`，**本体构建里没有这个资产**）、
+`CustomUIManager.SpriteDict`（只有 NPC 头像那类条目）、模组自带贴图。前两条都取不到，
+`PaperUI.BuildButton` 就把 `image.color` 设成 `(0.3, 0.5, 0.8)`——真机上那几块蓝方块就是它。
+工坊里那本咖啡书也是自带 14×15 小图，看着像原版是画得像，不是取到了原版资源。
 
-贴图键：`Textures/Paper` 下任意 png 会以文件名为键注册，引用时写 `harness.coffee-craft:<name>`。
-
-尺寸按设计坐标的 2 倍绘制（图标画 56×60，显示 28×30），缩小后边缘干净。
+尺寸照 `DefaultChrome(314×402, 2)` 的按钮框：close / zoom / flip_right 14×15，flip_left 16×16。
+贴图按 2 倍像素输出（28×30 / 32×32），缩到 14×15 显示时边缘干净。
 
     python scripts\\make_manual_icons.py
 """
@@ -19,67 +19,69 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(HERE, 'mod', 'Textures', 'Paper')
 
-SS = 8                      # 超采样倍数
-W, H = 28, 30               # 设计尺寸（与 chrome 元素的 w/h 一致）
-INK = (33, 28, 26, 255)     # PaperTextStyle.INK = (0.13, 0.11, 0.10)
-STROKE = 1.6                # 设计单位
-PX = 2                      # 贴图按 2 倍像素绘制
+SS = 10                     # 超采样倍数（相对显示尺寸）
+PX = 2                      # 贴图像素 = 显示尺寸 × 2
+INK = (43, 37, 33, 255)     # 比正文墨色略淡，别比字还抢眼
+STROKE = 1.05               # 笔画粗细（显示单位）
 
 
-def canvas(w=W, h=H):
+def canvas(w, h):
     im = Image.new('RGBA', (w * SS, h * SS), (0, 0, 0, 0))
     return im, ImageDraw.Draw(im)
 
 
-def line(draw, a, b, width=STROKE):
-    draw.line([a[0] * SS, a[1] * SS, b[0] * SS, b[1] * SS],
-              fill=INK, width=int(width * SS), joint='curve')
+def line(d, a, b, width=STROKE):
+    d.line([a[0] * SS, a[1] * SS, b[0] * SS, b[1] * SS],
+           fill=INK, width=max(1, int(round(width * SS))), joint='curve')
     r = width * SS / 2.0
     for x, y in (a, b):
-        draw.ellipse([x * SS - r, y * SS - r, x * SS + r, y * SS + r], fill=INK)
+        d.ellipse([x * SS - r, y * SS - r, x * SS + r, y * SS + r], fill=INK)
 
 
-def save(im, name):
-    im = im.resize((W * PX, H * PX), Image.LANCZOS)
+def save(im, name, w, h):
+    im = im.resize((w * PX, h * PX), Image.LANCZOS)
     im.save(os.path.join(OUT, name + '.png'))
     print('wrote %s.png (%dx%d)' % (name, im.width, im.height))
 
 
 def close_icon():
-    im, d = canvas()
-    line(d, (9.5, 8.5), (18.5, 21.5))
-    line(d, (18.5, 8.5), (9.5, 21.5))
-    return im
+    w, h = 14, 15
+    im, d = canvas(w, h)
+    line(d, (3.6, 4.2), (10.4, 10.8))
+    line(d, (10.4, 4.2), (3.6, 10.8))
+    return im, w, h
 
 
 def zoom_icon():
-    im, d = canvas()
-    cx, cy, r = 12.0, 11.5, 5.6
+    w, h = 14, 15
+    im, d = canvas(w, h)
+    cx, cy, r = 5.9, 5.7, 2.7
     d.ellipse([(cx - r) * SS, (cy - r) * SS, (cx + r) * SS, (cy + r) * SS],
-              outline=INK, width=int(STROKE * SS))
-    line(d, (cx + r * 0.72, cy + r * 0.72), (21.0, 21.5))
-    return im
+              outline=INK, width=max(1, int(round(STROKE * SS))))
+    line(d, (cx + r * 0.72, cy + r * 0.72), (10.6, 10.9))
+    return im, w, h
 
 
-def chevron(direction):
+def chevron(direction, w=14, h=15):
     """direction = -1 表示「‹」（上一页），+1 表示「›」。"""
-    im, d = canvas()
-    cx = 14.0
-    tip = (cx + direction * 4.2, 15.0)          # direction=-1（上一页）时箭尖在左
-    top = (cx - direction * 2.6, 7.5)           # 两臂在箭尖的反侧
-    bot = (cx - direction * 2.6, 22.5)
+    im, d = canvas(w, h)
+    cx, cy = w / 2.0, h / 2.0
+    tip = (cx + direction * 2.1, cy)
+    top = (cx - direction * 1.3, cy - 3.6)
+    bot = (cx - direction * 1.3, cy + 3.6)
     line(d, top, tip)
     line(d, tip, bot)
-    return im
+    return im, w, h
 
 
 def main():
     if not os.path.isdir(OUT):
         os.makedirs(OUT)
-    save(close_icon(), 'cc_btn_close')
-    save(zoom_icon(), 'cc_btn_zoom')
-    save(chevron(-1), 'cc_btn_left')
-    save(chevron(+1), 'cc_btn_right')
+    for fn, name in ((close_icon, 'cc_btn_close'), (zoom_icon, 'cc_btn_zoom'),
+                     (lambda: chevron(-1, 16, 16), 'cc_btn_left'),
+                     (lambda: chevron(+1), 'cc_btn_right')):
+        im, w, h = fn()
+        save(im, name, w, h)
 
 
 if __name__ == '__main__':

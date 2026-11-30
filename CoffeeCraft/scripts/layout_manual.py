@@ -36,7 +36,18 @@ BODY_X, BODY_W = 30, 254
 BODY_SIZE = 11
 TITLE_SIZE = 15
 SERIF_TITLE_SIZE = 21
-PAPER_BOTTOM = 344  # 正文框下沿；再往下是页码框（346.5）与翻页键（358）
+PAPER_BOTTOM = 344  # 正文框下沿；再往下是页码（374）与翻页键（380）
+PAGE_SIZE = 15.5    # 页码字号；17.5 会让「第2/9页」顶到右边那颗翻页键
+
+# 每页底部的插图（用模组自带的物品图标，`Textures/Items/<name>.png`）。
+# 键是页名，值是 (sprite 键, 宽, 高)；居中摆在 ISSUE_Y 起。
+ISSUE_Y = 286
+ILLUSTRATIONS = {
+    'cover': ('cc_book', 40, 60),
+    'process_roast': ('cc_roaster', 42, 56),
+    'process_grind': ('cc_grinder', 34, 51),
+    'process_brew': ('cc_brewer', 42, 56),
+}
 
 TITLE_X, TITLE_W, TITLE_H, TITLE_Y = 26, 262, 26, 34
 SERIF_TITLE_Y, SERIF_TITLE_H = 44, 34
@@ -44,20 +55,21 @@ LEAD = 14           # 标题与正文之间
 
 MOD_ID = 'harness.coffee-craft'
 
-# chrome：位置/尺寸照 PaperStarters.DefaultChrome(314×402, scale=1) 抄，
-# 只有 sprite 换成自己的（键 = Textures/Paper/<文件名>，前面加模组 id）。
+# chrome：位置/尺寸照 PaperStarters.DefaultChrome(314×402, 2) 抄——也就是原版书的实际取值：
+# close/zoom/flip_right 都是 14×15，flip_left 16×16，页码框 33×25 居中，翻页键在 112 / 188。
+# 只有 sprite 是自己画的（键 = Textures/Paper/<文件名>，前面加模组 id），坐标一个不改。
 CHROME = [
-    {'type': 'button', 'action': 'close', 'id': 'close', 'x': 280, 'y': 5, 'w': 28, 'h': 30,
+    {'type': 'button', 'action': 'close', 'id': 'close', 'x': 297, 'y': 2.5, 'w': 14, 'h': 15,
      'sprite': MOD_ID + ':cc_btn_close'},
-    {'type': 'button', 'action': 'zoom', 'id': 'zoom', 'x': 233, 'y': 7, 'w': 28, 'h': 30,
+    {'type': 'button', 'action': 'zoom', 'id': 'zoom', 'x': 273.5, 'y': 3.5, 'w': 14, 'h': 15,
      'sprite': MOD_ID + ':cc_btn_zoom'},
-    {'type': 'button', 'action': 'flip_left', 'id': 'flip_left', 'x': 91, 'y': 358, 'w': 32, 'h': 32,
+    {'type': 'button', 'action': 'flip_left', 'id': 'flip_left', 'x': 112, 'y': 380, 'w': 16, 'h': 16,
      'sprite': MOD_ID + ':cc_btn_left'},
-    {'type': 'button', 'action': 'flip_right', 'id': 'flip_right', 'x': 195.5, 'y': 359, 'w': 28, 'h': 30,
+    {'type': 'button', 'action': 'flip_right', 'id': 'flip_right', 'x': 188, 'y': 380.5, 'w': 14, 'h': 15,
      'sprite': MOD_ID + ':cc_btn_right'},
     {'type': 'text', 'action': 'page_indicator', 'id': 'page_indicator', 'style': 'page_number',
-     'align': 'center', 'valign': 'middle', 'wrap': False,
-     'x': 124, 'y': 346.5, 'w': 66, 'h': 50},
+     'fontSize': PAGE_SIZE, 'align': 'center', 'valign': 'middle', 'wrap': False,
+     'x': 140.5, 'y': 374, 'w': 33, 'h': 25},
 ]
 
 # 9 页：封面 → 三台机器各一页 → 时间轴 → 一杯的价值 → 分级 → 区域 → 注意事项
@@ -127,13 +139,23 @@ def build_page(name, title_key, body_keys, cover):
     flow = {'type': 'flow', 'id': name + '_flow', 'x': BODY_X, 'y': flow_y,
             'w': BODY_W, 'h': PAPER_BOTTOM - flow_y, 'spacing': SPACING}
 
-    elements = [title, flow]
+    # 标题下那道细线：原版书和工坊里那本都有一根，缺了就显得空
+    rule_y = flow_y - 12
+    elements = [title,
+                {'type': 'line', 'id': name + '_rule',
+                 'x': BODY_X, 'y': rule_y, 'x2': BODY_X + BODY_W, 'y2': rule_y,
+                 'thickness': 1.0, 'color': '#3a332e', 'arrow': 'none'},
+                flow]
     for i, key in enumerate(body_keys, start=1):
         elements.append({
             'type': 'text', 'id': '%s_p%d' % (name, i), 'flow': flow['id'],
             'loc': key, 'style': 'body', 'fontSize': BODY_SIZE,
             'autoHeight': True, 'w': 0, 'h': 0, 'wrap': True,
         })
+    if name in ILLUSTRATIONS:
+        sprite, w, h = ILLUSTRATIONS[name]
+        elements.append({'type': 'image', 'id': name + '_art', 'sprite': sprite,
+                         'x': round(157 - w / 2.0, 1), 'y': ISSUE_Y, 'w': w, 'h': h, 'fit': 'fit'})
     return {'name': name, 'elements': elements}
 
 
