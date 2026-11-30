@@ -27,10 +27,19 @@ GRIND_MARK = 'grind_1` … `_10'
 
 BTN_SUFFIX = ('_btn', '.start', '.stop', '.brew', '.grind', '.continuous', '.one', '.all', '.transfer')
 
+# 键名撞上按钮后缀、但其实是**面板读数**的那几条：它们按「其余」的 90/180 算。
+# `cc.panel.brewer.grind` 是「浅烘咖啡浆 · 研磨 3」这种状态行，不是按钮文字。
+BTN_EXEMPT = ('cc.panel.brewer.grind',
+              )
+
+# 已经删掉、但版本记录里还会被提到的键（R4 不算它们）。
+RETIRED_KEYS = ('cc.manual.process.9',   # v12 拆成 9a / 9b
+                )
+
 
 def limits_for(key):
     """按词条类型给长度上限（中文字符数, 英文字符数），数值取自附录 C §4.1。"""
-    if key.endswith(BTN_SUFFIX):
+    if key.endswith(BTN_SUFFIX) and key not in BTN_EXEMPT:
         return 6, 12
     if key.startswith('cc.status.'):
         return 28, 56
@@ -89,6 +98,9 @@ def main():
     if GRIND_MARK in text:
         ckeys.discard('cc.panel.grinder.grind_1')
         ckeys.update('cc.panel.grinder.grind_%d' % i for i in range(1, 11))
+    # 附录 C 的「版本记录」里会**提到已删除的旧键**（否则读文档的人不知道它去哪了），
+    # 那不是「C 里定义了但 CSV 忘了」，别算成 R4。
+    ckeys -= set(RETIRED_KEYS)
     miss_in_csv = sorted(ckeys - set(zh))
     miss_in_c = sorted(set(zh) - ckeys)
     if miss_in_csv:

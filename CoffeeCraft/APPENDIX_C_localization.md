@@ -373,7 +373,7 @@
 |---|---|---|
 | `cc.upgrade.kit.title` | 咖啡工艺套件 | Coffee Craft Kit |
 | `cc.upgrade.kit.subtitle` | 咖啡设备 | Coffee Equipment |
-| `cc.upgrade.kit.desc` | 王尔德会替你盘下一家倒闭咖啡馆的整套设备，直接送到店里：烘焙机、研磨机、咖啡机各一台，外加一本工艺手册。机器都是旧货，成色不佳，但运转正常。 | Wilde buys out a closed café's whole setup and has it delivered to your shop: a roaster, a grinder and an espresso machine, plus a handwritten process manual. The machines are second-hand and show their age, but they all still turn. |
+| `cc.upgrade.kit.desc` | 王尔德会替你盘下一家倒闭咖啡馆的整套设备，直接送到店里：烘焙机、研磨机、咖啡机各一台，外加一本工艺手册。机器都是旧货，成色不佳，但运转正常。 | Wilde buys out a closed cafe and has the setup delivered: a roaster, a grinder, an espresso machine and a process manual. All second-hand, but they still turn. |
 | `cc.upgrade.bought` | 已解锁 | Unlocked |
 
 - `cc.upgrade.bought` 走 `AddNetworkUpgrade` 的 `alreadyBought`。
