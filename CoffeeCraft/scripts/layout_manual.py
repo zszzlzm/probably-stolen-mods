@@ -1,19 +1,14 @@
 # -*- coding: utf-8 -*-
-"""生成 `mod/Books/cc_manual.json` 的 9 页（flow 自动排版版）。
+"""生成 `mod/Books/cc_manual.json` 的 9 页。
 
-**为什么从「算坐标」换成 flow**：原来自绘坐标要靠脚本估行数（字宽、行高、行数），估错就会压字；
-而且每次改文案都得重算。`flow` 元素在引擎里就是一个 `VerticalLayoutGroup`
-（`PaperUI.BuildFlow`：`childControlWidth/Height = true`），子元素 `w/h` 给 0、`autoHeight: true`
-就由 TMP 自己撑高——压字和超框在这个结构下不可能发生。
+正文用 **flow** 自动排版（`PaperUI.BuildFlow` 就是 VerticalLayoutGroup，子元素 `w=0 h=0 autoHeight`
+由 TMP 自己撑高），所以这里只决定四件事：页序、每页标题、正文分几段、插图多大放哪。
 
-这一版只决定三件事：页序、每页的标题、每页正文分成几段（段间距 `SPACING`）。
-文案本身在 `mod/Localization/*.csv`，改文案不用动这个脚本；改页序/拆段才动。
+版式（2026-11-30 玩家定）：**标题 → 手绘横线 → 插图 → 正文**。插图在上、文字在下，
+所以有图的页正文框从 y≈184 起，没图的页从 y≈76 起。
 
-坐标空间：`notebook_manual` 的设计尺寸 314 × 402（屏幕上整页 ×2）。正文框下沿停在
-`PAPER_BOTTOM`，给 y≈346 起的页码框和翻页键让位。
-
-chrome 的图标是自己画的（`scripts/make_manual_icons.py`）：原版 `paper_buttons_*` 靠
-`PaperAssetCatalog` 查名字，本体运行时取不到，按钮会退化成蓝方块。
+坐标空间：纸底 `cc_manual_page` 是 314 × 402（1:1 进屏幕），正文框下沿停在 `PAPER_BOTTOM`，
+给 y≈374 起的页码与 380 的翻页键让位。文案在 `mod/Localization/*.csv`，改文案不用动这个脚本。
 
     python scripts\\layout_manual.py
 """
@@ -27,37 +22,37 @@ BOOK = os.path.join(HERE, 'mod', 'Books', 'cc_manual.json')
 ZH = os.path.join(HERE, 'mod', 'Localization', 'zh.csv')
 EN = os.path.join(HERE, 'mod', 'Localization', 'en.csv')
 
+MOD_ID = 'harness.coffee-craft'
+BACKGROUND = MOD_ID + ':cc_manual_page'
+
 SPACING = 8         # 段间距（设计单位）
 BODY_X, BODY_W = 30, 254
 
-# 字号：原版 `PaperTextStyle` 的 body 只有 7.5，那是给「小纸条」用的；
-# 原版手册（水培农业手册那种，走 MultiPageUIManager 的 prefab）正文明显更大。
-# 这里用显式 `fontSize` 盖掉样式默认值，标题同步放大，保持层级。
+# 字号：原版 `PaperTextStyle.body` 只有 7.5，那是便条/小抄的体例；原版手册（走 prefab 的那种）
+# 正文明显更大。这里用元素级 `fontSize` 盖掉样式默认值，标题同步放大保持层级。
 BODY_SIZE = 11
 TITLE_SIZE = 15
 SERIF_TITLE_SIZE = 21
-PAPER_BOTTOM = 344  # 正文框下沿；再往下是页码（374）与翻页键（380）
-PAGE_SIZE = 15.5    # 页码字号；17.5 会让「第2/9页」顶到右边那颗翻页键
+PAGE_SIZE = 15.5    # 页码；17.5 会顶到右边那颗翻页键
 
-# 每页底部的插图（用模组自带的物品图标，`Textures/Items/<name>.png`）。
-# 键是页名，值是 (sprite 键, 宽, 高)；居中摆在 ISSUE_Y 起。
-ISSUE_Y = 286
-ILLUSTRATIONS = {
-    'cover': ('cc_book', 40, 60),
-    'process_roast': ('cc_roaster', 42, 56),
-    'process_grind': ('cc_grinder', 34, 51),
-    'process_brew': ('cc_brewer', 42, 56),
-}
-
+PAPER_BOTTOM = 344
 TITLE_X, TITLE_W, TITLE_H, TITLE_Y = 26, 262, 26, 34
 SERIF_TITLE_Y, SERIF_TITLE_H = 44, 34
-LEAD = 14           # 标题与正文之间
+RULE_GAP = 4        # 标题底 → 横线
+ART_GAP = 8         # 横线 → 插图、插图 → 正文
+RULE_H = 4
 
-MOD_ID = 'harness.coffee-craft'
+# 插图：页名 → (sprite 键, 宽)。用交付的墨线稿（`cc_art_*`，184×236），高度统一 104、宽 81。
+# 三台机器的像素物品图标（`cc_roaster` 等）仍留在 `Textures/Items/` 给物品用，不混进手册。
+ART_H = 104
+ART = {
+    'cover': ('cc_art_cup', 81),
+    'process_roast': ('cc_art_roaster', 81),
+    'process_grind': ('cc_art_grinder', 81),
+    'process_brew': ('cc_art_brewer', 81),
+}
 
-# chrome：位置/尺寸照 PaperStarters.DefaultChrome(314×402, 2) 抄——也就是原版书的实际取值：
-# close/zoom/flip_right 都是 14×15，flip_left 16×16，页码框 33×25 居中，翻页键在 112 / 188。
-# 只有 sprite 是自己画的（键 = Textures/Paper/<文件名>，前面加模组 id），坐标一个不改。
+# chrome：坐标照 `DefaultChrome(314×402, 2)`，sprite 用交付的 14×15 那套。
 CHROME = [
     {'type': 'button', 'action': 'close', 'id': 'close', 'x': 297, 'y': 2.5, 'w': 14, 'h': 15,
      'sprite': MOD_ID + ':cc_btn_close'},
@@ -71,6 +66,9 @@ CHROME = [
      'fontSize': PAGE_SIZE, 'align': 'center', 'valign': 'middle', 'wrap': False,
      'x': 140.5, 'y': 374, 'w': 33, 'h': 25},
 ]
+
+STAMP = {'type': 'image', 'id': 'cover_stamp', 'sprite': MOD_ID + ':cc_manual_stamp',
+         'x': 236, 'y': 88, 'w': 64, 'h': 64, 'fit': 'fit'}
 
 # 9 页：封面 → 三台机器各一页 → 时间轴 → 一杯的价值 → 分级 → 区域 → 注意事项
 PAGES = [
@@ -96,6 +94,19 @@ PAGES = [
 ]
 
 
+def geometry(name):
+    """返回 (标题 y, 标题 h, 横线 y, 正文框 y)。"""
+    cover = name == 'cover'
+    ty = SERIF_TITLE_Y if cover else TITLE_Y
+    th = SERIF_TITLE_H if cover else TITLE_H
+    rule_y = ty + th + RULE_GAP
+    if name in ART:
+        flow_y = rule_y + RULE_H + ART_GAP + ART_H + ART_GAP
+    else:
+        flow_y = rule_y + RULE_H + ART_GAP
+    return ty, th, rule_y, flow_y
+
+
 def load_csv(path):
     out = {}
     for line in io.open(path, encoding='utf-8-sig'):
@@ -108,10 +119,9 @@ def load_csv(path):
 
 
 def estimate_height(body_keys, zh, en, width=BODY_W, size=BODY_SIZE, spacing=SPACING):
-    """粗估正文块高度，用来兜住「字号调大后压到页码」这一种翻车。
+    """粗估正文块高度，用来兜住「字号或插图改完压到页码」这一种翻车。
 
-    全角按 1.02 em、半角按 0.55 em 估宽（保守），行高按 1.47 em（`PaperTextStyle` 的行距观感），
-    每段取中英较长的那个来算——同一时刻只显示一种语言。
+    全角按 1.02 em、半角按 0.55 em 估宽（保守），行高按 1.47 em，每段取中英较长的那一个。
     """
     line_h = size * 1.47
     total = 0.0
@@ -124,63 +134,64 @@ def estimate_height(body_keys, zh, en, width=BODY_W, size=BODY_SIZE, spacing=SPA
     return total + spacing * max(0, len(body_keys) - 1)
 
 
-def build_page(name, title_key, body_keys, cover):
-    title_style = 'serif_title' if cover else 'title'
-    title_y = SERIF_TITLE_Y if cover else TITLE_Y
-    title_h = SERIF_TITLE_H if cover else TITLE_H
+def build_page(name, title_key, body_keys):
+    cover = name == 'cover'
+    title_y, title_h, rule_y, flow_y = geometry(name)
 
-    title = {'type': 'text', 'id': name + '_title', 'loc': title_key, 'style': title_style,
+    title = {'type': 'text', 'id': name + '_title', 'loc': title_key,
+             'style': 'serif_title' if cover else 'title',
              'x': TITLE_X, 'y': title_y, 'w': TITLE_W, 'h': title_h, 'wrap': False,
              'fontSize': SERIF_TITLE_SIZE if cover else TITLE_SIZE}
     if cover:
         title['align'] = 'center'
 
-    flow_y = title_y + title_h + LEAD
+    elements = [title,
+                {'type': 'image', 'id': name + '_rule', 'sprite': MOD_ID + ':cc_manual_rule',
+                 'x': BODY_X, 'y': rule_y, 'w': BODY_W, 'h': RULE_H, 'fit': 'stretch'}]
+
+    if name in ART:
+        sprite, w = ART[name]
+        elements.append({'type': 'image', 'id': name + '_art', 'sprite': MOD_ID + ':' + sprite,
+                         'x': round(157 - w / 2.0, 1), 'y': rule_y + RULE_H + ART_GAP,
+                         'w': w, 'h': ART_H, 'fit': 'fit'})
+    if cover:
+        elements.append(dict(STAMP))
+
     flow = {'type': 'flow', 'id': name + '_flow', 'x': BODY_X, 'y': flow_y,
             'w': BODY_W, 'h': PAPER_BOTTOM - flow_y, 'spacing': SPACING}
-
-    # 标题下那道细线：原版书和工坊里那本都有一根，缺了就显得空
-    rule_y = flow_y - 12
-    elements = [title,
-                {'type': 'line', 'id': name + '_rule',
-                 'x': BODY_X, 'y': rule_y, 'x2': BODY_X + BODY_W, 'y2': rule_y,
-                 'thickness': 1.0, 'color': '#3a332e', 'arrow': 'none'},
-                flow]
+    elements.append(flow)
     for i, key in enumerate(body_keys, start=1):
         elements.append({
             'type': 'text', 'id': '%s_p%d' % (name, i), 'flow': flow['id'],
             'loc': key, 'style': 'body', 'fontSize': BODY_SIZE,
             'autoHeight': True, 'w': 0, 'h': 0, 'wrap': True,
         })
-    if name in ILLUSTRATIONS:
-        sprite, w, h = ILLUSTRATIONS[name]
-        elements.append({'type': 'image', 'id': name + '_art', 'sprite': sprite,
-                         'x': round(157 - w / 2.0, 1), 'y': ISSUE_Y, 'w': w, 'h': h, 'fit': 'fit'})
     return {'name': name, 'elements': elements}
 
 
 def main():
     book = json.load(io.open(BOOK, encoding='utf-8-sig'))
-    pages = [build_page(name, title_key, body_keys, name == 'cover')
-             for name, title_key, body_keys in PAGES]
+    pages = [build_page(name, title_key, body_keys) for name, title_key, body_keys in PAGES]
     book['pages'] = pages
     book['chrome'] = CHROME
+    book['background'] = BACKGROUND
     io.open(BOOK, 'w', encoding='utf-8', newline='\n').write(
         json.dumps(book, ensure_ascii=False, indent=1) + '\n')
 
     zh, en = load_csv(ZH), load_csv(EN)
-    print('pages=%d elements=%d' % (len(pages), sum(len(p['elements']) for p in pages)))
+    print('pages=%d elements=%d  background=%s'
+          % (len(pages), sum(len(p['elements']) for p in pages), book['background']))
     over = []
     for name, _, body_keys in PAGES:
-        start = 92 if name == 'cover' else 74
-        room = PAPER_BOTTOM - start
+        _, _, _, flow_y = geometry(name)
+        room = PAPER_BOTTOM - flow_y
         need = estimate_height(body_keys, zh, en)
         flag = ''
         if need > room:
             over.append(name)
             flag = '  <-- 超出 %d' % (need - room)
-        print('  %-13s title + %d 段   高约 %3d / %d%s'
-              % (name, len(body_keys), need, room, flag))
+        print('  %-13s %s 起 y=%3d  正文约 %3d / %d%s'
+              % (name, '插图' if name in ART else '纯文字', flow_y, need, room, flag))
     if over:
         print('WARNING: 以下页按估算会压到页码区：%s' % ', '.join(over))
 

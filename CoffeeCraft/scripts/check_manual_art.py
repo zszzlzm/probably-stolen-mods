@@ -21,6 +21,10 @@ from PIL import Image, ImageStat
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(HERE, 'mod', 'Textures', 'Paper')
+if '--dir' in sys.argv:                      # 验收交付包：--dir delivery/manual_art_v1
+    ART = sys.argv[sys.argv.index('--dir') + 1]
+    if not os.path.isabs(ART):
+        ART = os.path.join(HERE, ART)
 
 PAPER = (196, 196, 176)      # 原版 notebook_manual 纸色
 TEXT_BOX = (30, 74, 284, 344)  # 正文安全区 x0,y0,x1,y1

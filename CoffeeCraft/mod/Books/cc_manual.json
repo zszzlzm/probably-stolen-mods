@@ -1,7 +1,7 @@
 {
  "id": "cc_manual",
  "title": "Coffee Craft Manual",
- "background": "notebook_manual",
+ "background": "harness.coffee-craft:cc_manual_page",
  "sounds": true,
  "draggable": true,
  "zoomable": true,
@@ -31,23 +31,42 @@
      "align": "center"
     },
     {
-     "type": "line",
+     "type": "image",
      "id": "cover_rule",
+     "sprite": "harness.coffee-craft:cc_manual_rule",
      "x": 30,
-     "y": 80,
-     "x2": 284,
-     "y2": 80,
-     "thickness": 1.0,
-     "color": "#3a332e",
-     "arrow": "none"
+     "y": 82,
+     "w": 254,
+     "h": 4,
+     "fit": "stretch"
+    },
+    {
+     "type": "image",
+     "id": "cover_art",
+     "sprite": "harness.coffee-craft:cc_art_cup",
+     "x": 116.5,
+     "y": 94,
+     "w": 81,
+     "h": 104,
+     "fit": "fit"
+    },
+    {
+     "type": "image",
+     "id": "cover_stamp",
+     "sprite": "harness.coffee-craft:cc_manual_stamp",
+     "x": 236,
+     "y": 88,
+     "w": 64,
+     "h": 64,
+     "fit": "fit"
     },
     {
      "type": "flow",
      "id": "cover_flow",
      "x": 30,
-     "y": 92,
+     "y": 206,
      "w": 254,
-     "h": 252,
+     "h": 138,
      "spacing": 8
     },
     {
@@ -73,16 +92,6 @@
      "w": 0,
      "h": 0,
      "wrap": true
-    },
-    {
-     "type": "image",
-     "id": "cover_art",
-     "sprite": "cc_book",
-     "x": 137.0,
-     "y": 286,
-     "w": 40,
-     "h": 60,
-     "fit": "fit"
     }
    ]
   },
@@ -102,23 +111,32 @@
      "fontSize": 15
     },
     {
-     "type": "line",
+     "type": "image",
      "id": "process_roast_rule",
+     "sprite": "harness.coffee-craft:cc_manual_rule",
      "x": 30,
-     "y": 62,
-     "x2": 284,
-     "y2": 62,
-     "thickness": 1.0,
-     "color": "#3a332e",
-     "arrow": "none"
+     "y": 64,
+     "w": 254,
+     "h": 4,
+     "fit": "stretch"
+    },
+    {
+     "type": "image",
+     "id": "process_roast_art",
+     "sprite": "harness.coffee-craft:cc_art_roaster",
+     "x": 116.5,
+     "y": 76,
+     "w": 81,
+     "h": 104,
+     "fit": "fit"
     },
     {
      "type": "flow",
      "id": "process_roast_flow",
      "x": 30,
-     "y": 74,
+     "y": 188,
      "w": 254,
-     "h": 270,
+     "h": 156,
      "spacing": 8
     },
     {
@@ -156,16 +174,6 @@
      "w": 0,
      "h": 0,
      "wrap": true
-    },
-    {
-     "type": "image",
-     "id": "process_roast_art",
-     "sprite": "cc_roaster",
-     "x": 136.0,
-     "y": 286,
-     "w": 42,
-     "h": 56,
-     "fit": "fit"
     }
    ]
   },
@@ -185,23 +193,32 @@
      "fontSize": 15
     },
     {
-     "type": "line",
+     "type": "image",
      "id": "process_grind_rule",
+     "sprite": "harness.coffee-craft:cc_manual_rule",
      "x": 30,
-     "y": 62,
-     "x2": 284,
-     "y2": 62,
-     "thickness": 1.0,
-     "color": "#3a332e",
-     "arrow": "none"
+     "y": 64,
+     "w": 254,
+     "h": 4,
+     "fit": "stretch"
+    },
+    {
+     "type": "image",
+     "id": "process_grind_art",
+     "sprite": "harness.coffee-craft:cc_art_grinder",
+     "x": 116.5,
+     "y": 76,
+     "w": 81,
+     "h": 104,
+     "fit": "fit"
     },
     {
      "type": "flow",
      "id": "process_grind_flow",
      "x": 30,
-     "y": 74,
+     "y": 188,
      "w": 254,
-     "h": 270,
+     "h": 156,
      "spacing": 8
     },
     {
@@ -227,16 +244,6 @@
      "w": 0,
      "h": 0,
      "wrap": true
-    },
-    {
-     "type": "image",
-     "id": "process_grind_art",
-     "sprite": "cc_grinder",
-     "x": 140.0,
-     "y": 286,
-     "w": 34,
-     "h": 51,
-     "fit": "fit"
     }
    ]
   },
@@ -256,23 +263,32 @@
      "fontSize": 15
     },
     {
-     "type": "line",
+     "type": "image",
      "id": "process_brew_rule",
+     "sprite": "harness.coffee-craft:cc_manual_rule",
      "x": 30,
-     "y": 62,
-     "x2": 284,
-     "y2": 62,
-     "thickness": 1.0,
-     "color": "#3a332e",
-     "arrow": "none"
+     "y": 64,
+     "w": 254,
+     "h": 4,
+     "fit": "stretch"
+    },
+    {
+     "type": "image",
+     "id": "process_brew_art",
+     "sprite": "harness.coffee-craft:cc_art_brewer",
+     "x": 116.5,
+     "y": 76,
+     "w": 81,
+     "h": 104,
+     "fit": "fit"
     },
     {
      "type": "flow",
      "id": "process_brew_flow",
      "x": 30,
-     "y": 74,
+     "y": 188,
      "w": 254,
-     "h": 270,
+     "h": 156,
      "spacing": 8
     },
     {
@@ -310,16 +326,6 @@
      "w": 0,
      "h": 0,
      "wrap": true
-    },
-    {
-     "type": "image",
-     "id": "process_brew_art",
-     "sprite": "cc_brewer",
-     "x": 136.0,
-     "y": 286,
-     "w": 42,
-     "h": 56,
-     "fit": "fit"
     }
    ]
   },
@@ -339,23 +345,22 @@
      "fontSize": 15
     },
     {
-     "type": "line",
+     "type": "image",
      "id": "roast_rule",
+     "sprite": "harness.coffee-craft:cc_manual_rule",
      "x": 30,
-     "y": 62,
-     "x2": 284,
-     "y2": 62,
-     "thickness": 1.0,
-     "color": "#3a332e",
-     "arrow": "none"
+     "y": 64,
+     "w": 254,
+     "h": 4,
+     "fit": "stretch"
     },
     {
      "type": "flow",
      "id": "roast_flow",
      "x": 30,
-     "y": 74,
+     "y": 76,
      "w": 254,
-     "h": 270,
+     "h": 268,
      "spacing": 8
     },
     {
@@ -436,23 +441,22 @@
      "fontSize": 15
     },
     {
-     "type": "line",
+     "type": "image",
      "id": "score_rule",
+     "sprite": "harness.coffee-craft:cc_manual_rule",
      "x": 30,
-     "y": 62,
-     "x2": 284,
-     "y2": 62,
-     "thickness": 1.0,
-     "color": "#3a332e",
-     "arrow": "none"
+     "y": 64,
+     "w": 254,
+     "h": 4,
+     "fit": "stretch"
     },
     {
      "type": "flow",
      "id": "score_flow",
      "x": 30,
-     "y": 74,
+     "y": 76,
      "w": 254,
-     "h": 270,
+     "h": 268,
      "spacing": 8
     },
     {
@@ -509,23 +513,22 @@
      "fontSize": 15
     },
     {
-     "type": "line",
+     "type": "image",
      "id": "grade_rule",
+     "sprite": "harness.coffee-craft:cc_manual_rule",
      "x": 30,
-     "y": 62,
-     "x2": 284,
-     "y2": 62,
-     "thickness": 1.0,
-     "color": "#3a332e",
-     "arrow": "none"
+     "y": 64,
+     "w": 254,
+     "h": 4,
+     "fit": "stretch"
     },
     {
      "type": "flow",
      "id": "grade_flow",
      "x": 30,
-     "y": 74,
+     "y": 76,
      "w": 254,
-     "h": 270,
+     "h": 268,
      "spacing": 8
     },
     {
@@ -630,23 +633,22 @@
      "fontSize": 15
     },
     {
-     "type": "line",
+     "type": "image",
      "id": "region_rule",
+     "sprite": "harness.coffee-craft:cc_manual_rule",
      "x": 30,
-     "y": 62,
-     "x2": 284,
-     "y2": 62,
-     "thickness": 1.0,
-     "color": "#3a332e",
-     "arrow": "none"
+     "y": 64,
+     "w": 254,
+     "h": 4,
+     "fit": "stretch"
     },
     {
      "type": "flow",
      "id": "region_flow",
      "x": 30,
-     "y": 74,
+     "y": 76,
      "w": 254,
-     "h": 270,
+     "h": 268,
      "spacing": 8
     },
     {
@@ -715,23 +717,22 @@
      "fontSize": 15
     },
     {
-     "type": "line",
+     "type": "image",
      "id": "notes_rule",
+     "sprite": "harness.coffee-craft:cc_manual_rule",
      "x": 30,
-     "y": 62,
-     "x2": 284,
-     "y2": 62,
-     "thickness": 1.0,
-     "color": "#3a332e",
-     "arrow": "none"
+     "y": 64,
+     "w": 254,
+     "h": 4,
+     "fit": "stretch"
     },
     {
      "type": "flow",
      "id": "notes_flow",
      "x": 30,
-     "y": 74,
+     "y": 76,
      "w": 254,
-     "h": 270,
+     "h": 268,
      "spacing": 8
     },
     {
