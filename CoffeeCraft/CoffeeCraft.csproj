@@ -10,6 +10,8 @@
     <DebugType>none</DebugType>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GameManaged>F:\SteamLibrary\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed</GameManaged>
+    <!-- M0 的技术验证机 cc_probe 只在本机要（K-99）：scripts/build.ps1 默认带上，-NoProbe 编发布版。 -->
+    <DefineConstants Condition="'$(CoffeeProbe)' == 'true'">$(DefineConstants);COFFEE_PROBE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/**/*.cs" />

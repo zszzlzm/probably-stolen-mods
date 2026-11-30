@@ -15,6 +15,7 @@ namespace CoffeeCraft
     {
         internal const string ModId = "harness.coffee-craft";
 
+
         internal static ModLog Log;
 
         private static bool hooksInstalled;
@@ -75,13 +76,18 @@ namespace CoffeeCraft
             {
                 return;
             }
-            // M0 的探针先不撤（测试台），三台真机器按 M1–M3 逐个登记进来。
+            // M0 的探针只在本机用（K-68 / K-99）：发布版用 -NoProbe 编译，这一段根本不进 DLL。
+            // 别用「放个文件就打开」那招——任何 System.IO 调用都会被加载器记成
+            // 「读取或写入此电脑上任意位置的文件」这个未声明权限，模组直接不加载（E§8.5）。
+            string ids = Roaster.ItemId + ", " + Grinder.ItemId + ", " + Brewer.ItemId;
+#if COFFEE_PROBE
             directory.Add(ProbeMachine.ItemId, ProbeMachine.Create);
+            ids = ProbeMachine.ItemId + ", " + ids;
+#endif
             directory.Add(Roaster.ItemId, Roaster.Create);
             directory.Add(Grinder.ItemId, Grinder.Create);
             directory.Add(Brewer.ItemId, Brewer.Create);
-            Log.Log("registered item ids: " + ProbeMachine.ItemId + ", " + Roaster.ItemId
-                + ", " + Grinder.ItemId + ", " + Brewer.ItemId);
+            Log.Log("registered item ids: " + ids);
         }
 
         private static void OnGameLoadedEarly()
@@ -101,11 +107,13 @@ namespace CoffeeCraft
             debugRegistered = true;
             try
             {
+#if COFFEE_PROBE
                 ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
                     Text.Get("cc.probe.name"), SpawnProbe, true);
                 // 自检：拖拽在 Unity 里没法用脚本复现（F§3），所以让游戏自己把瓶子放进槽位再跑一遍。
                 ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
                     Text.Get("cc.probe.selftest"), ProbeSelfTest.Run, true);
+#endif
                 ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
                     Text.Get("cc.machine.cc_roaster.name"), SpawnRoaster, true);
                 // M1 的四个档位边界与体积守恒：手拖做不了（F§3），让游戏自己灌浆、按开始、按结束。

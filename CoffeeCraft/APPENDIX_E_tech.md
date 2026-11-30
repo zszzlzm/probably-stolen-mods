@@ -202,6 +202,25 @@ ModHook.OnCreateTooltipLate;
 - **只能人眼看的**（版式、颜色、字距、悬停排版）在提案里就写明「进游戏看哪一页 / 点哪一下」，验完再下结论；
 - **结论分两句写**：「代码上改了什么」是源码事实，「看起来对了」是待验——别合成一句，别用前一句给后一句背书。
 
+### 8.5 别碰 `System.IO`：会被记成未声明权限（M5 实测）
+
+模组里只要出现一次 `File.Exists` 这类调用，加载器就记成 **「读取或写入此电脑上任意位置的文件」**这个权限；
+我们的 `<Capabilities />` 是空的，于是判定 `Changed` → **整个模组不加载**：
+
+```
+[咖啡工艺 / Coffee Craft] Changed: undeclared files
+[咖啡工艺 / Coffee Craft] Not loaded: Changed (新版本使用了未声明的权限：读取或写入此电脑上任意位置的文件).
+```
+
+2026-12-01 想让探针「本机放个文件才打开」，读的是 `File.Exists(Path.Combine(ModHelper.GetModDataFolder(...), "probe.on"))`，
+一进游戏就被拦。**重签救不回来**——判定依据是权限声明，不是哈希。
+
+所以：
+
+- **写**：只用 `ModHelper.WriteModDataFileText`（自检报告就是这么写的），它不走这条判定；
+- **读**：不要读。需要「本机才有」的开关就做成**编译开关**（K-99 的 `COFFEE_PROBE`），别放文件探针；
+- 真要读写任意文件，得在 `<Capabilities />` 里声明，玩家审核页上会看到这条权限——为一个咖啡模组不值得。
+
 ---
 
 ## 9. Harmony 清单
