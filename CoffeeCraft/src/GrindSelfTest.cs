@@ -13,7 +13,7 @@ namespace CoffeeCraft
     /// * **三种截断**（G§4.4）：原料不足时只搬剩的，并提示「仅可搬出」；
     /// * **空转**（G§3.4）：料不对时真转 1.50 s、**不扣电、不锁槽、不出浆**；
     /// * **连续研磨**（G§4.6）：1 个模块解锁，开着时不自停，按「停止」才结算；
-    /// * **右槽不要求空瓶**（K-80）：接着磨时 `CC_DOSE` 累加、`CC_GRIND` 记这一次的档位；
+    /// * **右槽不要求空瓶**（K-80）：接着磨时两个标签都只记**最近一次**；
     /// * **两种锁按钮的理由**（G§3.4）：剂量 0 / 右瓶装满 → `Problem()` 非空；
     /// * **预设模式按时间停**（回归）：成分除不尽时逐相取整会差几个 0.001 ml，
     ///   结束条件必须看时间，不能看「搬够了」——否则机器一直转（2026-11-30 实测踩到）。
@@ -253,17 +253,19 @@ namespace CoffeeCraft
             Next();
         }
 
-        // ── ③ 右槽**不要求空瓶**：可以接着磨，CC_DOSE 累加（K-80）──
+        // ── ③ 右槽**不要求空瓶**：可以接着磨，标签只记最近一次（K-80）──
         private static void TopUpCase()
         {
             if (!started)
             {
                 started = true;
                 timer = 0f;
-                // 上一炉（short）在右瓶里留了 6.0 ml 浆、CC_DOSE=6.0、CC_GRIND=5。
+                // 上一炉（short）在右瓶里留了 6.0 ml 浆、CC_GRIND=5、CC_DOSE=6.0。
                 FillSource(Liquids.Light, 10f, 10f);      // 50 % 浓度
+                run.OnGrindChanged(8);                    // 故意换一档，看标签到底记哪一次
                 run.NudgeDose(2.0f - run.DoseSeconds);    // 2.00 s = 10 ml 内容物 = 5 ml 浆
-                Ok("case topup", "target already holds 6.0 ml, source=cc_light 10 + water 10, dose=2.00 s");
+                Ok("case topup", "target already holds 6.0 ml, source=cc_light 10 + water 10, "
+                    + "dose=2.00 s, grind=8");
                 run.Start();
                 if (!run.IsRunning)
                 {
@@ -278,9 +280,11 @@ namespace CoffeeCraft
             }
             float pulp = Liquids.Ml(Liquids.PulpAmount(target));
             float dose = Tags.GetFloat(target, Tags.Dose);
-            Check("case topup", Math.Abs(pulp - 11f) < 0.05f && Math.Abs(dose - 11f) < 0.05f,
+            int level = Tags.GetInt(target, Tags.Grind);
+            Check("case topup", Math.Abs(pulp - 11f) < 0.05f && Math.Abs(dose - 5f) < 0.05f && level == 8,
                 "target pulp=" + Text.Decimal1(pulp) + " ml (expected 11.0), CC_DOSE="
-                + Text.Decimal1(dose) + " (expected 11.0 = 6 + 5)");
+                + Text.Decimal1(dose) + " (expected 5.0 = 最近一次), CC_GRIND=" + level + " (expected 8)");
+            run.OnGrindChanged(Grind);                    // 后续用例按 5 档继续
             Next();
         }
 

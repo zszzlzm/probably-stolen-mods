@@ -912,11 +912,11 @@ namespace CoffeeCraft
 
                 if (right != null && movedPulp > 0)
                 {
-                    // 可以往磨过的瓶里接着磨：浆量累加，研磨度按**这一次**的档位（K-80）。
-                    // 只认「还开着」的剂量标签——倒过瓶 / 倒空的瓶标签已清，别把旧值加进来。
-                    float previous = Tags.IsOn(right, Tags.Dose) ? Tags.GetFloat(right, Tags.Dose) : 0f;
+                    // 可以往磨过的瓶里接着磨：两个标签都只记**最近一次**（K-80）。
+                    // 剂量不累加——G§5.2 里 `CC_DOSE` 早就不是评分输入了（咖啡机按实际取料量算分），
+                    // 所以「这瓶最后一次磨的是什么」比「磨过几次加起来多少」更有用。
                     Tags.SetInt(right, Tags.Grind, grind);
-                    Tags.SetFloat(right, Tags.Dose, previous + Liquids.Ml(movedPulp));
+                    Tags.SetFloat(right, Tags.Dose, Liquids.Ml(movedPulp));
                 }
                 try
                 {
