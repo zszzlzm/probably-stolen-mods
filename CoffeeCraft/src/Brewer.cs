@@ -987,13 +987,23 @@ namespace CoffeeCraft
                 GameItem pulp = pulpSlot.childItem;
                 int roast = Liquids.RoastLevelOf(pulp);
                 int grind = Tags.GetInt(pulp, Tags.Grind);
-                string name = roast >= 0 ? Text.Get("cc.liquid." + Liquids.RoastIds[roast] + ".name") : "—";
-                pulpText.SetStatus(Text.Get("cc.panel.brewer.pulp"),
-                    roast < 0
-                        ? Text.Get("cc.panel.brewer.unground", name)
-                        : (grind > 0
-                            ? Text.Get("cc.panel.brewer.grind", name, grind)
-                            : Text.Get("cc.panel.brewer.unground", name)));
+                string state;
+                if (roast < 0)
+                {
+                    // 没有单一烘焙档：空瓶说「空」，混了两种浆说「混合」。
+                    // 原来这里硬套「— · 未研磨」，那个破折号在游戏字体里像「一」，读成「浆:一」。
+                    state = Text.Get(Liquids.PulpAmount(pulp) <= 0
+                        ? "cc.panel.brewer.pulp_empty"
+                        : "cc.panel.brewer.pulp_mixed");
+                }
+                else
+                {
+                    string name = Text.Get("cc.liquid." + Liquids.RoastIds[roast] + ".name");
+                    state = grind > 0
+                        ? Text.Get("cc.panel.brewer.grind", name, grind)
+                        : Text.Get("cc.panel.brewer.unground", name);
+                }
+                pulpText.SetStatus(Text.Get("cc.panel.brewer.pulp"), state);
                 leftText.SetStatus(Text.Get("cc.panel.brewer.left"),
                     Text.Decimal1(Liquids.Ml(Liquids.PulpAmount(pulp))) + " ml");
                 float share = ShareOf(pulp);

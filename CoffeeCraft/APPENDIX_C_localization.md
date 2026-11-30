@@ -191,7 +191,7 @@
 | `cc.panel.brewer.dose_value` | {0} ml · {1} | {0} ml · {1} |
 | `cc.panel.brewer.one` | 一份 | One dose |
 | `cc.panel.brewer.all` | 整瓶 | Whole bottle |
-| `cc.panel.brewer.cup` | 一杯 | Cup |
+| `cc.panel.brewer.cup` | 成品 | Cup |
 | `cc.panel.brewer.water` | 水质 | Water purity |
 | `cc.panel.brewer.water_amount` | 水量 | Water amount |
 | `cc.panel.brewer.extract` | 萃出 | Extracted |
@@ -599,6 +599,8 @@ M3 实现过程中发现正文表格里缺这几条（面板槽位标题、进�
 | `cc.panel.brewer.progress` | 进度 | Progress |
 | `cc.panel.brewer.grind` | {0} · 研磨 {1} | {0} · grind {1} |
 | `cc.panel.brewer.unground` | {0} · 未研磨 | {0} · unground |
+| `cc.panel.brewer.pulp_empty` | 空 | Empty |
+| `cc.panel.brewer.pulp_mixed` | 混合 | Mixed |
 | `cc.panel.brewer.dose_hint` | 每杯 | per cup |
 | `cc.panel.brewer.water_value` | {0} ml · 推荐 {1} | {0} ml · rec. {1} |
 | `cc.panel.brewer.conc_value` | {0} % · ×{1} | {0} % · ×{1} |
