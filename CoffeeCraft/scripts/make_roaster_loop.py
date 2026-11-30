@@ -3,7 +3,7 @@
 
 Source : refs/audio/roast_recording.wav
          (audio track of VID_20250429_121058.mp4, recorded by the user)
-Output : mod/Sounds/roaster_run.wav  (2.0 s loop)
+Output : mod/Sounds/roaster_run.wav  (5.0 s loop)
 
 What the recording actually contains, measured:
   * a real motor line at 53 Hz plus 100/200 Hz harmonics (the drum drive);
@@ -11,7 +11,7 @@ What the recording actually contains, measured:
   * a lot of phone-mic wind noise -- 47 % of the total energy is above 6 kHz,
     which is why it sounds like "hiss" and not like a machine.
 
-So the loop is band-limited to 40 Hz - 5 kHz, cut from the steadiest 2 s, and
+So the loop is band-limited to 40 Hz - 5 kHz, cut from the steadiest 5 s, and
 crossfaded at the seam.  No synthetic hum is added: the 53 Hz line is genuine.
 
     python scripts\\make_roaster_loop.py
@@ -25,7 +25,7 @@ HERE = pathlib.Path(__file__).resolve().parents[1]
 SRC = HERE / "refs" / "audio" / "roast_recording.wav"
 OUT = HERE / "mod" / "Sounds" / "roaster_run.wav"
 
-LOOP_SECONDS = 2.0
+LOOP_SECONDS = 5.0
 XFADE_SECONDS = 0.15
 TARGET_RMS_DBFS = -28.0
 
@@ -56,20 +56,27 @@ def biquad(x, sr, kind, fc, q=0.707):
     return y
 
 
-def steadiest_window(x, sr, length_s, probe_s=0.25):
-    n = int(length_s * sr)
+def pick_loop_window(x, sr, loop_s, xfade_s, probe_s=0.25, flat_slack=2.0):
+    """挑循环起点：先按帧 RMS 抖动筛出「够稳」的候选，再从中挑回绕差最小的。
+
+    折接缝之后，回绕处比的其实是源录音里相邻的两个样本——注意是 **loop_s** 处那对
+    （loop[0] 折出来正好等于 seg[L]，loop[-1] 是 seg[L-1]），不是 len(loop)+xfade 处
+    那对；取错位置就会挑到「看着最稳、接缝却咔一下」的开始点。
+    """
+    n = int((loop_s + xfade_s) * sr)
+    L = int(loop_s * sr)
     p = int(probe_s * sr)
-    if n >= len(x):
-        return x
-    rms = np.array([np.sqrt((x[i:i + p] ** 2).mean())
-                    for i in range(0, len(x) - p, p)])
-    best, best_var = 0, None
-    for start in range(0, len(rms) - int(length_s / probe_s) + 1):
-        chunk = rms[start:start + int(length_s / probe_s)]
-        v = chunk.std() / (chunk.mean() + 1e-12)
-        if best_var is None or v < best_var:
-            best_var, best = v, start
-    return x[best * p:best * p + n]
+    cands = []
+    for k in range(0, len(x) - n - 1, p):
+        seg = x[k:k + n]
+        rms = np.sqrt(np.convolve(seg ** 2, np.ones(p) / p, mode="valid"))
+        flat = rms.std() / (rms.mean() + 1e-12)
+        jump = abs(x[k + L - 1] - x[k + L]) / (np.sqrt((seg ** 2).mean()) + 1e-12)
+        cands.append((flat, jump, k))
+    flat_min = min(c[0] for c in cands)
+    ok = [c for c in cands if c[0] <= flat_min * flat_slack + 1e-9]
+    ok.sort(key=lambda c: c[1])
+    return ok[0][2]
 
 
 def seam_crossfade(seg, sr, xfade_s):
@@ -92,7 +99,9 @@ def main():
     for _ in range(3):                      # 36 dB/oct, to kill the phone wind hiss
         x = biquad(x, sr, "lowpass", 4500.0)
 
-    seg = steadiest_window(x, sr, LOOP_SECONDS + XFADE_SECONDS)
+    start = pick_loop_window(x, sr, LOOP_SECONDS, XFADE_SECONDS)
+    seg = x[start:start + int((LOOP_SECONDS + XFADE_SECONDS) * sr)]
+    print("  循环取自 %.2f s（抖动够稳，且回绕处最连续）" % (start / sr))
     seg = seam_crossfade(seg, sr, XFADE_SECONDS)
     seg *= 10 ** (TARGET_RMS_DBFS / 20) / (np.sqrt((seg ** 2).mean()) + 1e-12)
     seg = np.clip(seg, -1, 1)

@@ -286,7 +286,7 @@ Q = (45·s1 + 25·s2 + 30·s3) · 浓度系数          浓度系数 = clamp(浓
 |---|---|---|
 | `GrindMlPerSecond` | 5 | **上游内容物**的流速（不分相） |
 | `GrindMaxMl` | 55 | 预设模式单次上限，单位内容物（= `GrindMaxSeconds` × 5） |
-| `GrindMaxSeconds` | 11.00 | 预设模式的时间上限（0.50 s 的循环音正好除尽） |
+| `GrindMaxSeconds` | 11.00 | 预设模式的时间上限（`grinder_run.wav` 那 2.20 s 的循环音正好 5 圈除尽，D§6.3） |
 | `GrindStepSeconds` | 0.01 | 数据层步长 |
 | `GrindButtonStep` | 0.10 | 按钮步长（三个最佳剂量都是它的整数倍） |
 | `GrindLevels` | 10 | 研磨度档数 |

@@ -3,7 +3,7 @@
 
 Sources : refs/audio/brewer/*.m4a   (user, 2026-11-29)
 Outputs : mod/Sounds/brewer_start.wav   0.30 s  泵起转（咔—嗡）
-          mod/Sounds/brewer_run.wav     0.50 s  无缝循环，泵 + 滴滤
+          mod/Sounds/brewer_run.wav     2.50 s  无缝循环，泵 + 滴滤
           mod/Sounds/brewer_empty.wav   2.50 s  干泵（水箱空 / 没放粉，机器还在抽）
           （出杯"叮"复用 grinder_done.wav，不另做）
 
@@ -15,7 +15,7 @@ What the recordings actually contain, measured (mono 44.1k, 0.2 s RMS):
   * 实际萃取 10.18 s: 0.6-1.1 s 是开机那一下气声（重心 6 kHz，12-16 kHz 占 28 %），
     1.0-8.3 s 是泵 + 滴滤的稳态，8.4 s 后收尾。重心 852 Hz，1-3 kHz 比干泵多一倍
     （就是那点水滴）。
-    → 循环取 4.00 s 起的 0.50 s（抖动最低），折 0.10 s 接缝。
+    → 循环取 1.50-8.00 s 里抖动最低的 2.50 s（一杯正好一整圈），折 0.10 s 接缝。
   * 按钮声音 5.95 s: 六下按键（1.45 / 2.46 / 3.11 / 3.84 / 4.69 / 5.20 s），
     最响一击峰 -18.5 dBFS、重心 1702 Hz。**不用**——面板按钮走原版 UI 音。
 
@@ -52,7 +52,7 @@ SRC = {
     "extract": "实际萃取.m4a",
 }
 
-LOOP_SECONDS = 0.50
+LOOP_SECONDS = 2.50
 XFADE_SECONDS = 0.10
 LOOP_SEARCH = (1.50, 8.00)      # 只在湿萃取的稳态段里找
 LOOP_RMS_DBFS = -20.0
@@ -99,17 +99,28 @@ def biquad(x, sr, kind, fc, q=0.707):
     return y
 
 
-def steadiest_window(x, sr, length_s, probe_s=0.05):
-    n = int(length_s * sr)
+def pick_loop_window(x, sr, loop_s, xfade_s, probe_s=0.05, flat_slack=3.0):
+    """挑循环起点：先按帧 RMS 抖动筛出「够稳」的候选，再从中挑回绕差最小的。
+
+    回绕处比的是 loop_s 处那一对样本（loop[0] 折出来正好等于 seg[L]），不是
+    len(loop)+xfade 处那一对；取错位置就会挑到「看着最稳、接缝却咔一下」的开始点。
+    flat_slack 放到 3.0：泵声本身有水滴起伏，稳到 ±10 % 的窗口太挑，会把最连续的
+    那几刀全筛掉（2.50 s 那版一开始就因此量到 99.3 百分位）。
+    """
+    n = int((loop_s + xfade_s) * sr)
+    L = int(loop_s * sr)
     p = int(probe_s * sr)
-    nf = (len(x) - n) // p
-    scores = []
-    for k in range(nf):
-        seg = x[k * p:k * p + n]
+    cands = []
+    for k in range(0, len(x) - n - 1, p):
+        seg = x[k:k + n]
         rms = np.sqrt(np.convolve(seg ** 2, np.ones(p) / p, mode="valid"))
-        scores.append(rms.std() / (rms.mean() + 1e-12))
-    k = int(np.argmin(scores))
-    return x[k * p:k * p + n], k * p / sr
+        flat = rms.std() / (rms.mean() + 1e-12)
+        jump = abs(x[k + L - 1] - x[k + L]) / (np.sqrt((seg ** 2).mean()) + 1e-12)
+        cands.append((flat, jump, k))
+    flat_min = min(c[0] for c in cands)
+    ok = [c for c in cands if c[0] <= flat_min * flat_slack + 1e-9]
+    ok.sort(key=lambda c: c[1])
+    return ok[0][2]
 
 
 def seam_crossfade(seg, sr, xfade_s):
@@ -181,11 +192,12 @@ def main():
 
     # --- 循环：湿萃取稳态里最稳的 0.60 s，折 0.10 s 接缝 ---
     region = ext[int(LOOP_SEARCH[0] * sr):int(LOOP_SEARCH[1] * sr)]
-    seg, offset = steadiest_window(region, sr, LOOP_SECONDS + XFADE_SECONDS)
+    start = pick_loop_window(region, sr, LOOP_SECONDS, XFADE_SECONDS)
+    seg = region[start:start + int((LOOP_SECONDS + XFADE_SECONDS) * sr)]
     loop = seam_crossfade(seg, sr, XFADE_SECONDS)
     gain = 10 ** (LOOP_RMS_DBFS / 20) / (np.sqrt((loop ** 2).mean()) + 1e-12)
     loop = loop * gain
-    print("  循环取自 %.2f s（抖动最低）" % (LOOP_SEARCH[0] + offset))
+    print("  循环取自 %.2f s（抖动够稳，且回绕处最连续）" % (LOOP_SEARCH[0] + start / sr))
     write("brewer_run.wav", loop, sr)
 
     # --- 起转：干泵那条录的起转，跟循环同一个底噪，末尾对齐循环开头 ---
@@ -214,7 +226,7 @@ def main():
     steps = np.abs(np.diff(loop))
     pct = 100.0 * (steps < jump).mean()
     print("\n  接缝跳变 %.4f（自然步长的 %.1f 百分位）" % (jump, pct))
-    print("  循环 %.3f s，2.50 s 一句正好铺 5 遍" % (len(loop) / sr))
+    print("  循环 %.3f s，2.50 s 一句正好一整圈" % (len(loop) / sr))
 
 
 if __name__ == "__main__":

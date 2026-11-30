@@ -391,11 +391,11 @@ d = 滑条值，下限 min(d*, 瓶内浆量)、上限 min(瓶内浆量, 55)     
 
 | 文件 | 时长 | 内容 | 实测 |
 |---|---|---|---|
-| `grinder_start.wav` | 0.40 s | 电机起转（`完整研磨` 1.48 s 起） | 峰值 −10.4 dBFS，重心 1090 Hz |
-| `grinder_run.wav` | 0.50 s 无缝循环 | 有豆在磨（`完整研磨` 2.80 s 起） | RMS −20.0 dBFS，接缝跳变 28.8 百分位 |
+| `grinder_start.wav` | 0.40 s | 电机起转（`完整研磨` 1.48 s 起） | 峰值 −11.3 dBFS，重心 1090 Hz |
+| `grinder_run.wav` | 2.20 s 无缝循环 | 有豆在磨（`完整研磨` 1.90 s 起，`GrindMaxSeconds` 正好 5 圈） | RMS −20.0 dBFS，接缝跳变 8.5 百分位 |
 | `grinder_done.wav` | 0.55 s | 出粉杯「叮」（`叮叮杯1` 1.50 s 那一击） | 峰值 −4.0 dBFS，重心 5.7 kHz，0.3 s 后 −68 dB |
 | `grinder_puff.wav` | 0.28 s | 风箱一口（`风箱` 1.58 s 那口） | 峰值 −9.0 dBFS，重心 651 Hz |
-| `grinder_empty.wav` | 1.50 s | 空转（`空载启动1` 0.08 s 起） | 峰值 −14.0 dBFS，RMS −29.5，重心 424 Hz |
+| `grinder_empty.wav` | 1.50 s | 空转（`空载启动1` 0.08 s 起，掐掉开头 67 ms 静音） | 峰值 −14.0 dBFS，RMS −29.4，重心 326 Hz |
 
 - 剪法：`scripts/make_grinder_sounds.py`（源在 `refs/audio/grinder/`，脚本自己调 ffmpeg 转 44.1k 单声道）。
 - 循环来源那个 2.80 s 是**算出来的**：在 1.90–7.20 s 这段稳定研磨里，按 50 ms 帧 RMS 的抖动挑最小值，

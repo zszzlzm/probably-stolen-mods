@@ -3,7 +3,7 @@
 
 Sources : refs/audio/grinder/*.m4a   (user, 2026-11-29)
 Outputs : mod/Sounds/grinder_start.wav   0.44 s  电机起转（从"完整研磨"的起动段切）
-          mod/Sounds/grinder_run.wav     0.50 s  无缝循环，有豆在磨
+          mod/Sounds/grinder_run.wav     2.20 s  无缝循环，有豆在磨
           mod/Sounds/grinder_done.wav    0.55 s  出粉杯"叮"
           mod/Sounds/grinder_puff.wav    0.55 s  风箱吹一口
 
@@ -52,7 +52,9 @@ SRC = {
     "idle2": "空载启动2.m4a",
 }
 
-LOOP_SECONDS = 0.50
+# 2.20 s：11.0 s 的最长一次研磨正好 5 圈（0.50 s 那版是 22 圈，听得出周期）。
+# 再长就超过「1.90-7.20 s 稳态段」的长度了——这一段只有 5.3 s。
+LOOP_SECONDS = 2.20
 XFADE_SECONDS = 0.10
 LOOP_START_HINT = 1.90          # 只在 1.90-7.20 s 这段里找最稳的一截
 LOOP_SEARCH_END = 7.20
@@ -105,17 +107,26 @@ def biquad(x, sr, kind, fc, q=0.707):
     return y
 
 
-def steadiest_window(x, sr, length_s, probe_s=0.05):
-    n = int(length_s * sr)
+def pick_loop_window(x, sr, loop_s, xfade_s, probe_s=0.05, flat_slack=2.0):
+    """挑循环起点：先按帧 RMS 抖动筛出「够稳」的候选，再从中挑回绕差最小的。
+
+    折接缝之后，回绕处比的其实是源里相邻的两个样本；如果那里正好有一个脆响，
+    每圈就会「咔」一下——2.20 s 那版一开始量到自然步长的 94.9 百分位，就是这个原因。
+    """
+    n = int((loop_s + xfade_s) * sr)
+    L = int(loop_s * sr)
     p = int(probe_s * sr)
-    nf = (len(x) - n) // p
-    scores = []
-    for k in range(nf):
-        seg = x[k * p:k * p + n]
+    cands = []
+    for k in range(0, len(x) - n - 1, p):
+        seg = x[k:k + n]
         rms = np.sqrt(np.convolve(seg ** 2, np.ones(p) / p, mode="valid"))
-        scores.append(rms.std() / (rms.mean() + 1e-12))
-    k = int(np.argmin(scores))
-    return x[k * p:k * p + n], k * p / sr
+        flat = rms.std() / (rms.mean() + 1e-12)
+        jump = abs(x[k + L - 1] - x[k + L]) / (np.sqrt((seg ** 2).mean()) + 1e-12)
+        cands.append((flat, jump, k))
+    flat_min = min(c[0] for c in cands)
+    ok = [c for c in cands if c[0] <= flat_min * flat_slack + 1e-9]
+    ok.sort(key=lambda c: c[1])
+    return ok[0][2]
 
 
 def seam_crossfade(seg, sr, xfade_s):
@@ -169,11 +180,12 @@ def main():
 
     # --- 循环：只在研磨段里找最稳的 0.60 s，折 0.10 s 接缝 ---
     region = full[int(LOOP_START_HINT * sr):int(LOOP_SEARCH_END * sr)]
-    seg, offset = steadiest_window(region, sr, LOOP_SECONDS + XFADE_SECONDS)
+    start = pick_loop_window(region, sr, LOOP_SECONDS, XFADE_SECONDS)
+    seg = region[start:start + int((LOOP_SECONDS + XFADE_SECONDS) * sr)]
     loop = seam_crossfade(seg, sr, XFADE_SECONDS)
     gain = 10 ** (LOOP_RMS_DBFS / 20) / (np.sqrt((loop ** 2).mean()) + 1e-12)
     loop = loop * gain
-    print("  循环取自 %.2f s（抖动最低）" % (LOOP_START_HINT + offset))
+    print("  循环取自 %.2f s（抖动够稳，且回绕处最连续）" % (LOOP_START_HINT + start / sr))
     write("grinder_run.wav", loop, sr)
 
     # --- 起转：同一只麦克风，跟循环同一个增益，接上去不会跳电平 ---
@@ -208,7 +220,12 @@ def main():
     raw, _ = load(src)
     raw = biquad(raw, sr, "highpass", 70.0)
     raw = biquad(raw, sr, "lowpass", 12000.0)   # 掐掉 15.4 kHz 那条手机干扰线
-    x = raw[int(t0 * sr):int(t0 * sr) + int(dur * sr)]
+    # 0.08 s 起切的时候起转还没开始，开头有 67 ms 静音：按下去像"迟滞"了一下。
+    # 所以先多切 0.20 s，找到第一个真正有声的点，往前留 2 ms 再起头，最后仍截回 1.50 s。
+    x = raw[int(t0 * sr):int(t0 * sr) + int((dur + 0.20) * sr)]
+    lead = int(np.argmax(np.abs(x) > 0.01 * np.abs(x).max()))
+    x = x[max(0, lead - int(0.002 * sr)):]
+    x = x[:int(dur * sr)]
     x = fade(x, sr, 0.004, 0.12)
     x *= 10 ** (EMPTY_PEAK_DBFS / 20) / (np.abs(x).max() + 1e-12)
     write("grinder_empty.wav", x, sr)
@@ -219,7 +236,7 @@ def main():
     steps = np.abs(np.diff(loop))
     pct = 100.0 * (steps < jump).mean()
     print("\n  接缝跳变 %.4f（自然步长的 %.1f 百分位）" % (jump, pct))
-    print("  循环时长 %.3f s，可整数倍铺满 5.00 s 的最长运行" % (len(loop) / sr))
+    print("  循环时长 %.3f s，可整数倍铺满 11.00 s 的最长一次研磨" % (len(loop) / sr))
 
 
 if __name__ == "__main__":
