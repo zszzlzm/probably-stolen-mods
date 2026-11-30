@@ -43,11 +43,11 @@
     {
      "type": "image",
      "id": "cover_art",
-     "sprite": "harness.coffee-craft:cc_art_cup",
-     "x": 116.5,
+     "sprite": "harness.coffee-craft:cc_book",
+     "x": 125.0,
      "y": 94,
-     "w": 81,
-     "h": 104,
+     "w": 64,
+     "h": 96,
      "fit": "fit"
     },
     {
@@ -64,9 +64,9 @@
      "type": "flow",
      "id": "cover_flow",
      "x": 30,
-     "y": 206,
+     "y": 198,
      "w": 254,
-     "h": 138,
+     "h": 146,
      "spacing": 8
     },
     {
@@ -123,20 +123,20 @@
     {
      "type": "image",
      "id": "process_roast_art",
-     "sprite": "harness.coffee-craft:cc_art_roaster",
-     "x": 116.5,
+     "sprite": "harness.coffee-craft:cc_roaster",
+     "x": 121.0,
      "y": 76,
-     "w": 81,
-     "h": 104,
+     "w": 72,
+     "h": 96,
      "fit": "fit"
     },
     {
      "type": "flow",
      "id": "process_roast_flow",
      "x": 30,
-     "y": 188,
+     "y": 180,
      "w": 254,
-     "h": 156,
+     "h": 164,
      "spacing": 8
     },
     {
@@ -205,20 +205,20 @@
     {
      "type": "image",
      "id": "process_grind_art",
-     "sprite": "harness.coffee-craft:cc_art_grinder",
-     "x": 116.5,
+     "sprite": "harness.coffee-craft:cc_grinder",
+     "x": 125.0,
      "y": 76,
-     "w": 81,
-     "h": 104,
+     "w": 64,
+     "h": 96,
      "fit": "fit"
     },
     {
      "type": "flow",
      "id": "process_grind_flow",
      "x": 30,
-     "y": 188,
+     "y": 180,
      "w": 254,
-     "h": 156,
+     "h": 164,
      "spacing": 8
     },
     {
@@ -275,20 +275,20 @@
     {
      "type": "image",
      "id": "process_brew_art",
-     "sprite": "harness.coffee-craft:cc_art_brewer",
-     "x": 116.5,
+     "sprite": "harness.coffee-craft:cc_brewer",
+     "x": 121.0,
      "y": 76,
-     "w": 81,
-     "h": 104,
+     "w": 72,
+     "h": 96,
      "fit": "fit"
     },
     {
      "type": "flow",
      "id": "process_brew_flow",
      "x": 30,
-     "y": 188,
+     "y": 180,
      "w": 254,
-     "h": 156,
+     "h": 164,
      "spacing": 8
     },
     {

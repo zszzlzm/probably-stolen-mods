@@ -42,14 +42,15 @@ RULE_GAP = 4        # 标题底 → 横线
 ART_GAP = 8         # 横线 → 插图、插图 → 正文
 RULE_H = 4
 
-# 插图：页名 → (sprite 键, 宽)。用交付的墨线稿（`cc_art_*`，184×236），高度统一 104、宽 81。
-# 三台机器的像素物品图标（`cc_roaster` 等）仍留在 `Textures/Items/` 给物品用，不混进手册。
-ART_H = 104
+# 插图：页名 → (sprite 键, 宽)。用**物品图标那套像素图**（玩家 2026-11-30：「像素图标那版还行」），
+# 高度统一 96、宽度按各自长宽比。像素图按整数倍放大才不糊：烘焙机/咖啡机 48→72 是 1.5×，
+# 研磨机/书本 32→64 是 2×；`Textures/Items` 用 Point 过滤，倍率不整会出现 1/2 px 相间的条纹。
+ART_H = 96
 ART = {
-    'cover': ('cc_art_cup', 81),
-    'process_roast': ('cc_art_roaster', 81),
-    'process_grind': ('cc_art_grinder', 81),
-    'process_brew': ('cc_art_brewer', 81),
+    'cover': ('cc_book', 64),
+    'process_roast': ('cc_roaster', 72),
+    'process_grind': ('cc_grinder', 64),
+    'process_brew': ('cc_brewer', 72),
 }
 
 # chrome：坐标照 `DefaultChrome(314×402, 2)`，sprite 用交付的 14×15 那套。
