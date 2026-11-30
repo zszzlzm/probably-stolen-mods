@@ -165,7 +165,7 @@ RESULT       PASS
 ### 2.3 研磨机自检的报告长什么样
 
 「自检：研磨机」插 1 个化学模块（解锁连续模式）、研磨度 5、一瓶 `cc_medium 27 ml + 水 33 ml`，
-按 G§3.4 的分界线把七种情形都走一遍：真磨（等比 + 标签 + 扣电 + 锁槽）、原料不足、右槽不空、空转、混液、剂量 0、连续模式。
+按 G§3.4 的分界线把各种情形都走一遍：真磨（等比 + 标签 + 扣电 + 锁槽）、原料不足、**往已有浆的瓶里接着磨**（K-80）、空转、混液、剂量 0、连续模式、除不尽的组合、连续磨到见底。
 结果写 `grindselftest.txt`：
 
 ```text
@@ -181,7 +181,8 @@ case preset tag ok     CC_GRIND=5 CC_DOSE=9.0
 case preset power ok     drew 8.0 (expected 8)
 case short  ok     source=cc_dark 6 + water 4 (10 ml), dose=8.00 s (40 ml planned)
 case short  ok     moved 6.0 ml pulp (expected 6.0), source left 0.0 ml (expected 0)
-case right full ok     Problem()=右槽需要空瓶
+case topup  ok     target already holds 6.0 ml, source=cc_light 10 + water 10, dose=2.00 s
+case topup  ok     target pulp=11.0 ml (expected 11.0), CC_DOSE=11.0 (expected 11.0 = 6 + 5)
 case idle   ok     source=water 20 ml, no pulp
 case idle no-lock ok     source slot locked=False
 case idle   ok     ran 1.52 s, target pulp=0, energy 0.00 (expected 0)
@@ -205,6 +206,7 @@ RESULT       PASS
 | `case preset` 的两个数 | 搬 20 ml 内容物、其中浆 **9.0**（= 20 × 浆占比，比例见 A§6），原料剩 **40.0**。浆对但内容物不对 = 比例算错；两个都不对 = 剂量算错（`dose × 5`） |
 | `CC_DOSE` | 必须是 **浆量**（9.0），不是内容物（20.0）。这是 G§4.2.1 唯一容易写反的地方 |
 | `case idle` 的 `energy 0.00` 与 `locked=False` | 空转不扣电、不锁槽是 G§3.4 的明确要求；扣了电或锁了槽说明空转走了真磨的分支 |
+| `case topup` | 右槽不要求空瓶（K-80）：旧浆 6.0 + 本次 5.0 = **11.0**，`CC_DOSE` 也必须是 **11.0**（不是 5.0）。写成 5.0 说明没累加；写成 20.0 说明把「已清空但旧值还在」的标签也加进来了 |
 
 `case short` 若报 `moved 6.0` 但 `source left` 不是 0，说明「搬到底即停」的条件没写；
 `case continuous stop` 的 `share` 若不是 0.60，说明连续模式的等比搬运被写成了「只搬浆」。

@@ -91,7 +91,13 @@ namespace CoffeeCraft
                 {
                     continue;
                 }
-                item.ModifyTag(tag, state => state.Disable(), skipValidate);
+                // G§5.4 的写法：值归零 + 关掉 Enable。只 Disable 不 Reset 的话，
+                // 标签「关了」但旧值还留在 state 里，`GetFloat` 照样读得出来（K-80 踩过）。
+                item.ModifyTag(tag, state =>
+                {
+                    state.Reset();
+                    state.Disable();
+                }, skipValidate);
                 cleared = cleared == null ? tag : cleared + " " + tag;
             }
             return cleared;

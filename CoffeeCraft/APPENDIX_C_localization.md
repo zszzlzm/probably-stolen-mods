@@ -228,7 +228,7 @@
 | `cc.status.grinder.empty_bottle` | 瓶内无液体 | The bottle is empty |
 | `cc.status.grinder.not_pulp` | 瓶内无咖啡浆 | That is not pulp |
 | `cc.status.grinder.mixed` | 瓶内混有两种浆 | Two kinds of pulp in one bottle |
-| `cc.status.grinder.right_not_empty` | 右槽需要空瓶 | The right slot needs an empty bottle |
+| `cc.status.grinder.full` | 右槽的瓶子已经装满了 | The right bottle is full |
 | `cc.status.grinder.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.status.grinder.zero_dose` | 剂量为 0 | Dose is zero |
 | `cc.status.grinder.short` | 仅可搬出 {0} ml | Only {0} ml can be moved |
@@ -324,7 +324,6 @@
 |---|---|---|
 | `cc.tooltip.roaster.no_pulp` | 浆瓶内没有可烘焙的浆 | No pulp to roast |
 | `cc.tooltip.roaster.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
-| `cc.tooltip.grinder.right_not_empty` | 右槽需要空瓶 | The right slot needs an empty bottle |
 | `cc.tooltip.grinder.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.tooltip.grinder.zero_dose` | 剂量为 0，请先设定时间 | Dose is zero; set a duration first |
 | `cc.tooltip.grinder.need_module` | 需要 {0} 个化学模块 | Needs {0} chem module |

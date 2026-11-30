@@ -542,14 +542,17 @@ namespace CoffeeCraft
 
             /// <summary>
             /// 「机器没准备好」——这几种按钮直接锁住 + 悬停说明（G§3.4）：
-            /// 右槽不空 / 没电 / 剂量 0。料的问题**不在这里**，走 <see cref="IdleReason"/>。
+            /// 右槽**满了** / 没电 / 剂量 0。料的问题**不在这里**，走 <see cref="IdleReason"/>。
+            ///
+            /// 右槽**不要求是空瓶**（2026-11-30 玩家定）：可以往已经磨过的瓶里接着磨，
+            /// `CC_DOSE` 累加、`CC_GRIND` 记这一次的档位（K-80）。只有真装不下（剩余容量 0）才锁。
             /// </summary>
             internal string Problem()
             {
                 GameItem right = target.childItem;
-                if (right != null && !WaterHelper.IsEmpty(right))
+                if (right != null && WaterHelper.GetFreeCapacity(right) <= 0)
                 {
-                    return Text.Get("cc.status.grinder.right_not_empty");
+                    return Text.Get("cc.status.grinder.full");
                 }
                 if (!continuous && doseSeconds <= 0f)
                 {
@@ -909,8 +912,11 @@ namespace CoffeeCraft
 
                 if (right != null && movedPulp > 0)
                 {
+                    // 可以往磨过的瓶里接着磨：浆量累加，研磨度按**这一次**的档位（K-80）。
+                    // 只认「还开着」的剂量标签——倒过瓶 / 倒空的瓶标签已清，别把旧值加进来。
+                    float previous = Tags.IsOn(right, Tags.Dose) ? Tags.GetFloat(right, Tags.Dose) : 0f;
                     Tags.SetInt(right, Tags.Grind, grind);
-                    Tags.SetFloat(right, Tags.Dose, Liquids.Ml(movedPulp));
+                    Tags.SetFloat(right, Tags.Dose, previous + Liquids.Ml(movedPulp));
                 }
                 try
                 {

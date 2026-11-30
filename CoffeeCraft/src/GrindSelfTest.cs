@@ -13,7 +13,8 @@ namespace CoffeeCraft
     /// * **三种截断**（G§4.4）：原料不足时只搬剩的，并提示「仅可搬出」；
     /// * **空转**（G§3.4）：料不对时真转 1.50 s、**不扣电、不锁槽、不出浆**；
     /// * **连续研磨**（G§4.6）：1 个模块解锁，开着时不自停，按「停止」才结算；
-    /// * **两种锁按钮的理由**（G§3.4）：剂量 0 / 右槽不空 → `Problem()` 非空；
+    /// * **右槽不要求空瓶**（K-80）：接着磨时 `CC_DOSE` 累加、`CC_GRIND` 记这一次的档位；
+    /// * **两种锁按钮的理由**（G§3.4）：剂量 0 / 右瓶装满 → `Problem()` 非空；
     /// * **预设模式按时间停**（回归）：成分除不尽时逐相取整会差几个 0.001 ml，
     ///   结束条件必须看时间，不能看「搬够了」——否则机器一直转（2026-11-30 实测踩到）。
     ///
@@ -145,7 +146,7 @@ namespace CoffeeCraft
                     ShortCase();
                     break;
                 case 2:
-                    RightNotEmptyCase();
+                    TopUpCase();
                     break;
                 case 3:
                     EmptyRunCase();
@@ -252,13 +253,34 @@ namespace CoffeeCraft
             Next();
         }
 
-        // ── ③ 右槽不空 → 按钮锁（Problem 非空）────────────────────
-        private static void RightNotEmptyCase()
+        // ── ③ 右槽**不要求空瓶**：可以接着磨，CC_DOSE 累加（K-80）──
+        private static void TopUpCase()
         {
-            // 上一炉的成品还在右槽里，正好用来看锁。
-            string problem = run.Problem();
-            Check("case right full", !string.IsNullOrEmpty(problem)
-                && !run.IsRunning, "Problem()=" + (problem ?? "<null>"));
+            if (!started)
+            {
+                started = true;
+                timer = 0f;
+                // 上一炉（short）在右瓶里留了 6.0 ml 浆、CC_DOSE=6.0、CC_GRIND=5。
+                FillSource(Liquids.Light, 10f, 10f);      // 50 % 浓度
+                run.NudgeDose(2.0f - run.DoseSeconds);    // 2.00 s = 10 ml 内容物 = 5 ml 浆
+                Ok("case topup", "target already holds 6.0 ml, source=cc_light 10 + water 10, dose=2.00 s");
+                run.Start();
+                if (!run.IsRunning)
+                {
+                    Fail("case topup: start refused（右槽不空不该拦）");
+                    Next();
+                }
+                return;
+            }
+            if (run.IsRunning)
+            {
+                return;
+            }
+            float pulp = Liquids.Ml(Liquids.PulpAmount(target));
+            float dose = Tags.GetFloat(target, Tags.Dose);
+            Check("case topup", Math.Abs(pulp - 11f) < 0.05f && Math.Abs(dose - 11f) < 0.05f,
+                "target pulp=" + Text.Decimal1(pulp) + " ml (expected 11.0), CC_DOSE="
+                + Text.Decimal1(dose) + " (expected 11.0 = 6 + 5)");
             Next();
         }
 
