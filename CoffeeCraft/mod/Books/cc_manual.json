@@ -134,19 +134,28 @@
     },
     {
      "type": "text",
-     "loc": "cc.manual.process.9",
+     "loc": "cc.manual.process.9a",
      "style": "body",
      "x": 30,
      "y": 74,
      "w": 254,
-     "h": 132
+     "h": 88
+    },
+    {
+     "type": "text",
+     "loc": "cc.manual.process.9b",
+     "style": "body",
+     "x": 30,
+     "y": 168,
+     "w": 254,
+     "h": 44
     },
     {
      "type": "text",
      "loc": "cc.manual.process.10",
      "style": "body",
      "x": 30,
-     "y": 212,
+     "y": 218,
      "w": 254,
      "h": 44
     }

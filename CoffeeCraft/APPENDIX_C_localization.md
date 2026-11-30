@@ -69,7 +69,7 @@
 | 物品 | `cc.item.cc_coffee.name` / `.desc` / `.flavor` | 二 × 三 |
 | 面板字段 | `cc.panel.brewer.dose` … | 四十五 |
 | 状态与错误 | `cc.status.brewer.no_bottle` … | 二十七 |
-| 手册 | `cc.manual.process.1` … | 四十 |
+| 手册 | `cc.manual.process.1` … | 四十一 |
 | 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 九 |
 | 弹窗 | `cc.dialog.dirty_water.body` / `.ok` | 二 |
 | 上架（套装） | `cc.upgrade.kit.title` / `.subtitle` / `.desc` / `cc.upgrade.bought` | 三 + 一 |
@@ -304,7 +304,8 @@
 | 键 | zh | en |
 |---|---|---|
 | `cc.manual.process.8` | 咖啡机 · 决定咖啡的杯量 | Espresso machine · sets the cup size |
-| `cc.manual.process.9` | 装能量电池，原料槽放装有烘焙过并且研磨过的咖啡豆的瓶子、水箱放入装着不低于 80 % 纯度水的瓶子；1 个化学模块解锁水量调整功能，2 个解锁连续萃取功能；低于 80 % 咖啡机无法工作。 | Energy cell in; ground coffee in the input slot, water of at least 80% purity in the tank. 1 chem module unlocks the water setting, 2 unlock continuous brewing; below 80% the machine will not run. |
+| `cc.manual.process.9a` | 装能量电池，原料槽放装有烘焙过并且研磨过的咖啡豆的瓶子、水箱放入装着不低于 80 % 纯度水的瓶子，水的纯度低于 80 % 咖啡机无法工作。 | Energy cell in; ground coffee in the input slot, water of at least 80% purity in the tank. Below 80% the machine will not run. |
+| `cc.manual.process.9b` | 1 个化学模块解锁水量调整功能，2 个解锁连续萃取功能。 | 1 chem module unlocks the water setting, 2 unlock continuous brewing. |
 | `cc.manual.process.10` | 调整剂量与水量到你想要的之后按「萃取」按钮，成品进入输出槽位。 | Set dose and water, press Brew; the cup drops into the output slot. |
 
 **第 5 页 · 烘焙时间轴**
@@ -543,7 +544,7 @@
 ## 7. 落地清单（现状：前两步已完成）
 
 1. ✅ **生成 CSV**：`python scripts\make_localization.py` → `mod/Localization/{zh,en}.csv`（138 条/份，无 BOM、值全加引号、按键排序）。
-2. ✅ **手册纸**：`mod/Books/cc_manual.json`（9 页 40 条，背景 `notebook_manual`，坐标按 314×402 的设计空间；
+2. ✅ **手册纸**：`mod/Books/cc_manual.json`（9 页 41 条，背景 `notebook_manual`，坐标按 314×402 的设计空间；
    进游戏后按视觉再校准——现在的位置是排版估计，不是实测）。
 3. ⬜ **`src/Text.cs`**：`static string Get(string key, params object[] args) => ModHelper.GetLocalized(ModId, key, args);`
 4. ⬜ **面板/状态/按钮**：**每次刷新时**取（`MachineryText` 重建或 `SetText`）。
@@ -737,3 +738,15 @@ M3 实现过程中发现正文表格里缺这几条（面板槽位标题、进�
 
 其余按玩家 2026-11-30 20:30 的口径收口：`process.6` 两个槽都叫「槽」（`原料槽` / `成品槽`）；`process.9` 末尾补
 「低于 80 % 咖啡机无法工作」（原来只说了条件没说后果）；`chain.4` 的「仅价格低廉」改成「只是赚得不多」。
+
+### v12（2026-11-30，`process.9` 拆两句）
+
+第 4 页那段原来一句话塞了五件事（装电池、两个槽放什么、水纯度、模块解锁、80 % 门槛），按玩家要求拆成两条：
+
+| 键 | zh |
+|---|---|
+| `cc.manual.process.9a` | 装能量电池，原料槽放装有烘焙过并且研磨过的咖啡豆的瓶子、水箱放入装着不低于 80 % 纯度水的瓶子，水的纯度低于 80 % 咖啡机无法工作。 |
+| `cc.manual.process.9b` | 1 个化学模块解锁水量调整功能，2 个解锁连续萃取功能。 |
+
+- `cc.manual.process.9` 删除，CSV 从 213 条到 214 条（手册 40 → 41 条）。K-91 里写的「`process.9` 末尾补 80 % 门槛」现在落在 `9a` 里。
+- 键名带字母后缀是本项目第一次（`9a` / `9b`），`make_localization.py` 与 `check_strings.py` 的键正则本来就允许 `[a-z0-9_.]`，不用改。

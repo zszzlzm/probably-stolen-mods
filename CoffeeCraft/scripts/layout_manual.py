@@ -44,7 +44,7 @@ PAGES = [
     ('process_grind', 'cc.manual.process.5',
      ['cc.manual.process.6', 'cc.manual.process.7']),
     ('process_brew', 'cc.manual.process.8',
-     ['cc.manual.process.9', 'cc.manual.process.10']),
+     ['cc.manual.process.9a', 'cc.manual.process.9b', 'cc.manual.process.10']),
     ('roast', 'cc.manual.roast.1',
      ['cc.manual.roast.2', 'cc.manual.roast.3', 'cc.manual.roast.4',
       'cc.manual.roast.5', 'cc.manual.roast.6']),
