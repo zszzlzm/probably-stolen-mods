@@ -36,19 +36,20 @@ BODY_X, BODY_W = 30, 254
 TITLE_X, TITLE_W, TITLE_H = 26, 262, 26
 SERIF_TITLE_Y, SERIF_TITLE_H = 44, 34
 TITLE_Y = 34
-# 正文下沿：纸面 402 高，底部 y≈374 起是原版 chrome（翻页键 + 页码），正文不能压上去
-PAPER_BOTTOM = 372
+# 正文下沿：纸面 402 高，y≈346 起是原版 chrome（页码框 + 翻页键），正文不能压上去
+PAPER_BOTTOM = 344
 
-# 原版 chrome（PaperStarters.DefaultChrome，design 314×402、屏幕缩放 2.0）：
+# 原版 chrome（PaperStarters.DefaultChrome(design=314×402, scale=1)）：
 # 缺了它这本书就没有翻页按钮、没有页码——JSON 建书不会自动补，只有代码建书才会。
+# scale 取 1 而不是 2：页码框 66 宽才放得下「第 1/9 页」（≈45），取 2 只剩 33，页码会和翻页键撞上。
 CHROME = [
-    {'type': 'button', 'action': 'close', 'id': 'close', 'x': 297, 'y': 2.5, 'w': 14, 'h': 15},
-    {'type': 'button', 'action': 'zoom', 'id': 'zoom', 'x': 273.5, 'y': 3.5, 'w': 14, 'h': 15},
-    {'type': 'button', 'action': 'flip_left', 'id': 'flip_left', 'x': 124, 'y': 380, 'w': 16, 'h': 16},
-    {'type': 'button', 'action': 'flip_right', 'id': 'flip_right', 'x': 176.5, 'y': 380.5, 'w': 14, 'h': 15},
+    {'type': 'button', 'action': 'close', 'id': 'close', 'x': 280, 'y': 5, 'w': 28, 'h': 30},
+    {'type': 'button', 'action': 'zoom', 'id': 'zoom', 'x': 233, 'y': 7, 'w': 28, 'h': 30},
+    {'type': 'button', 'action': 'flip_left', 'id': 'flip_left', 'x': 91, 'y': 358, 'w': 32, 'h': 32},
+    {'type': 'button', 'action': 'flip_right', 'id': 'flip_right', 'x': 195.5, 'y': 359, 'w': 28, 'h': 30},
     {'type': 'text', 'action': 'page_indicator', 'id': 'page_indicator', 'style': 'page_number',
      'align': 'center', 'valign': 'middle', 'wrap': False,
-     'x': 140.5, 'y': 374.5, 'w': 33, 'h': 25},
+     'x': 124, 'y': 346.5, 'w': 66, 'h': 50},
 ]
 
 # 9 页：封面 → 三台机器各一页操作 → 时间轴 → 一杯的价值 → 分级 → 区域 → 注意事项
