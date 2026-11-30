@@ -1,0 +1,1225 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CoffeeCraft
+{
+    /// <summary>
+    /// 咖啡机 `cc_brewer`（B§1–§7）。
+    ///
+    /// 一句话：左边浆瓶、中间水槽，玩家用两根滑条定**一杯多大**（剂量）和**一杯多淡**（水量），
+    /// 按「萃取」后机器把浆按比例舀出一份、加 `W` ml 水，2.50 s 后压出一件 `cc_coffee`。
+    ///
+    /// 四条容易写错的：
+    /// * **它是唯一出口不是液体的机器**：成品进 4×4 输出格，1×2 格；
+    /// * **料在开始时一次扣掉**（B§3.2）：中途存档 / 拆机 = 这一杯作废、料不退；
+    /// * **两种失败分开**（照 G§3.4）：料不对（没瓶 / 不是浆 / 混了两种 / 浆不够 / 水不对 / 水不够）
+    ///   → 按钮照亮，按下去**干烧 2.50 s**；机器没准备好（输出满 / 缺电 / 水太脏）→ 直接锁；
+    /// * **连续萃取**要 2 个化学模块，开着时只有五种停法（B§3.8）。
+    /// </summary>
+    internal static class Brewer
+    {
+        internal const string ItemId = "cc_brewer";
+
+        private const string SlotAtlas = "Items/water_container4";
+        private const string SlotSprite = "xl";
+        private const int OutputWidth = 4;
+        private const int OutputHeight = 4;
+
+        private static readonly Color NormalColor = MachineryStyle.BODY_TEXT;
+        private static readonly Color WarnColor = MachineryStyle.PROGRESS_FILL_WARNING;
+
+        private static readonly Dictionary<GameItem, BrewRun> runs = new Dictionary<GameItem, BrewRun>();
+
+        internal static BrewRun RunFor(GameItem machine)
+        {
+            if (machine == null)
+            {
+                return null;
+            }
+            BrewRun run;
+            return runs.TryGetValue(machine, out run) ? run : null;
+        }
+
+        /// <summary>物品工厂（B§2）。槽位顺序 0 电池 / 1 模块 / 2 浆瓶 / 3 水槽 / 4 输出。</summary>
+        internal static GameItem Create()
+        {
+            GameSlotInventory battery = new GameSlotInventory();
+            GameSlotInventory pulp = new GameSlotInventory();
+            GameSlotInventory water = new GameSlotInventory();
+            GameGridInventory bay = Modules.CreateBay();
+            GameGridInventory output = new GameGridInventory(OutputWidth, OutputHeight);
+
+            SetupContainerSlot(pulp, false);
+            SetupContainerSlot(water, true);
+
+            MachineryText modulesText = Lower(new MachineryText());
+            MachineryText pulpText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.pulp"), "—"));
+            MachineryText leftText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.left"), "0 ml"));
+            MachineryText shareText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.share"), "0 %"));
+            MachineryText drawText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.draw"), "0 ml"));
+            MachineryText doseCaption = Lower(new MachineryText(Text.Get("cc.panel.brewer.dose")));
+            MachinerySlider doseSlider = new MachinerySlider(Balance.UngroundDoseMl);
+            MachineryText doseValue = Lower(new MachineryText());
+            MachineryButton oneButton = new MachineryButton(Text.Get("cc.panel.brewer.one"));
+            MachineryButton allButton = new MachineryButton(Text.Get("cc.panel.brewer.all"));
+            MachineryText cupText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.cup"), "0 ml"));
+            MachineryText waterQuality = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.water"), "—"));
+            MachineryText waterCaption = Lower(new MachineryText(Text.Get("cc.panel.brewer.water_amount")));
+            MachinerySlider waterSlider = new MachinerySlider(Balance.WaterDefaultMl);
+            MachineryText waterValue = Lower(new MachineryText());
+            MachineryText extractText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.extract"), "—"));
+            MachineryText concText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.conc"), "—"));
+            MachineryText estimateText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.estimate"), "—"));
+            MachineryText batchText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.batch"), "—"));
+            MachineryText progressCaption = Lower(new MachineryText(Text.Get("cc.panel.brewer.progress")));
+            MachineryProgressBar progress = new MachineryProgressBar(0f);
+            MachineryButton brewButton = new MachineryButton(Text.Get("cc.panel.brewer.brew"));
+            MachineryButton continuousButton = new MachineryButton(Text.Get("cc.panel.brewer.continuous"));
+            IndicatorElement continuousLamp = new IndicatorElement()
+                .SetColor(IndicatorElement.IndicatorColor.Green);
+            MachineryText lineText = Lower(new MachineryText());
+
+            MachineryStack doseRow = MachineryStack.Horizontal(oneButton, allButton);
+            doseRow.gap = 3;
+            doseRow.Validate();
+
+            MachineryStack continuousRow = MachineryStack.Horizontal(continuousButton, continuousLamp);
+            continuousRow.gap = 4;
+            continuousRow.Validate();
+
+            MachineryStack control = MachineryStack.Vertical(
+                modulesText,
+                pulpText, leftText, shareText, drawText,
+                doseCaption, doseSlider, doseValue, doseRow, cupText,
+                waterQuality, waterCaption, waterSlider, waterValue,
+                extractText, concText, estimateText, batchText,
+                progressCaption, progress, brewButton, continuousRow, lineText);
+            control.gap = 4;
+            control.Validate();
+
+            PixelWindow window = MachineHelper.CreateMachineryWindow(
+                true,
+                MachineHelper.PowerPanel(battery),
+                MachineHelper.Panel(Text.Get("cc.panel.module"), bay, "module"),
+                MachineHelper.Panel(Text.Get("cc.panel.brewer.pulp_slot"), pulp, "container"),
+                MachineHelper.Panel(Text.Get("cc.panel.brewer.water_slot"), water, "container"),
+                MachineHelper.Panel(Text.Get("cc.panel.brewer.output"), output, "output"),
+                MachineHelper.Panel(null, control, "control"));
+
+            GameItem machine = ItemDirectory.CreateEmptyItem(ItemId)
+                .SetContentWindow(window)
+                .SetSpriteAndShapeFromMod(CoffeeCraftMod.ModId, "cc_brewer");
+
+            machine.name = Text.Get("cc.machine.cc_brewer.name");
+            machine.shortDescription = Text.Get("cc.machine.cc_brewer.short");
+            machine.flavorText = Text.Get("cc.machine.cc_brewer.flavor");
+            machine.unitValue = 0L;
+            machine.SetGameItemType("MACHINE");
+            machine.EnableTag("CONTAINER_TAG");
+            machine.ModifyTag(MachineHelper.MODULE_UPGRADE_STAGE_INT, state =>
+                state.Enable().SetInt(Balance.ModuleUpgradeStageLocked));
+            MachineHelper.SetupBatterySlot(battery, machine);
+            AudioHelper.InitSmallMachine(machine);
+
+            BrewRun run = new BrewRun(machine, bay, pulp, water, battery, output,
+                modulesText, pulpText, leftText, shareText, drawText,
+                doseSlider, doseValue, cupText, waterQuality, waterSlider, waterValue,
+                extractText, concText, estimateText, batchText,
+                progress, brewButton, continuousButton, continuousLamp, lineText);
+            runs[machine] = run;
+
+            Modules.Setup(bay, machine, run.OnModulesChanged);
+            pulp.onSlotAddItemEndFunc += (item, inventory, slot) => run.OnSlotChanged();
+            pulp.onSlotRemoveItemEndFunc += (item, inventory, slot) => run.OnSlotChanged();
+            water.onSlotAddItemEndFunc += (item, inventory, slot) => run.OnWaterSlotChanged();
+            water.onSlotRemoveItemEndFunc += (item, inventory, slot) => run.OnSlotChanged();
+            battery.onSlotAddItemEndFunc += (item, inventory, slot) => run.Refresh();
+            battery.onSlotRemoveItemEndFunc += (item, inventory, slot) => run.Refresh();
+            output.onSlotAddItemEndFunc += (item, inventory, slot) => run.Refresh();
+            output.onSlotRemoveItemEndFunc += (item, inventory, slot) => run.Refresh();
+
+            doseSlider.onChanged = value => run.OnDoseChanged(value);
+            waterSlider.onChanged = value => run.OnWaterChanged(value);
+            oneButton.SetCallback(() => run.SetDoseOne());
+            allButton.SetCallback(() => run.SetDoseAll());
+            brewButton.SetCallback(run.Press);
+            continuousButton.SetCallback(run.ToggleContinuous);
+
+            machine.onLoaded += loaded =>
+            {
+                run.Reset();
+                run.Refresh();
+            };
+
+            machine.contentWindow.Validate();
+            machine.Validate();
+            run.Refresh();
+            return machine;
+        }
+
+        private static MachineryText Lower(MachineryText text)
+        {
+            return text.SetUppercase(false);
+        }
+
+        private static void SetupContainerSlot(GameSlotInventory slot, bool water)
+        {
+            slot.mayInventoryAddItemFunc = (item, inventory) =>
+                item != null
+                && GeneralHelper.IsItemOwned(item)
+                && item.IsTag("LIQUID_CONTAINER_TAG");
+            slot.SetBackgroundFadeSprite(SlotAtlas, SlotSprite);
+            if (water)
+            {
+                slot.slotPriorityFunc = (item, inventory, marker) => 5;
+            }
+        }
+
+        // ── 一台机器的状态 ───────────────────────────────────────────
+
+        internal sealed class BrewRun
+        {
+            private const int RoundTolerance = 20;
+
+            private readonly GameItem machine;
+            private readonly GameGridInventory bay;
+            private readonly GameSlotInventory pulpSlot;
+            private readonly GameSlotInventory waterSlot;
+            private readonly GameSlotInventory battery;
+            private readonly GameGridInventory output;
+
+            private readonly MachineryText modulesText;
+            private readonly MachineryText pulpText;
+            private readonly MachineryText leftText;
+            private readonly MachineryText shareText;
+            private readonly MachineryText drawText;
+            private readonly MachinerySlider doseSlider;
+            private readonly MachineryText doseValue;
+            private readonly MachineryText cupText;
+            private readonly MachineryText waterQuality;
+            private readonly MachinerySlider waterSlider;
+            private readonly MachineryText waterValue;
+            private readonly MachineryText extractText;
+            private readonly MachineryText concText;
+            private readonly MachineryText estimateText;
+            private readonly MachineryText batchText;
+            private readonly MachineryProgressBar progress;
+            private readonly MachineryButton brewButton;
+            private readonly MachineryButton continuousButton;
+            private readonly IndicatorElement continuousLamp;
+            private readonly MachineryText lineText;
+            private readonly BrewAudio audio = new BrewAudio();
+
+            private float doseMl = Balance.UngroundDoseMl;
+            private int waterMl = Balance.WaterDefaultMl;
+            private bool continuous;
+
+            private bool running;
+            private bool idleOnly;
+            private bool stopping;
+            private float elapsed;
+            private float gapLeft;
+            private float nextRefresh;
+            private int cupIndex;
+            private int cupsMade;
+            private string message;
+            private bool messageWarn;
+
+            /// <summary>这一杯从浆瓶里实际扣走的成分。</summary>
+            private readonly Coffee.Cup cup = new Coffee.Cup();
+            private int cupWaterUnits;
+            private int cupPulpUnits;
+            private int cupTotalUnits;
+            private float cupQuality;
+            private int cupPrice;
+            private int cupRoast;
+
+            private string lastLine;
+            private bool lastLineWarn;
+            private GameItem lastDirtyBottle;
+
+            internal bool IsRunning => running;
+
+            internal bool Continuous => continuous;
+
+            internal float DoseMl => doseMl;
+
+            internal int CupsMade => cupsMade;
+
+            internal BrewRun(GameItem machine, GameGridInventory bay, GameSlotInventory pulpSlot,
+                GameSlotInventory waterSlot, GameSlotInventory battery, GameGridInventory output,
+                MachineryText modulesText, MachineryText pulpText, MachineryText leftText,
+                MachineryText shareText, MachineryText drawText, MachinerySlider doseSlider,
+                MachineryText doseValue, MachineryText cupText, MachineryText waterQuality,
+                MachinerySlider waterSlider, MachineryText waterValue, MachineryText extractText,
+                MachineryText concText, MachineryText estimateText, MachineryText batchText,
+                MachineryProgressBar progress, MachineryButton brewButton,
+                MachineryButton continuousButton, IndicatorElement continuousLamp,
+                MachineryText lineText)
+            {
+                this.machine = machine;
+                this.bay = bay;
+                this.pulpSlot = pulpSlot;
+                this.waterSlot = waterSlot;
+                this.battery = battery;
+                this.output = output;
+                this.modulesText = modulesText;
+                this.pulpText = pulpText;
+                this.leftText = leftText;
+                this.shareText = shareText;
+                this.drawText = drawText;
+                this.doseSlider = doseSlider;
+                this.doseValue = doseValue;
+                this.cupText = cupText;
+                this.waterQuality = waterQuality;
+                this.waterSlider = waterSlider;
+                this.waterValue = waterValue;
+                this.extractText = extractText;
+                this.concText = concText;
+                this.estimateText = estimateText;
+                this.batchText = batchText;
+                this.progress = progress;
+                this.brewButton = brewButton;
+                this.continuousButton = continuousButton;
+                this.continuousLamp = continuousLamp;
+                this.lineText = lineText;
+
+                doseMl = Tags.GetFloat(machine, Tags.PulpSetting);
+                if (doseMl <= 0f)
+                {
+                    doseMl = Balance.UngroundDoseMl;
+                }
+                waterMl = Tags.GetInt(machine, Tags.WaterSetting);
+                if (waterMl < Balance.WaterMinMl || waterMl > Balance.WaterMaxMl)
+                {
+                    waterMl = Balance.WaterDefaultMl;
+                }
+                continuous = Tags.GetInt(machine, Tags.ContinuousBrew) > 0;
+            }
+
+            // ── 生命周期 ───────────────────────────────────────────────
+
+            internal void Reset()
+            {
+                Tick.Remove(Step);
+                running = false;
+                idleOnly = false;
+                stopping = false;
+                elapsed = 0f;
+                gapLeft = 0f;
+                cupsMade = 0;
+                cupIndex = 0;
+                message = null;
+                progress.SetValue(0f);
+                pulpSlot.UnlockInv();
+                waterSlot.UnlockInv();
+                battery.UnlockInv();
+                audio.Stop();
+            }
+
+            internal void OnSlotChanged()
+            {
+                if (running)
+                {
+                    return;
+                }
+                message = null;
+                Refresh();
+            }
+
+            internal void OnModulesChanged()
+            {
+                Refresh();
+            }
+
+            /// <summary>往水槽里放水：水质不达标就弹原版的单按钮窗（B§7.2）。</summary>
+            internal void OnWaterSlotChanged()
+            {
+                GameItem bottle = waterSlot.childItem;
+                if (!running && bottle != null && bottle != lastDirtyBottle)
+                {
+                    lastDirtyBottle = bottle;
+                    float purity = WaterPurity(bottle);
+                    if (purity > 0f && purity < Balance.WaterPurityFloor)
+                    {
+                        ShowDirty(purity);
+                    }
+                }
+                else if (bottle == null)
+                {
+                    lastDirtyBottle = null;
+                }
+                OnSlotChanged();
+            }
+
+            private void ShowDirty(float purity)
+            {
+                try
+                {
+                    GenericConfirmationUIManager manager = GenericConfirmationUIManager.Instance;
+                    if (manager == null)
+                    {
+                        return;
+                    }
+                    manager.OpenPanelSingleButton(
+                        Text.Get("cc.dialog.dirty_water.body",
+                            Mathf.RoundToInt(purity * 100f)),
+                        Text.Get("cc.dialog.dirty_water.ok"),
+                        () => GenericConfirmationUIManager.Instance.ClosePanel());
+                }
+                catch (Exception e)
+                {
+                    CoffeeCraftMod.Log.Warning("dirty water popup threw: " + e.Message);
+                }
+            }
+
+            internal void OnDoseChanged(float value)
+            {
+                if (running)
+                {
+                    return;
+                }
+                ApplyDose(value);
+                Refresh();
+            }
+
+            internal void OnWaterChanged(float value)
+            {
+                if (running || Modules.CountIn(bay) < Balance.BrewWaterModules)
+                {
+                    Refresh();
+                    return;
+                }
+                int next = Mathf.RoundToInt(value / Balance.WaterStepMl) * Balance.WaterStepMl;
+                if (next < Balance.WaterMinMl)
+                {
+                    next = Balance.WaterMinMl;
+                }
+                if (next > Balance.WaterMaxMl)
+                {
+                    next = Balance.WaterMaxMl;
+                }
+                waterMl = next;
+                Tags.SetInt(machine, Tags.WaterSetting, waterMl);
+                Refresh();
+            }
+
+            internal void SetDoseOne()
+            {
+                if (running)
+                {
+                    return;
+                }
+                ApplyDose(Balance.OptimalDoseMlByRoast[RoastLevel() < 0 ? 0 : Math.Min(3, RoastLevel())]);
+                Refresh();
+            }
+
+            internal void SetDoseAll()
+            {
+                if (running)
+                {
+                    return;
+                }
+                ApplyDose(DoseMax());
+                Refresh();
+            }
+
+            private void ApplyDose(float value)
+            {
+                float min = DoseMin();
+                float max = DoseMax();
+                float next = Mathf.Round(value / Balance.DoseStepMl) * Balance.DoseStepMl;
+                if (next < min)
+                {
+                    next = min;
+                }
+                if (next > max)
+                {
+                    next = max;
+                }
+                doseMl = next;
+                Tags.SetFloat(machine, Tags.PulpSetting, doseMl);
+            }
+
+            internal void ToggleContinuous()
+            {
+                if (running || Modules.CountIn(bay) < Balance.BrewContinuousModules)
+                {
+                    return;
+                }
+                continuous = !continuous;
+                Tags.SetInt(machine, Tags.ContinuousBrew, continuous ? 1 : 0);
+                Refresh();
+            }
+
+            internal void Press()
+            {
+                if (running)
+                {
+                    if (continuous && !idleOnly)
+                    {
+                        RequestStop();
+                    }
+                    return;
+                }
+                Start();
+            }
+
+            private void RequestStop()
+            {
+                stopping = true;
+                if (gapLeft > 0f)
+                {
+                    EndBatch("stopped");
+                    return;
+                }
+                message = Text.Get("cc.status.brewer.stopping");
+                messageWarn = false;
+                Refresh();
+            }
+
+            // ── 判定 ───────────────────────────────────────────────────
+
+            internal string Problem()
+            {
+                if (!output.HasFreeCell())
+                {
+                    return Text.Get("cc.status.brewer.output_full");
+                }
+                GameItem water = waterSlot.childItem;
+                if (water != null)
+                {
+                    float purity = WaterPurity(water);
+                    if (Liquids.AmountOf(water, "water") > 0 && purity < Balance.WaterPurityFloor)
+                    {
+                        return Text.Get("cc.status.brewer.dirty", Mathf.RoundToInt(purity * 100f));
+                    }
+                }
+                GameItem cell = battery.childItem;
+                if (cell == null)
+                {
+                    return Text.Get("cc.tooltip.brewer.no_power", Balance.PowerBrew);
+                }
+                bool enough;
+                try
+                {
+                    enough = PowerHelper.CanDrawPowerSource(cell, Balance.PowerBrew);
+                }
+                catch (Exception e)
+                {
+                    CoffeeCraftMod.Log.Warning("CanDrawPowerSource threw: " + e.Message);
+                    enough = false;
+                }
+                return enough ? null : Text.Get("cc.tooltip.brewer.no_power", Balance.PowerBrew);
+            }
+
+            /// <summary>「料不对」——按钮照亮，按下去干烧 2.50 s（B§3.4）。</summary>
+            internal string IdleReason()
+            {
+                GameItem pulp = pulpSlot.childItem;
+                if (pulp == null)
+                {
+                    return Text.Get("cc.status.brewer.no_bottle");
+                }
+                if (Liquids.TotalAmount(pulp) <= 0)
+                {
+                    return Text.Get("cc.status.brewer.no_bottle");
+                }
+                int kinds = RoastKindCount(pulp);
+                if (kinds == 0)
+                {
+                    return Text.Get("cc.status.brewer.not_pulp");
+                }
+                if (kinds > 1)
+                {
+                    return Text.Get("cc.status.brewer.mixed");
+                }
+                float pulpMl = PulpMl(pulp);
+                if (pulpMl < Balance.BrewMinPulpMl)
+                {
+                    return Text.Get("cc.status.brewer.too_little", Text.Decimal1(Balance.BrewMinPulpMl));
+                }
+                GameItem water = waterSlot.childItem;
+                if (water == null || Liquids.AmountOf(water, "water") <= 0)
+                {
+                    return Text.Get("cc.status.brewer.no_water");
+                }
+                if (!WaterIsDominant(water))
+                {
+                    return Text.Get("cc.status.brewer.not_water");
+                }
+                int need = WaterNeed();
+                int have = Liquids.AmountOf(water, "water");
+                if (have < need)
+                {
+                    return Text.Get("cc.status.brewer.water_short",
+                        Text.Decimal1(Liquids.Ml(have)), Text.Decimal1(Liquids.Ml(need)));
+                }
+                return null;
+            }
+
+            /// <summary>BrewSeconds 干烧（B§3.4）：不扣电、不扣料、不锁槽。</summary>
+            private void StartIdle(string reason)
+            {
+                message = reason;
+                messageWarn = true;
+                running = true;
+                idleOnly = true;
+                elapsed = 0f;
+                progress.SetValue(0f);
+                brewButton.SetText(Text.Get("cc.panel.brewer.stop"));
+                brewButton.SetDisabled(true);
+                brewButton.SetDescription(null);
+                SetLine(reason, true);
+                Tick.Add(Step);
+                audio.Empty();
+                CoffeeCraftMod.Log.Log("brew idle: " + reason);
+            }
+
+            private void Start()
+            {
+                string problem = Problem();
+                if (problem != null)
+                {
+                    message = problem;
+                    messageWarn = true;
+                    Refresh();
+                    CoffeeCraftMod.Log.Log("brewer refused: " + problem);
+                    return;
+                }
+                string idle = IdleReason();
+                if (idle != null)
+                {
+                    StartIdle(idle);
+                    return;
+                }
+                BeginCup();
+            }
+
+            // ── 一杯 ───────────────────────────────────────────────────
+
+            /// <summary>开始一杯：扣电 → 扣料 → 扣水 → 算分（B§3.2 / §4.2.1）。</summary>
+            private bool BeginCup()
+            {
+                GameItem pulp = pulpSlot.childItem;
+                GameItem water = waterSlot.childItem;
+                if (pulp == null || water == null)
+                {
+                    return false;
+                }
+
+                int roast = Liquids.RoastLevelOf(pulp);
+                if (roast < 0)
+                {
+                    return false;
+                }
+                float share = ShareOf(pulp);
+                if (share <= 0f)
+                {
+                    return false;
+                }
+
+                float pulpMlNow = PulpMl(pulp);
+                float dMax = Math.Min(pulpMlNow, Balance.BrewMaxPulpMl);
+                float d = Math.Min(Math.Max(doseMl, DoseMin()), dMax);
+                int takeUnits = Liquids.Ul(d / share);
+                int bottleTotal = Liquids.TotalAmount(pulp);
+                if (takeUnits > bottleTotal)
+                {
+                    takeUnits = bottleTotal;
+                }
+                int need = WaterNeed();
+                int have = Liquids.AmountOf(water, "water");
+                if (have < need)
+                {
+                    return false;
+                }
+
+                GameItem cell = battery.childItem;
+                bool drawn;
+                try
+                {
+                    drawn = PowerHelper.DrawPowerSource(cell, Balance.PowerBrew);
+                }
+                catch (Exception e)
+                {
+                    CoffeeCraftMod.Log.Error("DrawPowerSource threw: " + e.GetType().Name + ": " + e.Message);
+                    drawn = false;
+                }
+                if (!drawn)
+                {
+                    message = Text.Get("cc.tooltip.brewer.no_power", Balance.PowerBrew);
+                    messageWarn = true;
+                    Refresh();
+                    return false;
+                }
+
+                float purity = WaterPurity(water);
+
+                // 等比舀出：每种液体按瓶内比例一起走（B§4.2.1）。
+                cup.Ids.Clear();
+                cup.Units.Clear();
+                cupPulpUnits = 0;
+                cupTotalUnits = 0;
+                List<string> ids = new List<string>();
+                List<int> units = new List<int>();
+                CollectParts(pulp, ids, units);
+
+                int moved = 0;
+                for (int i = 0; i < ids.Count; i++)
+                {
+                    int want = (int)((long)units[i] * takeUnits / bottleTotal);
+                    if (want <= 0)
+                    {
+                        continue;
+                    }
+                    if (want > units[i])
+                    {
+                        want = units[i];
+                    }
+                    PartStateRemove(pulp, Liquid.GetCurrentPartFromId(ids[i]), want);
+                    cup.Add(ids[i], want);
+                    moved += want;
+                    if (IsRoastPulp(ids[i]))
+                    {
+                        cupPulpUnits += want;
+                    }
+                }
+                cupTotalUnits = moved;
+
+                // 水：只扣 W ml 的 water 那一相，杂质留在瓶里。
+                cupWaterUnits = need;
+                PartStateRemove(water, Liquid.GetCurrentPartFromId("water"), need);
+                cup.Add("water", need);
+
+                float actualPulpMl = Liquids.Ml(cupPulpUnits);
+                float actualTotalMl = Liquids.Ml(cupTotalUnits) + Liquids.Ml(need);
+                float extractRate = Balance.WaterPerPulp * actualPulpMl <= 0f
+                    ? 0f
+                    : Liquids.Ml(need) / (Balance.WaterPerPulp * actualPulpMl);
+                if (extractRate > 1f)
+                {
+                    extractRate = 1f;
+                }
+                float extracted = actualPulpMl * extractRate;
+
+                int grind = Tags.GetInt(pulp, Tags.Grind);
+                bool grounded = grind > 0;
+                float s1 = Coffee.GrindScore(roast, grind, grounded);
+                float s2 = Coffee.DoseScore(roast, extracted, grounded);
+                float s3 = Coffee.WaterScore(purity);
+                float conc = Coffee.ConcentrationFactor(actualPulpMl, actualTotalMl);
+                cupQuality = Coffee.Quality(s1, s2, s3, conc);
+                cupPrice = Coffee.PriceOf(cupQuality);
+                cupRoast = roast;
+
+                message = null;
+                messageWarn = false;
+                running = true;
+                idleOnly = false;
+                stopping = false;
+                elapsed = 0f;
+                gapLeft = 0f;
+                cupIndex++;
+                nextRefresh = 0f;
+                progress.SetValue(0f);
+                pulpSlot.LockInv();
+                waterSlot.LockInv();
+                battery.LockInv();
+                brewButton.SetDisabled(false);
+                brewButton.SetDescription(null);
+                brewButton.SetText(continuous ? Text.Get("cc.panel.brewer.stop") : Text.Get("cc.panel.brewer.brew"));
+                Tick.Add(Step);
+
+                audio.Begin();
+                SetLine(Text.Get("cc.status.brewer.remain", Text.Decimal2(Balance.BrewSeconds)), false);
+                CoffeeCraftMod.Log.Log("brew start: roast=" + roast + " grind=" + grind
+                    + " dose=" + Text.Decimal2(d) + " ml water=" + Text.Decimal1(Liquids.Ml(need))
+                    + " ml purity=" + Mathf.RoundToInt(purity * 100f) + " %"
+                    + " share=" + Text.Decimal2(share)
+                    + " taken=" + cupTotalUnits + " pulp=" + cupPulpUnits
+                    + " Q=" + Text.Decimal1(cupQuality) + " price=" + cupPrice);
+                Refresh();
+                return true;
+            }
+
+            private void Step(float dt)
+            {
+                if (!running)
+                {
+                    Tick.Remove(Step);
+                    return;
+                }
+                if (idleOnly)
+                {
+                    elapsed += dt;
+                    if (elapsed >= Balance.BrewSeconds)
+                    {
+                        FinishIdle();
+                    }
+                    return;
+                }
+                if (gapLeft > 0f)
+                {
+                    gapLeft -= dt;
+                    if (gapLeft <= 0f)
+                    {
+                        gapLeft = 0f;
+                        if (CanStartNext())
+                        {
+                            BeginCup();
+                        }
+                        else
+                        {
+                            EndBatch("materials");
+                        }
+                    }
+                    return;
+                }
+
+                elapsed += dt;
+                progress.SetValue(elapsed / Balance.BrewSeconds);
+                nextRefresh -= dt;
+                if (nextRefresh <= 0f)
+                {
+                    nextRefresh = 0.1f;
+                    float remain = Balance.BrewSeconds - elapsed;
+                    SetLine(Text.Get("cc.status.brewer.remain",
+                        Text.Decimal2(remain < 0f ? 0f : remain)), false);
+                }
+                if (elapsed >= Balance.BrewSeconds)
+                {
+                    FinishCup();
+                }
+            }
+
+            private bool CanStartNext()
+            {
+                return Problem() == null && IdleReason() == null;
+            }
+
+            private void FinishCup()
+            {
+                GameItem item = Coffee.Create(cup, cupRoast, cupQuality, cupPrice);
+                int leftover = GraphUtils.TryAcceptAll(output, item);
+                if (leftover > 0)
+                {
+                    item.Destroy();
+                    RefundCup();
+                    message = Text.Get("cc.status.brewer.refund");
+                    messageWarn = true;
+                    EndBatch("output");
+                    return;
+                }
+
+                cupsMade++;
+                audio.PlayDone();
+                message = Text.Get("cc.status.brewer.done",
+                    Text.Decimal1(cupQuality), cupPrice);
+                messageWarn = false;
+
+                if (continuous && !stopping && CanStartNext())
+                {
+                    gapLeft = Balance.BrewGapSeconds;
+                    audio.Stop();
+                    progress.SetValue(0f);
+                    SetLine(Text.Get("cc.status.brewer.cups", cupsMade), false);
+                    Refresh();
+                    return;
+                }
+                EndBatch(stopping ? "stopped" : "done");
+            }
+
+            /// <summary>输出格真放失败：把这一杯的料倒回原瓶（B§3.6，不退电）。</summary>
+            private void RefundCup()
+            {
+                try
+                {
+                    GameItem pulp = pulpSlot.childItem;
+                    GameItem water = waterSlot.childItem;
+                    if (pulp != null)
+                    {
+                        for (int i = 0; i < cup.Ids.Count; i++)
+                        {
+                            if (cup.Ids[i] == "water")
+                            {
+                                continue;
+                            }
+                            WaterHelper.AddLiquid(pulp, cup.Ids[i], cup.Units[i]);
+                        }
+                    }
+                    if (water != null)
+                    {
+                        WaterHelper.AddLiquid(water, "water", cupWaterUnits);
+                    }
+                }
+                catch (Exception e)
+                {
+                    CoffeeCraftMod.Log.Warning("refund after output full threw: " + e.Message);
+                }
+            }
+
+            private void FinishIdle()
+            {
+                Tick.Remove(Step);
+                running = false;
+                idleOnly = false;
+                elapsed = 0f;
+                progress.SetValue(0f);
+                audio.Stop();
+                Refresh();
+            }
+
+            private void EndBatch(string reason)
+            {
+                Tick.Remove(Step);
+                running = false;
+                idleOnly = false;
+                stopping = false;
+                elapsed = 0f;
+                gapLeft = 0f;
+                audio.Stop();
+                pulpSlot.UnlockInv();
+                waterSlot.UnlockInv();
+                battery.UnlockInv();
+                progress.SetValue(0f);
+                CoffeeCraftMod.Log.Log("brew batch end: reason=" + reason + " cups=" + cupsMade);
+                cupIndex = 0;
+                Refresh();
+            }
+
+            // ── 面板 ───────────────────────────────────────────────────
+
+            internal void Refresh()
+            {
+                int modules = Modules.CountIn(bay);
+                bool waterUnlocked = modules >= Balance.BrewWaterModules;
+                bool continuousUnlocked = modules >= Balance.BrewContinuousModules;
+                if (!continuousUnlocked && continuous)
+                {
+                    continuous = false;
+                    Tags.SetInt(machine, Tags.ContinuousBrew, 0);
+                }
+                if (!waterUnlocked)
+                {
+                    waterMl = Balance.WaterDefaultMl;
+                }
+
+                modulesText.SetText(Text.Get("cc.panel.modules", modules, Balance.ModuleSlots));
+
+                GameItem pulp = pulpSlot.childItem;
+                float dMin = DoseMin();
+                float dMax = DoseMax();
+                if (doseMl < dMin)
+                {
+                    doseMl = dMin;
+                }
+                if (doseMl > dMax)
+                {
+                    doseMl = dMax;
+                }
+                if (dMax <= dMin)
+                {
+                    dMax = dMin + Balance.DoseStepMl;
+                }
+                doseSlider.SetRange(dMin, dMax, Balance.DoseStepMl);
+                doseSlider.SetValue(doseMl);
+                doseSlider.SetDisabled(running || pulp == null);
+                doseValue.SetText(Text.Get("cc.panel.brewer.dose_value",
+                    Text.Decimal2(doseMl), Text.Get("cc.panel.brewer.dose_hint")));
+
+                waterSlider.SetRange(Balance.WaterMinMl, Balance.WaterMaxMl, Balance.WaterStepMl);
+                waterSlider.SetValue(waterMl);
+                waterSlider.SetDisabled(running || !waterUnlocked);
+                waterValue.SetText(Text.Get("cc.panel.brewer.water_value",
+                    waterMl, Mathf.RoundToInt(Balance.WaterPerPulp * doseMl)));
+
+                continuousButton.SetDisabled(running || !continuousUnlocked);
+                continuousButton.SetDescription(continuousUnlocked
+                    ? null
+                    : Text.Get("cc.tooltip.need_module", Balance.BrewContinuousModules));
+                if (continuous)
+                {
+                    continuousLamp.Light();
+                }
+                else
+                {
+                    continuousLamp.Dark();
+                }
+
+                UpdateReadings();
+
+                if (running)
+                {
+                    brewButton.SetText(continuous ? Text.Get("cc.panel.brewer.stop")
+                        : Text.Get("cc.panel.brewer.brew"));
+                    brewButton.SetDisabled(!continuous || idleOnly);
+                    brewButton.SetDescription(null);
+                    if (idleOnly && message != null)
+                    {
+                        SetLine(message, true);
+                    }
+                    return;
+                }
+
+                brewButton.SetText(Text.Get("cc.panel.brewer.brew"));
+                string problem = Problem();
+                brewButton.SetDisabled(problem != null);
+                brewButton.SetDescription(problem);
+                if (message != null)
+                {
+                    SetLine(message, messageWarn);
+                }
+                else if (problem != null)
+                {
+                    SetLine(problem, true);
+                }
+                else
+                {
+                    string idle = IdleReason();
+                    SetLine(idle ?? ReadyLine(), idle != null);
+                }
+            }
+
+            private void UpdateReadings()
+            {
+                GameItem pulp = pulpSlot.childItem;
+                int roast = Liquids.RoastLevelOf(pulp);
+                int grind = Tags.GetInt(pulp, Tags.Grind);
+                string name = roast >= 0 ? Text.Get("cc.liquid." + Liquids.RoastIds[roast] + ".name") : "—";
+                pulpText.SetStatus(Text.Get("cc.panel.brewer.pulp"),
+                    roast < 0
+                        ? Text.Get("cc.panel.brewer.unground", name)
+                        : (grind > 0
+                            ? Text.Get("cc.panel.brewer.grind", name, grind)
+                            : Text.Get("cc.panel.brewer.unground", name)));
+                leftText.SetStatus(Text.Get("cc.panel.brewer.left"),
+                    Text.Decimal1(Liquids.Ml(Liquids.PulpAmount(pulp))) + " ml");
+                float share = ShareOf(pulp);
+                shareText.SetStatus(Text.Get("cc.panel.brewer.share"),
+                    Mathf.RoundToInt(share * 100f) + " %");
+                float draw = share <= 0f ? 0f : doseMl / share;
+                drawText.SetStatus(Text.Get("cc.panel.brewer.draw"), Text.Decimal1(draw) + " ml");
+
+                float waterNow = Mathf.Min(waterMl, Liquids.Ml(Liquids.AmountOf(waterSlot.childItem, "water")));
+                cupText.SetStatus(Text.Get("cc.panel.brewer.cup"),
+                    Text.Decimal1(draw + waterNow) + " ml");
+
+                GameItem water = waterSlot.childItem;
+                float purity = WaterPurity(water);
+                waterQuality.SetStatus(Text.Get("cc.panel.brewer.water"),
+                    Mathf.RoundToInt(purity * 100f) + " %");
+
+                float extracted = Balance.WaterPerPulp <= 0f
+                    ? 0f
+                    : Mathf.Min(Liquids.Ml(Liquids.PulpAmount(pulp)), waterNow / Balance.WaterPerPulp);
+                extractText.SetStatus(Text.Get("cc.panel.brewer.extract"),
+                    Text.Decimal1(extracted) + " / " + Text.Decimal1(doseMl) + " ml");
+
+                float total = draw + waterNow;
+                float conc = total <= 0f ? 0f : doseMl / total;
+                float factor = Coffee.ConcentrationFactor(doseMl, total);
+                concText.SetStatus(Text.Get("cc.panel.brewer.conc"),
+                    Text.Get("cc.panel.brewer.conc_value", Text.Decimal1(conc * 100f),
+                        Text.Decimal2(factor)));
+
+                float s1 = Coffee.GrindScore(roast, grind, grind > 0);
+                float s2 = Coffee.DoseScore(roast, extracted, grind > 0);
+                float s3 = Coffee.WaterScore(purity);
+                float q = Coffee.Quality(s1, s2, s3, factor);
+                estimateText.SetStatus(Text.Get("cc.panel.brewer.estimate"),
+                    Text.Get("cc.panel.brewer.estimate_value", Text.Decimal1(q), Coffee.PriceOf(q)));
+
+                if (continuous && running)
+                {
+                    int totalCups = Mathf.Max(1, EstimatedCups());
+                    int remain = Mathf.Max(0, totalCups - cupIndex);
+                    batchText.SetStatus(Text.Get("cc.panel.brewer.batch"),
+                        Text.Get("cc.status.brewer.batch", cupIndex, totalCups, remain));
+                }
+                else
+                {
+                    batchText.SetStatus(Text.Get("cc.panel.brewer.batch"), "—");
+                }
+            }
+
+            private string ReadyLine()
+            {
+                string idle = IdleReason();
+                if (idle != null)
+                {
+                    return idle;
+                }
+                float share = ShareOf(pulpSlot.childItem);
+                float draw = share <= 0f ? 0f : doseMl / share;
+                return Text.Get("cc.status.brewer.ready", Text.Decimal1(doseMl));
+            }
+
+            private void SetLine(string value, bool warn)
+            {
+                if (value == lastLine && warn == lastLineWarn)
+                {
+                    return;
+                }
+                lastLine = value;
+                lastLineWarn = warn;
+                lineText.SetText(value);
+                lineText.SetColor(warn ? WarnColor : NormalColor);
+            }
+
+            // ── 读数 ───────────────────────────────────────────────────
+
+            private int RoastLevel()
+            {
+                return Liquids.RoastLevelOf(pulpSlot.childItem);
+            }
+
+            internal float DoseMin()
+            {
+                int roast = RoastLevel();
+                float one = roast < 0 ? Balance.UngroundDoseMl : Balance.OptimalDoseMlByRoast[roast];
+                return Math.Min(one, DoseMax());
+            }
+
+            internal float DoseMax()
+            {
+                float pulpMl = PulpMl(pulpSlot.childItem);
+                if (pulpMl <= 0f)
+                {
+                    return Balance.UngroundDoseMl;
+                }
+                return Math.Min(pulpMl, Balance.BrewMaxPulpMl);
+            }
+
+            private int WaterNeed()
+            {
+                return Liquids.Ul(waterMl);
+            }
+
+            private int EstimatedCups()
+            {
+                float pulpMl = PulpMl(pulpSlot.childItem);
+                int byPulp = (int)(pulpMl / Math.Max(0.01f, doseMl));
+                int byWater = waterMl <= 0 ? 0 : Liquids.AmountOf(waterSlot.childItem, "water") / WaterNeed();
+                int byPower = 99;
+                int byOutput = 8;
+                int cups = Math.Min(Math.Min(byPulp, byWater), Math.Min(byPower, byOutput));
+                if (cups > Balance.BrewMaxCups)
+                {
+                    cups = Balance.BrewMaxCups;
+                }
+                return Math.Max(0, cups);
+            }
+
+            private static float PulpMl(GameItem bottle)
+            {
+                return Liquids.Ml(Liquids.PulpAmount(bottle));
+            }
+
+            private static float ShareOf(GameItem bottle)
+            {
+                int total = Liquids.TotalAmount(bottle);
+                if (total <= 0)
+                {
+                    return 0f;
+                }
+                return Liquids.PulpAmount(bottle) / (float)total;
+            }
+
+            /// <summary>`GetWaterPurity` 是 per-10000，除以 10000 才是 0–1（B§4.1）。</summary>
+            internal static float WaterPurity(GameItem bottle)
+            {
+                if (bottle == null)
+                {
+                    return 0f;
+                }
+                return WaterHelper.GetWaterPurity(bottle) / 10000f;
+            }
+
+            private static bool WaterIsDominant(GameItem bottle)
+            {
+                int water = Liquids.AmountOf(bottle, "water");
+                if (water <= 0)
+                {
+                    return false;
+                }
+                for (int i = 0; i < Liquid.Liquids.Count; i++)
+                {
+                    Liquid liquid = Liquid.Liquids[i];
+                    if (liquid == null || liquid.identifier == "water")
+                    {
+                        continue;
+                    }
+                    if (Liquids.AmountOf(bottle, liquid.identifier) > water)
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            private static int RoastKindCount(GameItem bottle)
+            {
+                int kinds = 0;
+                for (int i = 0; i < Liquids.RoastIds.Length; i++)
+                {
+                    if (Liquids.AmountOf(bottle, Liquids.RoastIds[i]) > 0)
+                    {
+                        kinds++;
+                    }
+                }
+                return kinds;
+            }
+
+            private static bool IsRoastPulp(string id)
+            {
+                for (int i = 0; i < Liquids.RoastIds.Length; i++)
+                {
+                    if (Liquids.RoastIds[i] == id)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            private static void CollectParts(GameItem container, List<string> ids, List<int> units)
+            {
+                ids.Clear();
+                units.Clear();
+                if (container == null)
+                {
+                    return;
+                }
+                for (int i = 0; i < Liquid.Liquids.Count; i++)
+                {
+                    Liquid liquid = Liquid.Liquids[i];
+                    if (liquid == null || string.IsNullOrEmpty(liquid.currentPart))
+                    {
+                        continue;
+                    }
+                    int amount = container.GetTagReadonly(liquid.currentPart).GetInt();
+                    if (amount > 0)
+                    {
+                        ids.Add(liquid.identifier);
+                        units.Add(amount);
+                    }
+                }
+            }
+
+            private static void PartStateRemove(GameItem container, string part, int units)
+            {
+                if (container == null || part == null || units <= 0)
+                {
+                    return;
+                }
+                container.ModifyTag(part, state =>
+                {
+                    int left = state.GetInt() - units;
+                    state.SetInt(left < 0 ? 0 : left);
+                });
+            }
+        }
+    }
+}

@@ -221,6 +221,35 @@ RESULT       PASS
 
 ---
 
+
+### 2.4 咖啡机自检的报告长什么样
+
+调试菜单 → Spawn → **自检：咖啡机**，报告写到 `ModData/harness_coffee-craft/brewselftest.txt`。
+用例与期望（浅烘 40 ml + 研磨 3 + 纯水 100 ml，2 个化学模块）：
+
+```
+spawn       ok     cc_brewer
+place       ok     battery=ok pulp=ok water=ok modules=ok
+modules     ok     count=2 (expected 2)
+fill        ok     pulp=40.0 ml grind=3, water=100.0 ml
+case math   ok     ... Q=100.0 price=222 (expected 100 / 222)
+case unground ok   Q=18.0 (expected about 18)
+case single ok     cups=1 Q=100 roast=0 value=222
+case single drain ok  pulp=21.5 ml (expected 21.5), water=70.0 ml (expected 70.0)
+case continuous ok     on=True (module count=2)
+case continuous cups ok  cups=2 in output=2 (expected 2)
+case dirty  ok     Problem()=水质过低（50 %） (expected a dirty-water lock)
+RESULT      PASS
+```
+
+三个最容易看出回归的读数：
+
+| 看哪 | 说明 |
+|---|---|
+| `case single drain` | 浆扣 **18.50**、水扣 **30.00**，扣完必须正好剩 21.5 / 70.0。扣多了说明等比舀出没按 `d ÷ share` 算 |
+| `case single` 的 `Q` / `value` | 完美浅烘必须是 100 / 222；掉分多半是 s2 用了滑条值而不是**实际萃出** |
+| `case dirty` | 水占 50 % 时必须锁按钮（`Problem()` 非空），不能只是扣分 |
+
 ## 3. 调试手段
 
 | 手段 | 怎么用 | 什么时候用 |

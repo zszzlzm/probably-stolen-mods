@@ -63,8 +63,9 @@ namespace CoffeeCraft
             directory.Add(ProbeMachine.ItemId, ProbeMachine.Create);
             directory.Add(Roaster.ItemId, Roaster.Create);
             directory.Add(Grinder.ItemId, Grinder.Create);
+            directory.Add(Brewer.ItemId, Brewer.Create);
             Log.Log("registered item ids: " + ProbeMachine.ItemId + ", " + Roaster.ItemId
-                + ", " + Grinder.ItemId);
+                + ", " + Grinder.ItemId + ", " + Brewer.ItemId);
         }
 
         private static void OnGameLoadedEarly()
@@ -99,6 +100,10 @@ namespace CoffeeCraft
                 // M2 的等比搬运 / 标签 / 空转 / 连续模式：同样让游戏自己跑。
                 ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
                     Text.Get("cc.grinder.selftest"), GrindSelfTest.Run, true);
+                ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
+                    Text.Get("cc.machine.cc_brewer.name"), SpawnBrewer, true);
+                ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
+                    Text.Get("cc.brewer.selftest"), BrewSelfTest.Run, true);
             }
             catch (Exception e)
             {
@@ -128,6 +133,18 @@ namespace CoffeeCraft
             }
             ModHelper.MoveItemToInventory(ModHelper.SetItemOwnerShip(item, true));
             Log.Log("spawned " + Roaster.ItemId + " into the player inventory");
+        }
+
+        private static void SpawnBrewer()
+        {
+            GameItem item = ModHelper.SpawnItem(Brewer.ItemId);
+            if (item == null)
+            {
+                Log.Error("could not create " + Brewer.ItemId);
+                return;
+            }
+            ModHelper.MoveItemToInventory(ModHelper.SetItemOwnerShip(item, true));
+            Log.Log("spawned " + Brewer.ItemId + " into the player inventory");
         }
 
         private static void SpawnGrinder()

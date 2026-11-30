@@ -2,7 +2,7 @@
 # 咖啡工艺 Coffee Craft · 计划书 v2（全线走液体）
 
 > **L1 · 「是什么」** — 三台机器是什么、玩家链路、里程碑、明确不做
-> 数值见 [A](APPENDIX_A_balance.md)，素材见 [D](APPENDIX_D_art_audio.md)，单机做法见 [R](docs/implemented/SPEC_roaster.md) / [G](docs/implemented/SPEC_grinder.md) / [B](SPEC_brewer.md)。
+> 数值见 [A](APPENDIX_A_balance.md)，素材见 [D](APPENDIX_D_art_audio.md)，单机做法见 [R](docs/implemented/SPEC_roaster.md) / [G](docs/implemented/SPEC_grinder.md) / [B](docs/implemented/SPEC_brewer.md)。
 
 > **v4 改动（2026-11-28）**：咖啡机照「化学制剂成型机」做**反向的水配给**——瓶里是液体，产出一件**标好价格的固体成品**。
 > **v3 改动**：烘焙度**做成真正的液体**（自建咖啡液体），不再靠瓶子标签假装；
@@ -77,7 +77,7 @@
 | 研磨机 `cc_grinder` | 2×3 | 原料瓶 + 成品瓶 + 电池 + 化学模块仓 | 整瓶等比搬一段，写 `CC_GRIND` 与自定义名称 |
 | 咖啡机 `cc_brewer` | 3×4 | 浆瓶 + 水瓶 + 4×4 输出 + 电池 + 化学模块仓 | 按剂量取浆、按水量萃取，压出一件带价的成品 |
 
-- 每台的槽位细节、状态机、面板控件、错误分支：**[R](docs/implemented/SPEC_roaster.md) / [G](docs/implemented/SPEC_grinder.md) / [B](SPEC_brewer.md) §2、§7**。
+- 每台的槽位细节、状态机、面板控件、错误分支：**[R](docs/implemented/SPEC_roaster.md) / [G](docs/implemented/SPEC_grinder.md) / [B](docs/implemented/SPEC_brewer.md) §2、§7**。
 - **化学模块仓是三台的共同骨架**：4×4，只收 `chem_module`，插满 4 个。它决定「这台机器能做多少」——
   烘焙机的火力档数、研磨机的连续研磨、咖啡机的水量滑条与连续萃取。门槛表在 **A§2.3**，本节不重复数字。
 - 各自的流程与判定：R§3、G§3、B§3（含连续研磨 G§4.6、连续萃取 B§3.8）。
@@ -126,7 +126,9 @@
 | **M4 定价 + 手册** | 顾客溢价/折价、手册纸页 | 上层顾客买浅烘多付 30% | 1 天 |
 | **M5 美术 + 打包发布** | 6 张图（手册纸复用原版 `notebook_manual`）、15 个音效、平衡、README/工坊 | 工坊条目上线 | 1.5 天 |
 
-> **M0–M2 已实现**：烘焙机、研磨机已落地，规格归档在 [docs/implemented/](docs/implemented/)，完成情况见 [IMPLEMENTED.md](IMPLEMENTED.md)。
+> **M0–M3 已实现**：烘焙机、研磨机、咖啡机已落地，规格归档在 [docs/implemented/](docs/implemented/)，完成情况见 [IMPLEMENTED.md](IMPLEMENTED.md)。
+
+> **M0–M3 已实现**：烘焙机、研磨机、咖啡机已落地，规格归档在 [docs/implemented/](docs/implemented/)，完成情况见 [IMPLEMENTED.md](IMPLEMENTED.md)。
 
 合计约 **8.5 个工作日**（v1 是 9 天，且 v2 少了 8 张贴图和整套克重记账）。
 

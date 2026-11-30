@@ -2,7 +2,7 @@
 # 附录 C · 文案与本地化
 
 > **L3 ·「多少 / 为什么」** — 这一份是**所有玩家可见文字**的唯一权威：键名、中英对照、长度上限、术语表。
-> 数值看 [A](APPENDIX_A_balance.md)，界面控件看 [R](docs/implemented/SPEC_roaster.md) / [G](docs/implemented/SPEC_grinder.md) / [B](SPEC_brewer.md) §7，素材看 [D](APPENDIX_D_art_audio.md)。
+> 数值看 [A](APPENDIX_A_balance.md)，界面控件看 [R](docs/implemented/SPEC_roaster.md) / [G](docs/implemented/SPEC_grinder.md) / [B](docs/implemented/SPEC_brewer.md) §7，素材看 [D](APPENDIX_D_art_audio.md)。
 
 **状态：v7 · 已落盘（2026-11-29）**。`mod/Localization/{zh,en}.csv` 已生成（各 161 条），
 由 `scripts/make_localization.py` 从本文件 §3 生成；**从此刻起 CSV 是权威**，本文件退化为
@@ -585,3 +585,33 @@ CSV 159 → 160。
 
 1. **「化学模块 n / 4」那行不显示**——控件建出来了，却没塞进 `MachineryStack`，于是只占位不渲染。
 2. 自检报告里的毫升数从 `750` 改成 `750.0`，和面板读数一个口径。
+
+### v8（2026-11-30，M3 咖啡机落地时补的键）
+
+M3 实现过程中发现正文表格里缺这几条（面板槽位标题、进度、读数格式、连续状态），
+统一补在这里，措辞与已有键保持一致：
+
+| 键 | zh | en |
+|---|---|---|
+| `cc.panel.brewer.pulp_slot` | 浆瓶 | Pulp |
+| `cc.panel.brewer.water_slot` | 水槽 | Water |
+| `cc.panel.brewer.output` | 输出 | Output |
+| `cc.panel.brewer.progress` | 进度 | Progress |
+| `cc.panel.brewer.grind` | {0} · 研磨 {1} | {0} · grind {1} |
+| `cc.panel.brewer.unground` | {0} · 未研磨 | {0} · unground |
+| `cc.panel.brewer.dose_hint` | 每杯 | per cup |
+| `cc.panel.brewer.water_value` | {0} ml · 推荐 {1} | {0} ml · rec. {1} |
+| `cc.panel.brewer.conc_value` | {0} % · ×{1} | {0} % · ×{1} |
+| `cc.panel.brewer.estimate_value` | Q {0} · {1} cr | Q {0} · {1} cr |
+| `cc.panel.brewer.stop` | 停止 | Stop |
+| `cc.status.brewer.mixed` | 瓶内混有两种浆 | Mixed roasts in the bottle |
+| `cc.status.brewer.output_full` | 输出格放不下了 | Output is full |
+| `cc.status.brewer.remain` | 剩余 {0} s | {0} s left |
+| `cc.status.brewer.refund` | 输出格满了，料退回来了 | Output was full — ingredients returned |
+| `cc.status.brewer.stopping` | 停止中… | Stopping… |
+| `cc.status.brewer.cups` | 已出 {0} 杯 | {0} cups made |
+| `cc.status.brewer.ready` | 就绪（每杯 {0} ml） | Ready ({0} ml per cup) |
+| `cc.tooltip.machine.power_brew` | 耗电 {0} / 杯 | Draws {0} power per cup |
+| `cc.tooltip.machine.brew_cap` | 水 {0}–{1} ml | Water {0}–{1} ml |
+| `cc.coffee.region` | 地区口味 | Local taste |
+| `cc.brewer.selftest` | 自检：咖啡机 | Self-test: brewer |

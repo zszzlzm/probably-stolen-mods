@@ -61,6 +61,10 @@ namespace CoffeeCraft
                 {
                     AddGrinder(builder, item);
                 }
+                else if (item.identifier == Brewer.ItemId)
+                {
+                    AddBrewer(builder, item);
+                }
             }
             catch (Exception e)
             {
@@ -78,6 +82,19 @@ namespace CoffeeCraft
             int modules = Modules.Count(machine);
             builder.AddLine(Text.Get("cc.tooltip.machine.power_roast", Balance.PowerRoast), true, Red);
             builder.AddLine(Text.Get("cc.panel.roaster.heat_cap", Roaster.HeatCap(modules)), true, Red);
+        }
+
+        private static void AddBrewer(RichTextBuilder builder, GameItem machine)
+        {
+            int modules = Modules.Count(machine);
+            builder.AddLine(Text.Get("cc.tooltip.machine.power_brew", Balance.PowerBrew), true, Red);
+            builder.AddLine(Text.Get("cc.tooltip.machine.brew_cap",
+                Balance.WaterMinMl, Balance.WaterMaxMl), true, Red);
+            if (modules < Balance.BrewContinuousModules)
+            {
+                builder.AddLine(Text.Get("cc.tooltip.need_module",
+                    Balance.BrewContinuousModules), true, Red);
+            }
         }
 
         private static void AddGrinder(RichTextBuilder builder, GameItem machine)

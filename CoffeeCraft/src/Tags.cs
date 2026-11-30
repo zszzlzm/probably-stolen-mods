@@ -34,6 +34,15 @@ namespace CoffeeCraft
         /// <summary>连续研磨开关（0/1），记在机器上（G§4.6）。</summary>
         internal const string ContinuousGrind = "CC_CONTINUOUS_GRIND";
 
+        /// <summary>咖啡机的剂量（ml），记在机器上（B§4.2）。和磨豆机的秒数分开命名。</summary>
+        internal const string PulpSetting = "CC_PULP_SETTING";
+
+        /// <summary>咖啡机的水量（整数 ml），记在机器上（B§4.3.1）。</summary>
+        internal const string WaterSetting = "CC_WATER_SETTING";
+
+        /// <summary>连续萃取开关（0/1），记在机器上（B§3.8）。</summary>
+        internal const string ContinuousBrew = "CC_CONTINUOUS_BREW";
+
         /// <summary>倒在瓶子上、倒进别的瓶 / 倒空时要清掉的那几个。</summary>
         internal static readonly string[] BottleTags = { Grind, Roast };
 

@@ -75,6 +75,77 @@ namespace CoffeeCraft
         /// <summary>解锁连续萃取需要的化学模块数（A§2.3）。</summary>
         internal const int BrewContinuousModules = 2;
 
+        /// <summary>每杯耗时（B§3.2）。</summary>
+        internal const float BrewSeconds = 2.5f;
+
+        /// <summary>绝对下限：低于它连半瓶都不算（B§4.2）。</summary>
+        internal const float BrewMinPulpMl = 8f;
+
+        /// <summary>单杯浆量上限（= GrindMaxMl）。</summary>
+        internal const float BrewMaxPulpMl = 55f;
+
+        /// <summary>剂量滑条步长（B§4.2）。</summary>
+        internal const float DoseStepMl = 0.5f;
+
+        /// <summary>连续萃取的杯间间隔（B§3.8）。</summary>
+        internal const float BrewGapSeconds = 0.6f;
+
+        /// <summary>一批上限（= 输出格 4×4 的物理上限）。</summary>
+        internal const int BrewMaxCups = 8;
+
+        internal const int WaterMinMl = 20;
+        internal const int WaterMaxMl = 90;
+        internal const int WaterStepMl = 5;
+        internal const int WaterDefaultMl = 30;
+
+        /// <summary>1 ml 浆要多少 ml 水才萃干净（B§4.3.1）。</summary>
+        internal const float WaterPerPulp = 1.62f;
+
+        /// <summary>水太脏：低于它拒绝开工（B§5.5，0–1）。</summary>
+        internal const float WaterPurityFloor = 0.80f;
+
+        /// <summary>水质分的零点（B§5.5）。</summary>
+        internal const float WaterPurityZero = 0.96f;
+
+        /// <summary>一杯的基准浓度（B§4.3.1）。</summary>
+        internal const float TargetConcentration = 0.26f;
+
+        /// <summary>浓度系数最低扣到多少。</summary>
+        internal const float ConcentrationFloor = 0.50f;
+
+        /// <summary>每杯耗电（开始即扣，不退）。</summary>
+        internal const int PowerBrew = 10;
+
+        /// <summary>`s1` 的中心：浅 3 / 中 5 / 深 8；焦不用（固定 0）。</summary>
+        internal static readonly float[] OptimalGrindByRoast = { 3f, 5f, 8f, 5f };
+
+        /// <summary>`s2` 的中心：浅 18.5 / 中 18 / 深 17.5；焦与未研磨按 18.5 处理（B§4.2）。</summary>
+        internal static readonly float[] OptimalDoseMlByRoast = { 18.5f, 18f, 17.5f, 18.5f };
+
+        internal const float GrindTolerance = 6f;
+        internal const float DoseToleranceMl = 4f;
+
+        /// <summary>三项权重 45 / 25 / 30。</summary>
+        internal const float WeightGrind = 45f;
+        internal const float WeightDose = 25f;
+        internal const float WeightWater = 30f;
+
+        /// <summary>价格 = round(22 + 2·Q)。</summary>
+        internal const float PriceBase = 22f;
+        internal const float PricePerQuality = 2f;
+
+        /// <summary>区域修正（0–1 的比例，用整数百分比写进 ItemFeature）。</summary>
+        internal const int RegionUpPercent = 30;
+        internal const int RegionDownPercent = -30;
+        internal const int RegionBurntPercent = -50;
+
+        /// <summary>一杯的热量。</summary>
+        internal const int BrewCalories = 12;
+
+        /// <summary>无研磨标签 / 焦浆时用的「一份」——不给拆份的机会（B§4.2）。</summary>
+        internal const float UngroundDoseMl = 18.5f;
+
+
         // ── A§7.4 机器与物品 ──────────────────────────────────────────
         /// <summary>网络升级链的解锁价：烘焙 → 研磨 → 萃取。</summary>
         internal const int CostRoaster = 900;
