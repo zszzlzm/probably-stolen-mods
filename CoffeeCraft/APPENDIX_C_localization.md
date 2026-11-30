@@ -372,7 +372,7 @@
 | 键 | zh | en |
 |---|---|---|
 | `cc.upgrade.kit.title` | 咖啡工艺套件 | Coffee Craft Kit |
-| `cc.upgrade.kit.subtitle` | 二手设备 | Second-hand |
+| `cc.upgrade.kit.subtitle` | 咖啡设备 | Coffee Equipment |
 | `cc.upgrade.kit.desc` | 王尔德会替你盘下一家倒闭咖啡馆的整套设备，直接送到店里：烘焙机、研磨机、咖啡机各一台，外加一本工艺手册。机器都是旧货，成色不佳，但运转正常。 | Wilde buys out a closed café's whole setup and has it delivered to your shop: a roaster, a grinder and an espresso machine, plus a handwritten process manual. The machines are second-hand and show their age, but they all still turn. |
 | `cc.upgrade.bought` | 已解锁 | Unlocked |
 
@@ -381,6 +381,7 @@
   玩家要多点一次才找得到，而且页签名还得额外注册一条文案。所以这一组没有页签文案键。
 - 价格见 A§7.4：一个套装项买下三台 + 手册，三台全部打「破旧」特性（价值 −75 %），
   所以标价是原三台报价合计的四分之一。
+- **`subtitle` 不是「小标签」，它是上架网格的**分组标题**：`NetworkUpgradeLayout.Build` 用 `tab + "\n" + subtitle` 当分组键，所以这一个字符串同时出现在两处——面板标题下面那行小字，和网格里那一组的抬头。原版这一栏是「恩惠 / 引荐 / 许可 / 供货商」这类**关系类型**（你靠什么门路拿到的），我们写「咖啡设备」是**类别**：模组只有这一个套装项，按类别写更好找，「旧货」那层意思留在 `desc` 里。改它等于改分组抬头，只影响显示，不影响存档。
 - 升级 id 不能叫 `BREWER`：原版 `NetworkUpgrade.BREWER` 是「红魔鬼酿酒厂（啤酒供应）」。
 - 上架面板那一列**不放数值**（价格由 A 算），只放名字与说明。
 
@@ -750,3 +751,12 @@ M3 实现过程中发现正文表格里缺这几条（面板槽位标题、进�
 
 - `cc.manual.process.9` 删除，CSV 从 213 条到 214 条（手册 40 → 41 条）。K-91 里写的「`process.9` 末尾补 80 % 门槛」现在落在 `9a` 里。
 - 键名带字母后缀是本项目第一次（`9a` / `9b`），`make_localization.py` 与 `check_strings.py` 的键正则本来就允许 `[a-z0-9_.]`，不用改。
+
+### v13（2026-11-30，套装副标题 `二手设备` → `咖啡设备`）
+
+玩家实机看到上架面板副标题写着「二手设备」，问为什么不是「咖啡设备」。两处一起改：
+`cc.upgrade.kit.subtitle` = **咖啡设备 / Coffee Equipment**。
+
+- 这个 `subtitle` 同时是**网格分组抬头**（`NetworkUpgradeLayout.Build`：`tab + "\n" + subtitle` 当分组键），
+  所以网格里那一组的名字也跟着变了。改的是显示，不进存档。
+- 「旧货、成色不佳」那层意思留在 `desc` 里，没丢。
