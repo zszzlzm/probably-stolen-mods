@@ -58,6 +58,16 @@ namespace CoffeeCraft
         /// <summary>解锁「连续研磨」需要的化学模块数（A§2.3）。</summary>
         internal const int GrindContinuousModules = 1;
 
+        /// <summary>空转时长（G§3.4）：料不对时机器真转这么久，再停。</summary>
+        internal const float GrindEmptySeconds = 1.5f;
+
+        /// <summary>起转音接循环音的延迟（G§6.2）：比起转文件短 0.03 s，留 30 ms 叠接。</summary>
+        internal const float GrindLoopDelaySeconds = 0.37f;
+
+        /// <summary>音高随研磨度：pitch = Max − (Max − Min) × (g − 1) / (GrindLevels − 1)（D§6.5）。</summary>
+        internal const float GrindPitchMax = 1.15f;
+        internal const float GrindPitchMin = 0.85f;
+
         // ── A§7.3 萃取 ────────────────────────────────────────────────
         /// <summary>解锁水量滑条需要的化学模块数（A§2.3）。</summary>
         internal const int BrewWaterModules = 1;

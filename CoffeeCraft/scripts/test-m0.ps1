@@ -34,7 +34,7 @@ function Test-GameRunning {
 function Find-Report {
     $base = Join-Path $storage 'ModData'
     if (-not (Test-Path $base)) { return $null }
-    Get-ChildItem $base -Recurse -File -Include 'selftest.txt', 'roastselftest.txt' -ErrorAction SilentlyContinue |
+    Get-ChildItem $base -Recurse -File -Include 'selftest.txt', 'roastselftest.txt', 'grindselftest.txt' -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending |
         Select-Object -First 1
 }

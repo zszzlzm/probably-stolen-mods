@@ -159,6 +159,49 @@ RESULT       PASS
 `mush->burnt` 与 `dark->dark` 这两炉最容易看出回归：前者要是停在 80 % 而不是自动结束，说明自动结束点没跟着 `1 − s`；
 后者要是变成 `cc_light`，说明地板 `max(时间档, 现有档)` 被删了。
 
+### 2.3 研磨机自检的报告长什么样
+
+「自检：研磨机」插 1 个化学模块（解锁连续模式）、研磨度 5、一瓶 `cc_medium 27 ml + 水 33 ml`，
+按 G§3.4 的分界线把七种情形都走一遍：真磨（等比 + 标签 + 扣电 + 锁槽）、原料不足、右槽不空、空转、混液、剂量 0、连续模式。
+结果写 `grindselftest.txt`：
+
+```text
+cc_grinder selftest @ 2026-11-30 12:12:35
+spawn       ok     cc_grinder
+place       ok     battery=ok source=ok target=ok
+modules     ok     count=1 (expected 1) bay=ok
+grind       ok     5 (expected 5)
+case preset ok     source=cc_medium 27 + water 33, dose=4.00 s
+case preset lock ok     source=ok target=ok (both must be locked while grinding)
+case preset ok     dose moved 9.0 ml pulp (expected 9.0), source left 40.0 ml (expected 40.0)
+case preset tag ok     CC_GRIND=5 CC_DOSE=9.0
+case preset power ok     drew 8.0 (expected 8)
+case short  ok     source=cc_dark 6 + water 4 (10 ml), dose=8.00 s (40 ml planned)
+case short  ok     moved 6.0 ml pulp (expected 6.0), source left 0.0 ml (expected 0)
+case right full ok     Problem()=右槽需要空瓶
+case idle   ok     source=water 20 ml, no pulp
+case idle no-lock ok     source slot locked=False
+case idle   ok     ran 1.52 s, target pulp=0, energy 0.00 (expected 0)
+case mixed  ok     source=cc_light 5 + cc_dark 5
+case mixed  ok     target pulp=0, source keeps both kinds
+case zero dose ok     dose=0.00 Problem()=剂量为 0
+case continuous ok     on=True (module count=1)
+case continuous runs ok     moved 6.1 ml content in 1.22 s (expected about 6.0)
+case continuous stop ok     CC_DOSE=3.6 ml, share=0.60 (expected 0.60)
+RESULT       PASS
+```
+
+三处最容易看出回归的读数：
+
+| 看哪 | 说明 |
+|---|---|
+| `case preset` 的两个数 | 搬 20 ml 内容物、其中浆 **9.0**（= 20 × 浆占比，比例见 A§6），原料剩 **40.0**。浆对但内容物不对 = 比例算错；两个都不对 = 剂量算错（`dose × 5`） |
+| `CC_DOSE` | 必须是 **浆量**（9.0），不是内容物（20.0）。这是 G§4.2.1 唯一容易写反的地方 |
+| `case idle` 的 `energy 0.00` 与 `locked=False` | 空转不扣电、不锁槽是 G§3.4 的明确要求；扣了电或锁了槽说明空转走了真磨的分支 |
+
+`case short` 若报 `moved 6.0` 但 `source left` 不是 0，说明「搬到底即停」的条件没写；
+`case continuous stop` 的 `share` 若不是 0.60，说明连续模式的等比搬运被写成了「只搬浆」。
+
 ---
 
 ## 3. 调试手段
@@ -168,6 +211,7 @@ RESULT       PASS
 | 调试菜单 → Spawn → 技术验证机 | 生成一台测试机到玩家背包 | 每次改完机器骨架 |
 | 调试菜单 → Spawn → **自检：技术验证机** | 一键跑完 M0 冒烟并写 `selftest.txt`（§2.1） | 每次改完机器骨架与模块仓，**AI 复跑也走这条** |
 | 调试菜单 → Spawn → **自检：烘焙机** | 灌 20 ml 生浆 + 100 ml 水、插 2 个模块、5 档连跑**十炉**：四档、中→深、深 30 % 不变、混合瓶合并、生浆/熟浆不足 25 % 原样退回、焦瓶照常烘、焦+生合并成焦；每炉都对档位、浆体积、水、标签，写 `roastselftest.txt` | 每次改时间轴 / 换相 / 转化方向之后 |
+| 调试菜单 → Spawn → **自检：研磨机** | 一瓶 `cc_medium 27 + 水 33` 磨 4.00 s：验等比搬运、`CC_DOSE` 记浆、扣电 8、锁槽；再验原料不足、右槽不空、空转（不扣电不锁槽）、混液、剂量 0、连续模式按停结算，写 `grindselftest.txt` | 每次改搬运 / 标签 / 连续模式之后 |
 | 日志里的 `postfix fired (n/3)` | 每个 Harmony 补丁在一局里**前三次无条件打一行**，之后只在真的清掉了标签时出声 | 确认补丁挂上了（玩家平时倒水不该刷屏） |
 | 日志里的 `probe refused: <原因>` | 按钮被拒时把原因写进日志 | 面板说一套、日志说另一套时，以日志为准 |
 | `scripts/check_strings.py` | 键集/占位符/长度/JSON 引用，改完文案就跑 | 每次动 CSV 或附录 C |

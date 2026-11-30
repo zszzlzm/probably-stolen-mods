@@ -166,6 +166,7 @@
 | `cc.panel.grinder.dose` | 剂量 | Dose |
 | `cc.panel.grinder.dose_value` | {0} s → {1} ml（含浆 {2} ml） | {0} s → {1} ml ({2} ml pulp) |
 | `cc.panel.grinder.conc` | 浆占比 | Pulp share |
+| `cc.panel.grinder.conc_value` | {0} % | {0} % |
 | `cc.panel.grinder.left` | 余浆 | Pulp left |
 | `cc.panel.grinder.room` | 可装 | Room |
 | `cc.panel.grinder.progress` | 进度 | Progress |
@@ -326,6 +327,7 @@
 | `cc.tooltip.grinder.right_not_empty` | 右槽需要空瓶 | The right slot needs an empty bottle |
 | `cc.tooltip.grinder.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.tooltip.grinder.zero_dose` | 剂量为 0，请先设定时间 | Dose is zero; set a duration first |
+| `cc.tooltip.grinder.need_module` | 需要 {0} 个化学模块 | Needs {0} chem module |
 | `cc.tooltip.brewer.not_pulp` | 浆瓶内不是咖啡浆 | The pulp slot does not hold coffee pulp |
 | `cc.tooltip.brewer.not_water` | 水槽内须为水 | The water slot needs water |
 | `cc.tooltip.brewer.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
@@ -370,6 +372,7 @@
 | `cc.probe.flavor` | 一块拆掉外壳的电路板，只用来确认这套机器结构真的能跑。 | A bare circuit board with the shell removed. It exists only to confirm that this machine structure really runs. |
 | `cc.probe.selftest` | 自检：技术验证机 | Self-test: test bench |
 | `cc.roaster.selftest` | 自检：烘焙机 | Self-test: roaster |
+| `cc.grinder.selftest` | 自检：研磨机 | Self-test: grinder |
 | `cc.panel.probe.left` | 左槽 | Left |
 | `cc.panel.probe.right` | 右槽 | Right |
 | `cc.panel.probe.control` | 控制 | Control |

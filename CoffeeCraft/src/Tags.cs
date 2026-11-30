@@ -25,6 +25,15 @@ namespace CoffeeCraft
         /// <summary>烘焙机的火力档位 1–10，记在机器上（两台各记各的）。</summary>
         internal const string HeatSetting = "CC_HEAT_SETTING";
 
+        /// <summary>研磨度 1–10，记在机器上（两台各记各的，G§4.1）。</summary>
+        internal const string GrindSetting = "CC_GRIND_SETTING";
+
+        /// <summary>剂量（秒），记在机器上（G§4.2）。</summary>
+        internal const string DoseSetting = "CC_DOSE_SETTING";
+
+        /// <summary>连续研磨开关（0/1），记在机器上（G§4.6）。</summary>
+        internal const string ContinuousGrind = "CC_CONTINUOUS_GRIND";
+
         /// <summary>倒在瓶子上、倒进别的瓶 / 倒空时要清掉的那几个。</summary>
         internal static readonly string[] BottleTags = { Grind, Dose, Roast };
 
@@ -45,6 +54,20 @@ namespace CoffeeCraft
                 return;
             }
             item.ModifyTag(tag, state => state.Enable().SetInt(value));
+        }
+
+        internal static float GetFloat(GameItem item, string tag)
+        {
+            return item == null ? 0f : item.GetTagReadonly(tag).GetFloat();
+        }
+
+        internal static void SetFloat(GameItem item, string tag, float value)
+        {
+            if (item == null)
+            {
+                return;
+            }
+            item.ModifyTag(tag, state => state.Enable().SetFloat(value));
         }
 
         /// <summary>

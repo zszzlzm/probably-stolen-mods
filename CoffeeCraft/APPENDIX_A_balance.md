@@ -293,6 +293,8 @@ Q = (45·s1 + 25·s2 + 30·s3) · 浓度系数          浓度系数 = clamp(浓
 | `PowerGrind` | 8 | 每次耗电（开始即扣，不退） |
 | `GrindPitchMin` / `GrindPitchMax` | 0.85 / 1.15 | 音高映射的两端（音量见 D§6.5） |
 | `GrindContinuousModules` | 1 | 解锁「连续研磨」需要的化学模块数 |
+| `GrindEmptySeconds` | 1.50 | 空转时长（料不对时真转这么久，G§3.4） |
+| `GrindLoopDelaySeconds` | 0.37 | 起转音 → 循环音的延迟（比起转文件短 0.03 s，留 30 ms 叠接，G§6.2） |
 
 ### 7.3 萃取（`cc_brewer`）
 

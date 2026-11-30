@@ -60,7 +60,9 @@ namespace CoffeeCraft
             // M0 的探针先不撤（测试台），三台真机器按 M1–M3 逐个登记进来。
             directory.Add(ProbeMachine.ItemId, ProbeMachine.Create);
             directory.Add(Roaster.ItemId, Roaster.Create);
-            Log.Log("registered item ids: " + ProbeMachine.ItemId + ", " + Roaster.ItemId);
+            directory.Add(Grinder.ItemId, Grinder.Create);
+            Log.Log("registered item ids: " + ProbeMachine.ItemId + ", " + Roaster.ItemId
+                + ", " + Grinder.ItemId);
         }
 
         private static void OnGameLoadedEarly()
@@ -88,6 +90,11 @@ namespace CoffeeCraft
                 // M1 的四个档位边界与体积守恒：手拖做不了（F§3），让游戏自己灌浆、按开始、按结束。
                 ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
                     Text.Get("cc.roaster.selftest"), RoastSelfTest.Run, true);
+                ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
+                    Text.Get("cc.machine.cc_grinder.name"), SpawnGrinder, true);
+                // M2 的等比搬运 / 标签 / 空转 / 连续模式：同样让游戏自己跑。
+                ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN,
+                    Text.Get("cc.grinder.selftest"), GrindSelfTest.Run, true);
             }
             catch (Exception e)
             {
@@ -117,6 +124,18 @@ namespace CoffeeCraft
             }
             ModHelper.MoveItemToInventory(ModHelper.SetItemOwnerShip(item, true));
             Log.Log("spawned " + Roaster.ItemId + " into the player inventory");
+        }
+
+        private static void SpawnGrinder()
+        {
+            GameItem item = ModHelper.SpawnItem(Grinder.ItemId);
+            if (item == null)
+            {
+                Log.Error("could not create " + Grinder.ItemId);
+                return;
+            }
+            ModHelper.MoveItemToInventory(ModHelper.SetItemOwnerShip(item, true));
+            Log.Log("spawned " + Grinder.ItemId + " into the player inventory");
         }
     }
 }
