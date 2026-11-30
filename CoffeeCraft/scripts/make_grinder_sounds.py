@@ -52,17 +52,16 @@ SRC = {
     "idle2": "空载启动2.m4a",
 }
 
-# 两个文件，对应两种玩法（2026-12-01 玩家定）：
-#   grinder_run  —— 预设研磨：11.0 s 一次过、**不循环**，所以永远不会有回绕；
-#   grinder_loop —— 连续研磨：稳态循环，**开头不带起转**，磨多久都不会重放"启动"。
-# 稳态段是 1.70-7.20 s（5.5 s）——这是「听不出循环」的硬上限，所以循环取 5.40 s
-# （+0.10 s 折接缝正好吃满），11.0 s 的预设版本因此只有两个 5.40 s，不再 2.5 圈。
-LOOP_SECONDS = 5.20
-RUN_SECONDS = 11.00             # = GrindMaxSeconds，预设模式一次过的长度
-XFADE_SECONDS = 0.10
-LOOP_START_HINT = 1.90          # 起转在 1.3-1.7 s，1.9 起才真正平稳
-LOOP_SEARCH_END = 7.30
-LOOP_MIN_START = 0.0            # 没有躲的余地了：整段稳态都用上
+# 两个文件，对应两种玩法（2026-12-01 玩家第三轮定：**思路反转**）：
+#   grinder_run  —— 预设研磨：**留头**，原始素材从起转起原样播，之后接 1 s 循环；
+#   grinder_loop —— 连续研磨：**一直循环那一秒**，没有头（磨多久都不重放"启动"）。
+# 这一版把「循环段要长」反过来做：头负责真实感，1 s 只负责"还在磨"这件事。
+LOOP_SECONDS = 1.00
+XFADE_SECONDS = 0.05
+HEAD_START = 1.55               # 1.3-1.5 s 还在静默里（量到 −34 dB），1.55 起才真的有声
+HEAD_SECONDS = 1.00
+LOOP_SEARCH = (2.30, 7.10)      # 1 s 循环段的搜索区间（躲开起转和收工）
+RUN_SECONDS = 11.00             # = GrindMaxSeconds
 LOOP_RMS_DBFS = -20.0
 
 START_SEG = (1.48, 0.40)        # 电机起转：跳过 1.36 s 那个开关声和随后的空隙
@@ -201,20 +200,32 @@ def main():
     print("构建研磨机音效（源：refs/audio/grinder/）")
 
     # --- 稳态循环（连续研磨用）：从 1.90 s 之后取，开头不带起转；先压平响度漂移 ---
+    # --- 1 s 循环段（连续研磨直接用，预设研磨接在头后面） ---
     flat = level(full, sr)
-    region = flat[int(LOOP_START_HINT * sr):int(LOOP_SEARCH_END * sr)]
-    start = pick_loop_window(region[int(LOOP_MIN_START * sr):], sr, LOOP_SECONDS, XFADE_SECONDS)
-    start += int(LOOP_MIN_START * sr)
-    seg = region[start:start + int((LOOP_SECONDS + XFADE_SECONDS) * sr)]
+    region = flat[int(LOOP_SEARCH[0] * sr):int(LOOP_SEARCH[1] * sr)]
+    k = pick_loop_window(region, sr, LOOP_SECONDS, XFADE_SECONDS)
+    seg = region[k:k + int((LOOP_SECONDS + XFADE_SECONDS) * sr)]
     loop = seam_crossfade(seg, sr, XFADE_SECONDS)
     gain = 10 ** (LOOP_RMS_DBFS / 20) / (np.sqrt((loop ** 2).mean()) + 1e-12)
     loop = loop * gain
-    print("  稳态循环取自 %.2f s（不带起转，回绕处最连续）" % (LOOP_START_HINT + start / sr))
+    print("  1 s 循环取自 %.2f s" % (LOOP_SEARCH[0] + k / sr))
     write("grinder_loop.wav", loop, sr)
 
-    # --- 预设模式一次过：同一段铺满 11.0 s，播放时 loop = false，所以没有回绕 ---
-    times = int(np.ceil(RUN_SECONDS * sr / float(len(loop))))
-    run = np.tile(loop, times)[:int(RUN_SECONDS * sr)]
+    # --- 预设：留头（起转 + 最初 1 s 原样），之后接 1 s 循环，一次过 11.0 s ---
+    xf = int(XFADE_SECONDS * sr)
+    head = full[int(HEAD_START * sr):int((HEAD_START + HEAD_SECONDS) * sr)]
+    # 头的尾巴（还没进入稳态）对齐循环头，交界处不跳电平
+    tail_rms = np.sqrt((head[-int(0.10 * sr):] ** 2).mean())
+    head = head * (np.sqrt((loop[:int(0.10 * sr)] ** 2).mean()) / (tail_rms + 1e-12))
+    w = np.linspace(0.0, 1.0, xf, endpoint=False)
+    join = head[-xf:] * w + loop[:xf] * (1.0 - w)
+    run = np.concatenate([head[:-xf], join, loop[xf:]])
+    need = int(RUN_SECONDS * sr) - len(run)
+    if need > 0:
+        run = np.concatenate([run, np.tile(loop, int(np.ceil(need / float(len(loop)))))[:need]])
+    run = run[:int(RUN_SECONDS * sr)]
+    print("  预设：头 %.2f-%.2f s + 1 s 循环 ×%d" % (HEAD_START, HEAD_START + HEAD_SECONDS,
+                                                     (len(run) - len(head)) // len(loop)))
     write("grinder_run.wav", run, sr)
 
     # --- 起转：同一只麦克风，跟循环同一个增益，接上去不会跳电平 ---
