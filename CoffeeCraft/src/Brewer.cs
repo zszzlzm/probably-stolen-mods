@@ -88,15 +88,23 @@ namespace CoffeeCraft
             continuousRow.gap = 4;
             continuousRow.Validate();
 
-            MachineryStack control = MachineryStack.Vertical(
+            // 控制区分成两块并排（2026-11-30，玩家反馈面板太高）：
+            // 原来 23 个控件竖成一列，面板高度近 500 px，比槽位区高出一倍多。
+            // 拆成「料与剂量」「水与结果」两栏后，面板高度由 4×4 输出格决定（约 200 px），
+            // 宽度只多一列。左栏偏「放什么」，右栏偏「出什么 + 怎么按」。
+            MachineryStack recipeColumn = MachineryStack.Vertical(
                 modulesText,
-                pulpText, leftText, shareText, drawText,
-                doseCaption, doseSlider, doseValue, doseRow, cupText,
+                pulpText, leftText, shareText, drawText, cupText,
+                doseCaption, doseSlider, doseValue, doseRow);
+            recipeColumn.gap = 4;
+            recipeColumn.Validate();
+
+            MachineryStack brewColumn = MachineryStack.Vertical(
                 waterQuality, waterCaption, waterSlider, waterValue,
                 extractText, concText, estimateText, batchText,
                 progressCaption, progress, brewButton, continuousRow, lineText);
-            control.gap = 4;
-            control.Validate();
+            brewColumn.gap = 4;
+            brewColumn.Validate();
 
             PixelWindow window = MachineHelper.CreateMachineryWindow(
                 true,
@@ -105,7 +113,8 @@ namespace CoffeeCraft
                 MachineHelper.Panel(Text.Get("cc.panel.brewer.pulp_slot"), pulp, "container"),
                 MachineHelper.Panel(Text.Get("cc.panel.brewer.water_slot"), water, "container"),
                 MachineHelper.Panel(Text.Get("cc.panel.brewer.output"), output, "output"),
-                MachineHelper.Panel(null, control, "control"));
+                MachineHelper.Panel(null, recipeColumn, "control"),
+                MachineHelper.Panel(null, brewColumn, "brew"));
 
             GameItem machine = ItemDirectory.CreateEmptyItem(ItemId)
                 .SetContentWindow(window)
