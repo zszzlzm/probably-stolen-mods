@@ -1,0 +1,129 @@
+# -*- coding: utf-8 -*-
+"""按文案实际宽度重排 `mod/Books/cc_manual.json` 的 9 页。
+
+为什么要它：手册的每个文字元素是**固定高**的 TMP 框（`PaperUI` 里
+`overflowMode = TextOverflowModes.Overflow`、`enableAutoSizing = false`），文字比框高就会往下压到
+下一段。文案一改（尤其英文比中文长一倍），旧坐标就靠不住了。
+
+算法：
+  * 每个元素的行数 = max(中文行数, 英文行数)，按 254 宽、全角 13 px / 半角 7 px、行高 22 px 估；
+  * `h = 行数 × 22`（`title` 固定 26、`serif_title` 固定 34）；
+  * 同页元素自上而下排，段间距 `GAP`，首页标题下留 `LEAD`。
+
+坐标空间：`notebook_manual` 的设计尺寸是 **314 × 402**（`PaperStarters.DefaultChrome`），
+纸面可写到 y ≈ 370，所以每页都还留了一百多单位的余量——**不需要为了放不下而拆页**。
+
+    python scripts\\layout_manual.py
+"""
+import io
+import json
+import os
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BOOK = os.path.join(HERE, 'mod', 'Books', 'cc_manual.json')
+ZH = os.path.join(HERE, 'mod', 'Localization', 'zh.csv')
+EN = os.path.join(HERE, 'mod', 'Localization', 'en.csv')
+
+LINE = 22        # 行高
+GAP = 8          # 段间距
+LEAD = 14        # 标题与正文之间额外留白
+BOX_W = 254
+ZH_PX = 13
+ASCII_PX = 7
+BODY_X, BODY_W = 30, 254
+TITLE_X, TITLE_W, TITLE_H = 26, 262, 26
+SERIF_TITLE_Y, SERIF_TITLE_H = 44, 34
+TITLE_Y = 34
+PAPER_BOTTOM = 370
+
+# 9 页：封面 → 三台机器各一页操作 → 时间轴 → 一杯的价值 → 分级 → 区域 → 注意事项
+PAGES = [
+    ('cover', 'cc.manual.about.1', ['cc.manual.about.2', 'cc.manual.about.3']),
+    ('process_roast', 'cc.manual.process.1',
+     ['cc.manual.process.2', 'cc.manual.process.3', 'cc.manual.process.4']),
+    ('process_grind', 'cc.manual.process.5',
+     ['cc.manual.process.6', 'cc.manual.process.7']),
+    ('process_brew', 'cc.manual.process.8',
+     ['cc.manual.process.9', 'cc.manual.process.10']),
+    ('roast', 'cc.manual.roast.1',
+     ['cc.manual.roast.2', 'cc.manual.roast.3', 'cc.manual.roast.4',
+      'cc.manual.roast.5', 'cc.manual.roast.6']),
+    ('score', 'cc.manual.score.1',
+     ['cc.manual.score.2', 'cc.manual.score.3', 'cc.manual.score.4', 'cc.manual.score.5']),
+    ('grade', 'cc.manual.grade.1',
+     ['cc.manual.grade.2', 'cc.manual.grade.3', 'cc.manual.grade.4', 'cc.manual.grade.5',
+      'cc.manual.grade.6', 'cc.manual.grade.7', 'cc.manual.grade.8']),
+    ('region', 'cc.manual.grade.9',
+     ['cc.manual.grade.10', 'cc.manual.grade.11', 'cc.manual.grade.12']),
+    ('notes', 'cc.manual.chain.1',
+     ['cc.manual.chain.2', 'cc.manual.chain.3', 'cc.manual.chain.4']),
+]
+
+
+def load_csv(path):
+    out = {}
+    for line in io.open(path, encoding='utf-8-sig'):
+        line = line.rstrip('\n')
+        if not line or line.startswith('#') or ',' not in line:
+            continue
+        key, value = line.split(',', 1)
+        out[key] = value.strip().strip('"')
+    return out
+
+
+def width(text):
+    return sum(ZH_PX if ord(ch) > 0x2E7F else ASCII_PX for ch in text)
+
+
+def lines(text):
+    return max(1, -(-width(text) // BOX_W))
+
+
+def main():
+    book = json.load(io.open(BOOK, encoding='utf-8-sig'))
+    zh, en = load_csv(ZH), load_csv(EN)
+    old = {p['name']: p for p in book['pages']}
+
+    pages, report = [], []
+    for name, title_key, body_keys in PAGES:
+        seq = []
+        if name == 'cover':
+            seq.append({'type': 'text', 'loc': title_key, 'style': 'serif_title',
+                        'x': TITLE_X, 'y': SERIF_TITLE_Y, 'w': TITLE_W, 'h': SERIF_TITLE_H,
+                        'align': 'center'})
+            y = SERIF_TITLE_Y + SERIF_TITLE_H + LEAD
+        else:
+            seq.append({'type': 'text', 'loc': title_key, 'style': 'title',
+                        'x': TITLE_X, 'y': TITLE_Y, 'w': TITLE_W, 'h': TITLE_H})
+            y = TITLE_Y + TITLE_H + LEAD
+
+        for key in body_keys:
+            n = max(lines(zh.get(key, '')), lines(en.get(key, '')))
+            h = n * LINE
+            seq.append({'type': 'text', 'loc': key, 'style': 'body',
+                        'x': BODY_X, 'y': y, 'w': BODY_W, 'h': h})
+            report.append((name, key, width(zh.get(key, '')), width(en.get(key, '')), n, y, h))
+            y += h + GAP
+
+        bottom = seq[-1]['y'] + seq[-1]['h']
+        if bottom > PAPER_BOTTOM:
+            raise SystemExit('%s 排到 y=%d，超过纸面 %d' % (name, bottom, PAPER_BOTTOM))
+        pages.append({'name': name, 'elements': seq})
+
+    # 保留原来的页级字段（除 elements 外的其它键）
+    for page in pages:
+        for k, v in old.get(page['name'], {}).items():
+            if k not in ('name', 'elements'):
+                page[k] = v
+
+    book['pages'] = pages
+    io.open(BOOK, 'w', encoding='utf-8', newline='\n').write(
+        json.dumps(book, ensure_ascii=False, indent=1) + '\n')
+
+    print('pages=%d elements=%d' % (len(pages), sum(len(p['elements']) for p in pages)))
+    for name, key, wz, we, n, y, h in report:
+        print('  %-13s %-22s zh=%3d en=%3d  %d 行  y=%3d h=%2d' % (name, key, wz, we, n, y, h))
+
+
+if __name__ == '__main__':
+    main()

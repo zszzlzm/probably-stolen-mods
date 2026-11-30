@@ -22,7 +22,8 @@ OUT = os.path.join(HERE, 'MANUAL_TEXT.md')
 PAGE_TITLES = {
     'cover': u'封面',
     'process_roast': u'操作流程：烘焙',
-    'process_brew': u'操作流程：研磨与萃取',
+    'process_grind': u'操作流程：研磨',
+    'process_brew': u'操作流程：萃取',
     'roast': u'烘焙时间轴',
     'score': u'一杯的价值',
     'grade': u'成品分级',

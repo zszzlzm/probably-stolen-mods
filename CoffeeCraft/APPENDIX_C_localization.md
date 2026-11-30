@@ -17,7 +17,7 @@
 |---|---|
 | 4 种液体、3 台机器、2 件物品的名字与描述 | 原版豆的名字（`coffee_bean` 不改名，只换贴图） |
 | 三台机器的面板字段、按钮、状态与错误提示、**按钮悬停说明**、**确认弹窗** | 控制台日志（一律英文，玩家看不到） |
-| 手册 4 页正文 | 音效、贴图、价格数字（价格由 A 算，不写死在文案里） |
+| 手册 9 页正文 | 音效、贴图、价格数字（价格由 A 算，不写死在文案里） |
 | 机器上架（网络升级）的标题/副标题/描述 | 成就、Steam 页面文案（不在游戏里） |
 
 ---
@@ -112,17 +112,19 @@
 | `cc.machine.cc_grinder.short` | 按研磨度与剂量搬运糊料，并把参数写入标签。 | Moves coffee mush at the selected grind and dose, and tags the bottle. |
 | `cc.machine.cc_grinder.desc` | 设定研磨度与剂量；两项参数共同决定成品的品质与售价。 | Sets the grind and the dose. Together they decide the cup's quality and price. |
 | `cc.machine.cc_grinder.flavor` | 一台改装过的单次研磨磨豆机，刀盘被换成了高碳中铬型冷作模具钢 Cr8Mo2SiV，电渣重熔工艺。 | A modified single-dose grinder. The burrs were swapped for Cr8Mo2SiV — a high-carbon, medium-chromium cold-work die steel made by electroslag remelting. |
-| `cc.machine.cc_brewer.name` | 咖啡机 | Coffee Brewer |
+| `cc.machine.cc_brewer.name` | 咖啡机 | Espresso Machine |
 | `cc.machine.cc_brewer.subtitle` | 咖啡工艺 · 第三台 | Coffee Craft · III |
 | `cc.machine.cc_brewer.short` | 按剂量取料、按水量萃取，压出一件成品。 | Draws coffee by dose, brews with water, presses out one cup. |
 | `cc.machine.cc_brewer.desc` | 配水萃取，压制为可出售或饮用的咖啡成品。 | Brews with water and presses the coffee into a cup that can be sold or drunk. |
 | `cc.machine.cc_brewer.flavor` | 崭新出厂的半自动意式咖啡机。水路采用全锅炉设计，适应无重力以及低气压环境，广受各地用户好评。 | A brand-new semi-automatic espresso machine. Its full-boiler water circuit is built for zero-gravity and low-pressure environments, and it is well regarded wherever it ships. |
 
-- `en` 里机器名首字母大写、不写「Machine」；`subtitle` 是上架列表里那行小字。
-- **第三台的名字与 `flavor` 自相矛盾**：`flavor` 说它是半自动意式机（`semi-automatic espresso machine`），
-  名字却是 `Coffee Brewer`——英文里 `brewer` 指美式滴滤/批量机，不是意式机。改名要连带
-  `cc.machine.cc_brewer.name` / `cc.manual.process.8` / `cc.manual.about.3` / `cc.upgrade.kit.desc` 四处的
-  `brewer`，而 `Espresso Machine` 又违反上面「不写 Machine」这条，故列为待定（§8 #7）。
+- `en` 里机器名首字母大写、**不写「Machine」**——唯一例外是第三台 `Espresso Machine`：
+  `semi-automatic espresso machine` 是意式机的固定叫法，省掉 `Machine` 只剩 `Espresso`（那是饮品）；
+  而叫 `Coffee Brewer` 又和 `flavor` 自相矛盾（`brewer` 指美式滴滤/批量机）。`subtitle` 是上架列表里那行小字。
+- **第三台曾经叫 `Coffee Brewer`，已改 `Espresso Machine`**（K-88）：英文里 `brewer` 指美式滴滤/批量机，
+  而 `flavor` 写的是 `semi-automatic espresso machine`，名与文互相打脸。改名连带
+  `cc.machine.cc_brewer.name` / `cc.manual.process.8` / `cc.manual.about.3` / `cc.upgrade.kit.desc` 四处。
+  中文不动（「咖啡机」）。
 - 机器物品的工具提示会依次显示 **名字 → `short`（白字一行）→ `flavor`（灰斜体）**（`GameItemElement` 的渲染顺序）；
   `desc` 只在上架面板里出现，两者不要写成同一句。
 - 三台的 `desc` 都要能在**两行内**读完（上架面板宽度见 §4.1）。
@@ -278,7 +280,7 @@
 |---|---|---|
 | `cc.manual.about.1` | 咖啡工艺 | Coffee Craft |
 | `cc.manual.about.2` | 自一颗生豆至一杯咖啡，其间为烘焙、研磨、萃取三道工序。 | Roasting, grinding and brewing: three processes between a bean and a cup. |
-| `cc.manual.about.3` | 先用搅拌机将豆打成糊，三台机器依次处理，最后由咖啡机萃取成杯。 | Beans are blended into coffee mush; the three machines run in order, and the brewer extracts a cup. |
+| `cc.manual.about.3` | 先用搅拌机将豆打成糊，三台机器依次处理，最后由咖啡机萃取成杯。 | Beans are blended into coffee mush; the three machines run in order, and the espresso machine extracts a cup. |
 
 **第 2 页 · 操作流程：烘焙**
 
@@ -289,18 +291,23 @@
 | `cc.manual.process.3` | 调火力后按「开始」；档位越高，全程越短。 | Set heat and press Start; higher runs shorter. |
 | `cc.manual.process.4` | 灯按阶段变色；要哪一档，就在那一段按「结束」。 | The lights mark each stage; press Stop in the one you want. |
 
-**第 3 页 · 操作流程：研磨与萃取**
+**第 3 页 · 操作流程：研磨**
 
 | 键 | zh | en |
 |---|---|---|
 | `cc.manual.process.5` | 研磨机 · 定研磨度 | Grinder · sets the grind |
 | `cc.manual.process.6` | 原料瓶、成品瓶各放一个，装能量电池。 | One input and one output bottle, plus an energy cell. |
 | `cc.manual.process.7` | 调研磨度和剂量后按「研磨」；成品瓶写明烘焙度与研磨度。 | Set grind and dose, press Grind; the output bottle is labeled. |
-| `cc.manual.process.8` | 咖啡机 · 定杯量与水质 | Brewer · sets the cup and water |
+
+**第 4 页 · 操作流程：萃取**
+
+| 键 | zh | en |
+|---|---|---|
+| `cc.manual.process.8` | 咖啡机 · 定杯量与水质 | Espresso machine · cup and water |
 | `cc.manual.process.9` | 原料瓶、水箱各就位，装能量电池；1 个化学模块解锁水量，2 个解锁连续。 | Input, water tank, cell; 1 chem module unlocks water, 2 continuous. |
 | `cc.manual.process.10` | 调剂量与水量后按「萃取」，成品进输出；水质低于 80 % 按钮锁死。 | Set dose and water, press Brew. Cups fill output; water <80% locks. |
 
-**第 4 页 · 烘焙时间轴**
+**第 5 页 · 烘焙时间轴**
 
 | 键 | zh | en |
 |---|---|---|
@@ -311,7 +318,7 @@
 | `cc.manual.roast.5` | 二爆：30–40 s，红灯，爆裂声转钝；此时结束为深烘。 | Second crack: 30–40 s, red light, the cracks turn faint. Dark roast. |
 | `cc.manual.roast.6` | 超过 40 s 判定为焦；红灯闪烁，机器自动结束。 | Past 40 s the batch burns: the light flashes red and the machine stops automatically. |
 
-**第 5 页 · 一杯的价值**
+**第 6 页 · 一杯的价值**
 
 | 键 | zh | en |
 |---|---|---|
@@ -321,7 +328,7 @@
 | `cc.manual.score.4` | 水质：低于 96 % 逐级扣分；低于 80 % 不予开工。 | Water: below 96% costs points; below 80% the machine will not run. |
 | `cc.manual.score.5` | 上层区偏好浅烘，下层区偏好深烘；中烘在两区均无增减。 | The Upper Levels pay more for light roasts, the Lower Levels for dark; medium is neutral in both. |
 
-**第 6 页 · 成品分级**
+**第 7 页 · 成品分级**
 
 | 键 | zh | en |
 |---|---|---|
@@ -336,7 +343,7 @@
 
 > 六档区间由 A§7.3 的价格公式推出，首尾相接、无空隙；改 `PriceBase` / `PricePerQuality` 时这张表要跟着重算。
 
-**第 7 页 · 区域**
+**第 8 页 · 区域**
 
 | 键 | zh | en |
 |---|---|---|
@@ -347,7 +354,7 @@
 
 > 区域加成叠在原版的零售加价 / 小费之上（E§9 的 `OnAddedToWeightedArea`），所以面板上会多出「地区口味」一行。
 
-**第 8 页 · 注意事项**
+**第 9 页 · 注意事项**
 
 | 键 | zh | en |
 |---|---|---|
@@ -365,7 +372,7 @@
 |---|---|---|
 | `cc.upgrade.kit.title` | 咖啡工艺套件 | Coffee Craft Kit |
 | `cc.upgrade.kit.subtitle` | 二手设备 | Second-hand |
-| `cc.upgrade.kit.desc` | 王尔德会替你盘下一家倒闭咖啡馆的整套设备，直接送到店里：烘焙机、研磨机、咖啡机各一台，外加一本工艺手册。机器都是旧货，成色不佳，但运转正常。 | Wilde buys out a closed café's whole setup and has it delivered to your shop: a roaster, a grinder and a brewer, plus a handwritten process manual. The machines are second-hand and show their age, but they all still turn. |
+| `cc.upgrade.kit.desc` | 王尔德会替你盘下一家倒闭咖啡馆的整套设备，直接送到店里：烘焙机、研磨机、咖啡机各一台，外加一本工艺手册。机器都是旧货，成色不佳，但运转正常。 | Wilde buys out a closed café's whole setup and has it delivered to your shop: a roaster, a grinder and an espresso machine, plus a handwritten process manual. The machines are second-hand and show their age, but they all still turn. |
 | `cc.upgrade.bought` | 已解锁 | Unlocked |
 
 - `cc.upgrade.bought` 走 `AddNetworkUpgrade` 的 `alreadyBought`。
@@ -536,7 +543,7 @@
 ## 7. 落地清单（现状：前两步已完成）
 
 1. ✅ **生成 CSV**：`python scripts\make_localization.py` → `mod/Localization/{zh,en}.csv`（138 条/份，无 BOM、值全加引号、按键排序）。
-2. ✅ **手册纸**：`mod/Books/cc_manual.json`（4 页 18 条，背景 `notebook_manual`，坐标按 314×402 的设计空间；
+2. ✅ **手册纸**：`mod/Books/cc_manual.json`（9 页 40 条，背景 `notebook_manual`，坐标按 314×402 的设计空间；
    进游戏后按视觉再校准——现在的位置是排版估计，不是实测）。
 3. ⬜ **`src/Text.cs`**：`static string Get(string key, params object[] args) => ModHelper.GetLocalized(ModId, key, args);`
 4. ⬜ **面板/状态/按钮**：**每次刷新时**取（`MachineryText` 重建或 `SetText`）。
@@ -561,8 +568,8 @@
 | 4 | 手册语气 | **已定：书面说明文体**，不用第二人称 | —（如需更硬，可改成「本机器用于……」的纯说明书腔） |
 | 5 | 焦浆的提示要不要更狠 | 「焦了也能卖」 | 「糊了，但还能卖几个钱」 |
 | 6 | 要不要加 `zh-Hans.csv` 别名 | 不加（跟 Pharmacy / 游戏一致用 `zh`） | 加一份，防 Unity locale 码是 `zh-Hans` |
-| 7 | 第三台机器的英文名 | `Coffee Brewer`（与 `flavor` 的 espresso machine 矛盾） | `Espresso Machine`（行业正名，但违反 §3.2「不写 Machine」）/ `Espresso Brewer`（两头不靠，不建议） |
-| 8 | 手册英文 5 行超框（第 4/5/8 页） | 按 12 个字/行估：`about.2` `roast.2` `roast.4` `score.2` `chain.2` 只放得下 1 行却写成 1.5–2 行 | 逐条压到 36 字符/行，或把元素 `h` 加高、后续元素下移（页高 288 已排满，得先减一条） |
+| 7 | 第三台机器的英文名 | **已定：`Espresso Machine`**（K-88）。中文是「半自动意式咖啡机」，英文正名就是它；连带改 `cc.manual.process.8`（`Espresso machine · cup and water`）、`about.3`、套件 `desc` 里的 `brewer` | ~~`Coffee Brewer`~~（与 flavor 矛盾）、~~`Coffee Machine`~~（读不出意式） |
+| 8 | 手册英文超框 | **已解决**（K-89）：`notebook_manual` 的设计尺寸是 **314 × 402**，纸面可写到 y≈370，原来每页只排到 288——**并没有排满**，不必砍内容。改成 `scripts/layout_manual.py` 按实际行数算 `h` 并重排，顺带把「研磨 + 萃取」那一页拆成两台机器各一页，8 页 → 9 页 | —（以后改手册文案只需重跑这个脚本） |
 
 ---
 
@@ -680,7 +687,7 @@ M3 实现过程中发现正文表格里缺这几条（面板槽位标题、进�
 | `cc.tooltip.machine.power_brew` | 耗电 {0} / 杯 | Draws {0} power per cup |
 | `cc.tooltip.machine.brew_cap` | 水 {0}–{1} ml | Water {0}–{1} ml |
 | `cc.coffee.region` | 地区口味 | Local taste |
-| `cc.brewer.selftest` | 自检：咖啡机 | Self-test: brewer |
+| `cc.brewer.selftest` | 自检：咖啡机 | Self-test: espresso machine |
 
 ### v9（2026-11-30，英文术语校对 K-87）
 
@@ -700,3 +707,12 @@ M3 实现过程中发现正文表格里缺这几条（面板槽位标题、进�
 | 水质 | `water quality` → `water purity`（3 条） | 读的是 `WaterHelper.GetWaterPurity`；原版 feature 名也是 `Water Purity` |
 | 面板标签 | `{0} · grind {1}` → `Grind`、`unground` → `Unground` | 标签统一首字母大写（与 M3 补表一致） |
 | 手册措辞 | `Lamps` → `The lights`、`clears its grind state` → `resets it to unground`、`adds a third` → `adds 30%`、`Where the Cups Sell` → `Where Cups Sell Best` | 前者与原版 `indicator lights` 对齐；`a third` 与 +30 % 不是一个数 |
+
+### v10（2026-11-30，第三台改名 + 手册重排）
+
+| 改动 | 内容 |
+|---|---|
+| 机器名 | `Coffee Brewer` → **`Espresso Machine`**（K-88）；连带 `cc.manual.process.8` = `Espresso machine · cup and water`、`about.3` 的 `the brewer` → `the espresso machine`、套件 `desc` 的 `a brewer` → `an espresso machine` |
+| 手册结构 | 「研磨 + 萃取」那一页拆成两台机器各一页（`process_grind` / `process_brew`），8 页 → **9 页**、40 个元素不变 |
+| 手册坐标 | 改由 `scripts/layout_manual.py` 生成：按中英实际宽度取行数、`h = 行数 × 行高`（行高与段间距同在脚本顶部，算法同 §4.1）、自上而下排。依据是 `notebook_manual` 的真实设计尺寸 **314 × 402**（`PaperStarters.DefaultChrome`）、纸面可写到 y≈370——原来每页只排到 288，属于保守留白，**不是排满了**（K-89） |
+| 结果 | `dump_manual_text.py` 从 13 条「可能超框」降到 **0** |
