@@ -7,7 +7,7 @@
 > 把 B§1、P§5、P§6 和 A§2.2、A§5、A§7 里跟咖啡机有关的全部内容摊平在一处。
 > 只写咖啡机，不含烘焙机 / 研磨机。**标 ⚙ 的是可调旋钮，标 ❓ 的是还没定。**
 > 2026-11-29 首版；同日**按链条定稿重写**（烘焙改原地换相、研磨改等比搬运、成分改继承）。所有 API 出处已按 `probably_stolen_decomp/` 核对。
-> 与前两份的关系：槽位/按钮/空转的口径**照抄** [SPEC_grinder.md](SPEC_grinder.md)，评分公式**照抄** B§1，只补它没写死的地方（§9）。
+> 与前两份的关系：槽位/按钮/空转的口径**照抄** [SPEC_grinder.md](docs/implemented/SPEC_grinder.md)，评分公式**照抄** B§1，只补它没写死的地方（§9）。
 
 ---
 
@@ -336,7 +336,7 @@ share  = 浆瓶 cc_* ÷ 浆瓶液体总量
 | **一杯合计** | **71.1** |
 
 - **咖啡因 3.15 ml = 一颗豆 4.4 ml × (18.5 / 25.84)**，从豆一路继承到这杯里，烘焙和研磨都没有丢掉它
-  （[SPEC_roaster.md](SPEC_roaster.md):230）。
+  （[SPEC_roaster.md](docs/implemented/SPEC_roaster.md):230）。
 - **成分不随 Q 变**，只随 `d` 和 `W` 变。焦浆做的咖啡一样有咖啡因，只是难喝、便宜。
 - 浆越稀（share 低），一杯里的浆和咖啡因越少——这是对的，而且 `d` 也小，两项分一起掉。
 - 热量 12 kcal（`FoodItemHelper.InitFoodItem`，⚙ `BrewCalories`）。

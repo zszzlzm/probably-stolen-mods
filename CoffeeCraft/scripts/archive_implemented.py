@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""把已实现的机器规格从项目根归档到 docs/implemented/。
+
+用法：
+    python scripts/archive_implemented.py
+
+做四件事：
+1. 把 MOVES 里的规格文件移到 docs/implemented/（优先 git mv，保留历史）；
+2. 改写根目录 md 里指向这些规格的链接；
+3. 改写 docs/implemented/ 内部指向根目录文档的链接（加 ../../）；
+4. 生成 IMPLEMENTED.md 索引（已存在则跳过，不覆盖手改）。
+
+幂等：重复运行不会重复移动，也不会重复加路径前缀。
+"""
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+IMPL_DIR = ROOT / "docs" / "implemented"
+
+# 已实现的规格 -> 归档位置。以后咖啡机落地，把 SPEC_brewer.md 加进来即可。
+MOVES = {
+    "SPEC_roaster.md": "docs/implemented/SPEC_roaster.md",
+    "SPEC_grinder.md": "docs/implemented/SPEC_grinder.md",
+}
+
+# 根目录的文档（不碰 refs/ art/ tmp/ 里的素材说明）
+ROOT_DOCS = [
+    "PLAN.md",
+    "README.md",
+    "SPEC_brewer.md",
+    "SPRITE_PIPELINE.md",
+    "APPENDIX_A_balance.md",
+    "APPENDIX_C_localization.md",
+    "APPENDIX_D_art_audio.md",
+    "APPENDIX_E_tech.md",
+    "APPENDIX_F_testing.md",
+    "DECISIONS.md",
+]
+
+INDEX = """<!-- doc: level=L1 code=I authority="已实现的机器、对应规格与代码、验证状态" -->
+# 咖啡工艺 · 已实现部分
+
+> **L1 ·「已经做完什么」** — 只列已落地的机器、对应规格与验证状态；未实现的部分仍在 [PLAN](PLAN.md)。
+> 本文件由 `scripts/archive_implemented.py` 生成。
+
+## 已实现
+
+| 里程碑 | 机器 | 规格（已归档） | 代码 | 关键提交 | 验证 |
+|---|---|---|---|---|---|
+| M1 | 烘焙机 `cc_roaster` | [R](docs/implemented/SPEC_roaster.md) | `src/Roaster.cs`、`RoastAudio.cs`、`RoastSelfTest.cs` | `fcfb04e` M1 落地；`3b933f6` 焦浆规则；`9534da0` 转化方向 | 自检十炉；F§1 第 3–6、20 条 |
+| M2 | 研磨机 `cc_grinder` | [G](docs/implemented/SPEC_grinder.md) | `src/Grinder.cs`、`GrindAudio.cs`、`GrindSelfTest.cs` | `fa8ba03` M2 落地；`c829909`/`fa0ba69`/`41a30b4` 连续研磨修正 | 自检；F§1 第 7–8、15、17 条 |
+| M0 | 技术验证机 `cc_probe` | — | `src/ProbeMachine.cs`、`ProbeSelfTest.cs` | 早期骨架 | F§2 八步冒烟 + §2.1 一键自检 |
+
+三台机器共用的骨架仍留在根目录的实现里：`Liquids.cs`、`Modules.cs`、`Tags.cs`、`Tick.cs`、`Text.cs`、`Balance.cs`、`CoffeeCraftMod.cs`。
+
+## 未实现（仍在计划）
+
+- M3 咖啡机 `cc_brewer`：[B](SPEC_brewer.md)
+- M4 定价 + 手册
+- M5 美术 + 打包发布
+
+## 归档说明
+
+`SPEC_roaster.md`、`SPEC_grinder.md` 已从项目根移到 `docs/implemented/`，因为对应机器已经落地；根目录只保留未实现的 `SPEC_brewer.md`。计划书 [PLAN](PLAN.md) 与其它文档里的链接已同步改到新路径。
+"""
+
+
+def move_files() -> None:
+    IMPL_DIR.mkdir(parents=True, exist_ok=True)
+    for src, dst in MOVES.items():
+        s, d = ROOT / src, ROOT / dst
+        if s.exists():
+            r = subprocess.run(
+                ["git", "mv", str(s), str(d)], cwd=ROOT, capture_output=True, text=True
+            )
+            if r.returncode != 0:
+                shutil.move(str(s), str(d))
+            print("moved   %s -> %s" % (src, dst))
+        elif d.exists():
+            print("already %s" % dst)
+        else:
+            print("missing %s" % src, file=sys.stderr)
+
+
+def rewrite_root(text: str) -> str:
+    for src, dst in MOVES.items():
+        tag = src.replace(".md", "")
+        ph = "@@%s@@" % tag
+        # 先保护已经带正确前缀的，避免二次加前缀
+        text = text.replace("](%s" % dst, "](%s" % ph)
+        text = text.replace("`%s`" % dst, "`%s`" % ph)
+        text = text.replace("](%s" % src, "](%s" % dst)
+        text = text.replace("`%s`" % src, "`%s`" % dst)
+        text = text.replace("](%s" % ph, "](%s" % dst)
+        text = text.replace("`%s`" % ph, "`%s`" % dst)
+    return text
+
+
+def rewrite_impl(text: str) -> str:
+    moved_names = {Path(p).name for p in MOVES.values()}
+    for name in ROOT_DOCS + ["IMPLEMENTED.md"]:
+        if name in moved_names:
+            continue
+        ph = "@@%s@@" % name
+        text = text.replace("](../../%s" % name, "](%s" % ph)
+        text = text.replace("`../../%s`" % name, "`%s`" % ph)
+        text = text.replace("](%s" % name, "](../../%s" % name)
+        text = text.replace("`%s`" % name, "`../../%s`" % name)
+        text = text.replace("](%s" % ph, "](../../%s" % name)
+        text = text.replace("`%s`" % ph, "`../../%s`" % name)
+    return text
+
+
+def rewrite_docs() -> None:
+    for name in ROOT_DOCS:
+        p = ROOT / name
+        if not p.exists():
+            continue
+        old = p.read_text(encoding="utf-8")
+        new = rewrite_root(old)
+        if new != old:
+            p.write_text(new, encoding="utf-8")
+            print("links   %s" % name)
+
+    for p in IMPL_DIR.glob("*.md"):
+        old = p.read_text(encoding="utf-8")
+        new = rewrite_impl(old)
+        if new != old:
+            p.write_text(new, encoding="utf-8")
+            print("links   %s" % p.relative_to(ROOT))
+
+
+def write_index() -> None:
+    p = ROOT / "IMPLEMENTED.md"
+    if p.exists():
+        print("index   IMPLEMENTED.md 已存在，跳过")
+        return
+    p.write_text(INDEX, encoding="utf-8")
+    print("index   IMPLEMENTED.md")
+
+
+def note_plan() -> None:
+    """在 PLAN 的里程碑小节后插一句已完成说明（幂等）。"""
+    p = ROOT / "PLAN.md"
+    text = p.read_text(encoding="utf-8")
+    if "M0–M2 已实现" in text:
+        return
+    anchor = "合计约 **8.5 个工作日**"
+    note = "> **M0–M2 已实现**：烘焙机、研磨机已落地，规格归档在 [docs/implemented/](docs/implemented/)，完成情况见 [IMPLEMENTED.md](IMPLEMENTED.md)。\n\n"
+    if anchor in text:
+        p.write_text(text.replace(anchor, note + anchor, 1), encoding="utf-8")
+        print("note    PLAN.md §9")
+
+
+def check_links() -> int:
+    bad = 0
+    files = [ROOT / n for n in ROOT_DOCS if (ROOT / n).exists()]
+    files += list(IMPL_DIR.glob("*.md"))
+    files.append(ROOT / "IMPLEMENTED.md")
+    for p in files:
+        if not p.exists():
+            continue
+        text = p.read_text(encoding="utf-8")
+        for m in re.finditer(r"\]\(([^)\s]+)", text):
+            target = m.group(1)
+            if target.startswith(("http://", "https://", "#", "mailto:")):
+                continue
+            path = target.split("#", 1)[0]
+            if not path:
+                continue
+            if not (p.parent / path).exists():
+                print("BROKEN  %s -> %s" % (p.relative_to(ROOT), target), file=sys.stderr)
+                bad += 1
+    return bad
+
+
+def main() -> int:
+    move_files()
+    rewrite_docs()
+    write_index()
+    note_plan()
+    bad = check_links()
+    print("broken links: %d" % bad)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

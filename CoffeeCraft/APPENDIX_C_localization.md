@@ -2,7 +2,7 @@
 # 附录 C · 文案与本地化
 
 > **L3 ·「多少 / 为什么」** — 这一份是**所有玩家可见文字**的唯一权威：键名、中英对照、长度上限、术语表。
-> 数值看 [A](APPENDIX_A_balance.md)，界面控件看 [R](SPEC_roaster.md) / [G](SPEC_grinder.md) / [B](SPEC_brewer.md) §7，素材看 [D](APPENDIX_D_art_audio.md)。
+> 数值看 [A](APPENDIX_A_balance.md)，界面控件看 [R](docs/implemented/SPEC_roaster.md) / [G](docs/implemented/SPEC_grinder.md) / [B](SPEC_brewer.md) §7，素材看 [D](APPENDIX_D_art_audio.md)。
 
 **状态：v7 · 已落盘（2026-11-29）**。`mod/Localization/{zh,en}.csv` 已生成（各 161 条），
 由 `scripts/make_localization.py` 从本文件 §3 生成；**从此刻起 CSV 是权威**，本文件退化为
