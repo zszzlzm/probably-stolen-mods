@@ -333,6 +333,17 @@
 | `cc.tooltip.brewer.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.tooltip.need_module` | 需要 {0} 个化学模块 | Requires {0} chemistry module(s) |
 
+### 3.9 机器能力行（物品悬停，红字，3）
+
+照原版加热板的「最高温度 / 加热速度」：**Early 悬停钩子**把这两三行插在售价之后、风味之前，
+一律 `LightRed`（E§8.3）。数字随模块数变。
+
+| 键 | zh | en |
+|---|---|---|
+| `cc.tooltip.machine.power_roast` | 耗电 {0} / 炉 | Uses {0} power per batch |
+| `cc.tooltip.machine.power_grind` | 耗电 {0} / 次 | Uses {0} power per run |
+| `cc.tooltip.machine.grind_max` | 单次最多 {0} ml | Up to {0} ml per run |
+
 - `cc.tooltip.need_module` 三台共用一个键，`{0}` 是门槛（研磨机 1、咖啡机水量 1、咖啡机连续 2，见 A§2.3）。
   挂在被禁用的那个控件上：`MachineryButton.SetDescription` 或 `MachinerySlider.description`。
 

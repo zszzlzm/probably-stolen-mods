@@ -161,6 +161,28 @@ Liquid.LiquidDict = Liquid.InitLiquidDict();  // public static，重建字典
 `MODULE_STUCK_TAG`，`mayInventoryRemoveItemFunc` 直接返回 false）。好处是「这台机器就这么配了」是个真决定；
 代价是配错了只能靠抽取器。我们没有额外加限制，也没移除它。
 
+### 8.3 物品悬停：模组能往提示框里加行吗（M2 实测）
+
+**能**，加载器留了两个公开事件：
+
+```csharp
+ModHook.OnCreateTooltipEarly;   // Action<RichTextBuilder, GameItem>
+ModHook.OnCreateTooltipLate;
+```
+
+它们由 `ModInternal.CreateTooltipEarly/Late` 触发，而 `GameItemElement` 在拼提示框时会把一长串
+`XxxHelper.CreateTooltip(builder, this)` 逐个调完——那条链模组接不上，但 Early 的位置正好在
+**「售价 / 性价比」之后、风味文字之前**，也就是原版加热板那行「最高温度：99°C，加热速度：慢」待的地方
+（`MachineHeatingPlate.CreateTooltip`，`builder.AddLine(..., RenderHandler.ColorPalette.LightRed)`）。
+
+写法见 `src/MachineTooltips.cs`：
+
+- `OnEnable` 里 `ModHook.OnCreateTooltipEarly += AddLines`，`OnDisable` 里减掉；
+- 按 `item.identifier` 认机器（和原版一样），认不出就立刻返回；
+- `builder.AddLine(text, true, ColorPalette.LightRed)` 加一行红字，`{0}` 用 `Text.Get` 填；
+- 提示框每帧重建，异常只记一次日志，别刷屏；
+- `Modules.Count(item)` 对**没放在地上的物品**也能读（`GetBodyStorage` 返回 0），所以摊位里那台也能正确显示。
+
 ---
 
 ## 9. Harmony 清单

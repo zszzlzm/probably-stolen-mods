@@ -35,12 +35,14 @@ namespace CoffeeCraft
                 ModHook.OnGameLoadedEarly += OnGameLoadedEarly;
                 ModHook.OnModAssetsLoaded += OnModAssetsLoaded;
             }
+            MachineTooltips.Hook();
             Log.Log("Enabled: vanilla coffee beans use the green (unroasted) sprite; coffee pulp exists as 4 liquids");
         }
 
         public void OnDisable()
         {
             ModHook.OnModItemDirectoryInit -= OnItemDirectoryInit;
+            MachineTooltips.Unhook();
             if (hooksInstalled)
             {
                 hooksInstalled = false;
