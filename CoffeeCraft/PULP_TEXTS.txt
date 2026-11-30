@@ -1,0 +1,159 @@
+咖啡工艺（CoffeeCraft）· 玩家可见的「浆」字文案
+
+生成时间：2026-11-30 18:22
+来源：mod/Localization/zh.csv + en.csv、mod/manifest.xml（共 33 条）
+不含：代码注释里的「浆」（玩家看不到）；src/*.cs 无硬编码中文。
+重新生成：python scripts/dump_pulp_texts.py
+
+====================================================================================================
+咖啡浆（4 种液体） —— 4 条
+====================================================================================================
+键                               类型        中文                      显示位置                                英文
+--------------------------------------------------------------------------------------------------------------
+cc.liquid.cc_burnt.name          液体名      焦咖啡浆                  瓶内液体名、机器面板读数、物品 tooltip  Burnt Pulp
+cc.liquid.cc_dark.name           液体名      深烘咖啡浆                瓶内液体名、机器面板读数、物品 tooltip  Dark Roast Pulp
+cc.liquid.cc_light.name          液体名      浅烘咖啡浆                瓶内液体名、机器面板读数、物品 tooltip  Light Roast Pulp
+cc.liquid.cc_medium.name         液体名      中烘咖啡浆                瓶内液体名、机器面板读数、物品 tooltip  Medium Roast Pulp
+
+====================================================================================================
+咖啡机 —— 10 条
+====================================================================================================
+键                               类型        中文                      显示位置                                英文
+--------------------------------------------------------------------------------------------------------------
+cc.machine.cc_brewer.short       机器短描述  按剂量取浆、按水量萃取，… 机器物品的 tooltip                      Draws pulp by dose, brews with water, presse…
+cc.panel.brewer.left             读数标签    余浆                      右侧控制列「余浆」                      Pulp left
+cc.panel.brewer.pulp             读数标签    浆                        右侧控制列「浆:」那一行的标签           Pulp
+cc.panel.brewer.pulp_slot        槽位标题    浆瓶                      面板左上第二个槽位「浆瓶」              Pulp
+cc.panel.brewer.share            读数标签    浆占比                    右侧控制列「浆占比」                    Pulp share
+cc.status.brewer.mixed           状态提示    瓶内混有两种浆            面板底部状态行                          Mixed roasts in the bottle
+cc.status.brewer.no_bottle       状态提示    浆瓶为空                  面板底部状态行                          No pulp bottle
+cc.status.brewer.not_pulp        状态提示    瓶内不是咖啡浆            面板底部状态行                          That is not coffee pulp
+cc.status.brewer.too_little      状态提示    浆不足一杯（至少 {0} ml） 面板底部状态行                          Not enough pulp for a cup (needs {0} ml)
+cc.tooltip.brewer.not_pulp       悬停提示    浆瓶内不是咖啡浆          按钮 / 槽位的 tooltip                   The pulp slot does not hold coffee pulp
+
+====================================================================================================
+研磨机 —— 8 条
+====================================================================================================
+键                               类型        中文                      显示位置                                英文
+--------------------------------------------------------------------------------------------------------------
+cc.machine.cc_grinder.short      机器短描述  按研磨度与剂量搬运浆液，… 机器物品的 tooltip                      Moves pulp at the selected grind and dose, a…
+cc.panel.grinder.conc            读数标签    浆占比                    右侧控制列「浆占比」                    Pulp share
+cc.panel.grinder.dose_value      读数模板    {0} s → {1} ml（含浆 {2}… 右侧控制列剂量读数                      {0} s → {1} ml ({2} ml pulp)
+cc.panel.grinder.left            读数标签    余浆                      右侧控制列「余浆」                      Pulp left
+cc.status.grinder.mixed          状态提示    瓶内混有两种浆            面板底部状态行                          Two kinds of pulp in one bottle
+cc.status.grinder.moved          状态提示    已搬 {0} ml · 浆 {1} ml   面板底部状态行                          Moved {0} ml · {1} ml pulp
+cc.status.grinder.no_slot        状态提示    槽内没有可研磨的浆        面板底部状态行                          Nothing to grind
+cc.status.grinder.not_pulp       状态提示    瓶内无咖啡浆              面板底部状态行                          That is not pulp
+
+====================================================================================================
+烘焙机 —— 6 条
+====================================================================================================
+键                               类型        中文                      显示位置                                英文
+--------------------------------------------------------------------------------------------------------------
+cc.machine.cc_roaster.desc       机器长描述  按时间轴将咖啡浆烘焙至目… 机器物品的 tooltip                      Roasts coffee pulp to the selected level. Th…
+cc.machine.cc_roaster.short      机器短描述  按时间轴烘焙咖啡浆，成品… 机器物品的 tooltip                      Roasts pulp on a timeline; the roast level f…
+cc.panel.roaster.bottle          槽位标题    浆瓶                      面板槽位「浆瓶」                        Pulp
+cc.status.roaster.already_burnt  状态提示    焦浆再烘也不会变          面板底部状态行                          Burnt pulp cannot change further
+cc.status.roaster.no_pulp        状态提示    浆瓶内无可用浆            面板底部状态行                          No usable pulp in the bottle
+cc.tooltip.roaster.no_pulp       悬停提示    浆瓶内没有可烘焙的浆      按钮 / 槽位的 tooltip                   No pulp to roast
+
+====================================================================================================
+咖啡工艺手册 —— 4 条
+====================================================================================================
+键                               类型        中文                      显示位置                                英文
+--------------------------------------------------------------------------------------------------------------
+cc.manual.about.3                手册正文    先用搅拌机将豆打成浆，三… 第 1 页「关于」第三句                   Beans are blended into pulp, the three machi…
+cc.manual.chain.3                手册正文    研磨后的浆倒入其他容器会… 工艺流程页第 3 条                       Pouring ground pulp into another container c…
+cc.manual.chain.4                手册正文    焦浆仍可出售，仅价格低廉… 工艺流程页第 4 条                       Burnt pulp still sells at a low price; disca…
+cc.manual.score.3                手册正文    剂量：浆量越接近标准值，… 评分页第 3 条（剂量）                   Dose: the closer to the standard amount, the…
+
+====================================================================================================
+模组本体 —— 1 条
+====================================================================================================
+键                               类型        中文                      显示位置                                英文
+--------------------------------------------------------------------------------------------------------------
+manifest.xml <Description>       模组描述    用原版搅拌机把咖啡豆打成… 游戏「模组」菜单、工坊页                Blend coffee beans into pulp, then roast it,…
+
+====================================================================================================
+按类型汇总
+====================================================================================================
+  状态提示      ：10 条
+  读数标签      ：5 条
+  手册正文      ：4 条
+  液体名        ：4 条
+  机器短描述    ：3 条
+  槽位标题      ：2 条
+  悬停提示      ：2 条
+  模组描述      ：1 条
+  机器长描述    ：1 条
+  读数模板      ：1 条
+
+按归属汇总
+----------------------------------------------------------------------------------------------------
+  咖啡浆（4 种液体）  ：4 条
+  咖啡机              ：10 条
+  研磨机              ：8 条
+  烘焙机              ：6 条
+  咖啡工艺手册        ：4 条
+  模组本体            ：1 条
+
+====================================================================================================
+被截断的原文（完整版本）
+====================================================================================================
+cc.machine.cc_brewer.short [中文]
+    按剂量取浆、按水量萃取，压出一件成品。
+
+cc.machine.cc_brewer.short [英文]
+    Draws pulp by dose, brews with water, presses out one cup.
+
+cc.machine.cc_grinder.short [中文]
+    按研磨度与剂量搬运浆液，并把参数写入标签。
+
+cc.machine.cc_grinder.short [英文]
+    Moves pulp at the selected grind and dose, and tags the bottle.
+
+cc.panel.grinder.dose_value [中文]
+    {0} s → {1} ml（含浆 {2} ml）
+
+cc.machine.cc_roaster.desc [中文]
+    按时间轴将咖啡浆烘焙至目标档位；依据指示灯与爆裂声判断结束时刻。
+
+cc.machine.cc_roaster.desc [英文]
+    Roasts coffee pulp to the selected level. The indicator lights and the cracks show when to stop.
+
+cc.machine.cc_roaster.short [中文]
+    按时间轴烘焙咖啡浆，成品档位由结束时刻决定。
+
+cc.machine.cc_roaster.short [英文]
+    Roasts pulp on a timeline; the roast level follows the moment you stop.
+
+cc.manual.about.3 [中文]
+    先用搅拌机将豆打成浆，三台机器依次处理，最后由咖啡机压制成杯。
+
+cc.manual.about.3 [英文]
+    Beans are blended into pulp, the three machines run in order, and the brewer presses the result into a cup.
+
+cc.manual.chain.3 [中文]
+    研磨后的浆倒入其他容器会清除研磨状态，恢复为未研磨。
+
+cc.manual.chain.3 [英文]
+    Pouring ground pulp into another container clears its grind state; it reverts to unground.
+
+cc.manual.chain.4 [中文]
+    焦浆仍可出售，仅价格低廉，不建议丢弃。
+
+cc.manual.chain.4 [英文]
+    Burnt pulp still sells at a low price; discarding it is not advised.
+
+cc.manual.score.3 [中文]
+    剂量：浆量越接近标准值，得分越高；偏差 2 ml 即显著失分。
+
+cc.manual.score.3 [英文]
+    Dose: the closer to the standard amount, the higher the score; a 2 ml deviation costs sharply.
+
+manifest.xml <Description> [中文]
+    用原版搅拌机把咖啡豆打成浆，再用三台机器把它做成一杯能卖能喝的咖啡：烘焙机定档、研磨机定细度与用量、咖啡机配水萃取。
+
+manifest.xml <Description> [英文]
+    Blend coffee beans into pulp, then roast it, grind and dose it, and brew it into a finished cup you can sell or drink.
+
