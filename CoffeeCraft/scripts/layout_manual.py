@@ -19,13 +19,23 @@ chrome 的图标是自己画的（`scripts/make_manual_icons.py`）：原版 `pa
 """
 import io
 import json
+import math
 import os
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOK = os.path.join(HERE, 'mod', 'Books', 'cc_manual.json')
+ZH = os.path.join(HERE, 'mod', 'Localization', 'zh.csv')
+EN = os.path.join(HERE, 'mod', 'Localization', 'en.csv')
 
-SPACING = 7         # 段间距（设计单位）
+SPACING = 8         # 段间距（设计单位）
 BODY_X, BODY_W = 30, 254
+
+# 字号：原版 `PaperTextStyle` 的 body 只有 7.5，那是给「小纸条」用的；
+# 原版手册（水培农业手册那种，走 MultiPageUIManager 的 prefab）正文明显更大。
+# 这里用显式 `fontSize` 盖掉样式默认值，标题同步放大，保持层级。
+BODY_SIZE = 11
+TITLE_SIZE = 15
+SERIF_TITLE_SIZE = 21
 PAPER_BOTTOM = 344  # 正文框下沿；再往下是页码框（346.5）与翻页键（358）
 
 TITLE_X, TITLE_W, TITLE_H, TITLE_Y = 26, 262, 26, 34
@@ -74,13 +84,42 @@ PAGES = [
 ]
 
 
+def load_csv(path):
+    out = {}
+    for line in io.open(path, encoding='utf-8-sig'):
+        line = line.rstrip('\n')
+        if not line or line.startswith('#') or ',' not in line:
+            continue
+        key, value = line.split(',', 1)
+        out[key] = value.strip().strip('"')
+    return out
+
+
+def estimate_height(body_keys, zh, en, width=BODY_W, size=BODY_SIZE, spacing=SPACING):
+    """粗估正文块高度，用来兜住「字号调大后压到页码」这一种翻车。
+
+    全角按 1.02 em、半角按 0.55 em 估宽（保守），行高按 1.47 em（`PaperTextStyle` 的行距观感），
+    每段取中英较长的那个来算——同一时刻只显示一种语言。
+    """
+    line_h = size * 1.47
+    total = 0.0
+    for key in body_keys:
+        lines = 1
+        for text in (zh.get(key, ''), en.get(key, '')):
+            w = sum(size * 1.02 if ord(ch) > 0x2E7F else size * 0.55 for ch in text)
+            lines = max(lines, int(math.ceil(w / width)))
+        total += lines * line_h
+    return total + spacing * max(0, len(body_keys) - 1)
+
+
 def build_page(name, title_key, body_keys, cover):
     title_style = 'serif_title' if cover else 'title'
     title_y = SERIF_TITLE_Y if cover else TITLE_Y
     title_h = SERIF_TITLE_H if cover else TITLE_H
 
     title = {'type': 'text', 'id': name + '_title', 'loc': title_key, 'style': title_style,
-             'x': TITLE_X, 'y': title_y, 'w': TITLE_W, 'h': title_h, 'wrap': False}
+             'x': TITLE_X, 'y': title_y, 'w': TITLE_W, 'h': title_h, 'wrap': False,
+             'fontSize': SERIF_TITLE_SIZE if cover else TITLE_SIZE}
     if cover:
         title['align'] = 'center'
 
@@ -92,7 +131,7 @@ def build_page(name, title_key, body_keys, cover):
     for i, key in enumerate(body_keys, start=1):
         elements.append({
             'type': 'text', 'id': '%s_p%d' % (name, i), 'flow': flow['id'],
-            'loc': key, 'style': 'body',
+            'loc': key, 'style': 'body', 'fontSize': BODY_SIZE,
             'autoHeight': True, 'w': 0, 'h': 0, 'wrap': True,
         })
     return {'name': name, 'elements': elements}
@@ -107,9 +146,21 @@ def main():
     io.open(BOOK, 'w', encoding='utf-8', newline='\n').write(
         json.dumps(book, ensure_ascii=False, indent=1) + '\n')
 
+    zh, en = load_csv(ZH), load_csv(EN)
     print('pages=%d elements=%d' % (len(pages), sum(len(p['elements']) for p in pages)))
+    over = []
     for name, _, body_keys in PAGES:
-        print('  %-13s title + %d 段' % (name, len(body_keys)))
+        start = 92 if name == 'cover' else 74
+        room = PAPER_BOTTOM - start
+        need = estimate_height(body_keys, zh, en)
+        flag = ''
+        if need > room:
+            over.append(name)
+            flag = '  <-- 超出 %d' % (need - room)
+        print('  %-13s title + %d 段   高约 %3d / %d%s'
+              % (name, len(body_keys), need, room, flag))
+    if over:
+        print('WARNING: 以下页按估算会压到页码区：%s' % ', '.join(over))
 
 
 if __name__ == '__main__':

@@ -27,6 +27,7 @@
      "w": 262,
      "h": 34,
      "wrap": false,
+     "fontSize": 21,
      "align": "center"
     },
     {
@@ -36,7 +37,7 @@
      "y": 92,
      "w": 254,
      "h": 252,
-     "spacing": 7
+     "spacing": 8
     },
     {
      "type": "text",
@@ -44,6 +45,7 @@
      "flow": "cover_flow",
      "loc": "cc.manual.about.2",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -55,6 +57,7 @@
      "flow": "cover_flow",
      "loc": "cc.manual.about.3",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -74,7 +77,8 @@
      "y": 34,
      "w": 262,
      "h": 26,
-     "wrap": false
+     "wrap": false,
+     "fontSize": 15
     },
     {
      "type": "flow",
@@ -83,7 +87,7 @@
      "y": 74,
      "w": 254,
      "h": 270,
-     "spacing": 7
+     "spacing": 8
     },
     {
      "type": "text",
@@ -91,6 +95,7 @@
      "flow": "process_roast_flow",
      "loc": "cc.manual.process.2",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -102,6 +107,7 @@
      "flow": "process_roast_flow",
      "loc": "cc.manual.process.3",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -113,6 +119,7 @@
      "flow": "process_roast_flow",
      "loc": "cc.manual.process.4",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -132,7 +139,8 @@
      "y": 34,
      "w": 262,
      "h": 26,
-     "wrap": false
+     "wrap": false,
+     "fontSize": 15
     },
     {
      "type": "flow",
@@ -141,7 +149,7 @@
      "y": 74,
      "w": 254,
      "h": 270,
-     "spacing": 7
+     "spacing": 8
     },
     {
      "type": "text",
@@ -149,6 +157,7 @@
      "flow": "process_grind_flow",
      "loc": "cc.manual.process.6",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -160,6 +169,7 @@
      "flow": "process_grind_flow",
      "loc": "cc.manual.process.7",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -179,7 +189,8 @@
      "y": 34,
      "w": 262,
      "h": 26,
-     "wrap": false
+     "wrap": false,
+     "fontSize": 15
     },
     {
      "type": "flow",
@@ -188,7 +199,7 @@
      "y": 74,
      "w": 254,
      "h": 270,
-     "spacing": 7
+     "spacing": 8
     },
     {
      "type": "text",
@@ -196,6 +207,7 @@
      "flow": "process_brew_flow",
      "loc": "cc.manual.process.9a",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -207,6 +219,7 @@
      "flow": "process_brew_flow",
      "loc": "cc.manual.process.9b",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -218,6 +231,7 @@
      "flow": "process_brew_flow",
      "loc": "cc.manual.process.10",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -237,7 +251,8 @@
      "y": 34,
      "w": 262,
      "h": 26,
-     "wrap": false
+     "wrap": false,
+     "fontSize": 15
     },
     {
      "type": "flow",
@@ -246,7 +261,7 @@
      "y": 74,
      "w": 254,
      "h": 270,
-     "spacing": 7
+     "spacing": 8
     },
     {
      "type": "text",
@@ -254,6 +269,7 @@
      "flow": "roast_flow",
      "loc": "cc.manual.roast.2",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -265,6 +281,7 @@
      "flow": "roast_flow",
      "loc": "cc.manual.roast.3",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -276,6 +293,7 @@
      "flow": "roast_flow",
      "loc": "cc.manual.roast.4",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -287,6 +305,7 @@
      "flow": "roast_flow",
      "loc": "cc.manual.roast.5",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -298,6 +317,7 @@
      "flow": "roast_flow",
      "loc": "cc.manual.roast.6",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -317,7 +337,8 @@
      "y": 34,
      "w": 262,
      "h": 26,
-     "wrap": false
+     "wrap": false,
+     "fontSize": 15
     },
     {
      "type": "flow",
@@ -326,7 +347,7 @@
      "y": 74,
      "w": 254,
      "h": 270,
-     "spacing": 7
+     "spacing": 8
     },
     {
      "type": "text",
@@ -334,6 +355,7 @@
      "flow": "score_flow",
      "loc": "cc.manual.score.2",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -345,6 +367,7 @@
      "flow": "score_flow",
      "loc": "cc.manual.score.3",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -356,6 +379,7 @@
      "flow": "score_flow",
      "loc": "cc.manual.score.4",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -375,7 +399,8 @@
      "y": 34,
      "w": 262,
      "h": 26,
-     "wrap": false
+     "wrap": false,
+     "fontSize": 15
     },
     {
      "type": "flow",
@@ -384,7 +409,7 @@
      "y": 74,
      "w": 254,
      "h": 270,
-     "spacing": 7
+     "spacing": 8
     },
     {
      "type": "text",
@@ -392,6 +417,7 @@
      "flow": "grade_flow",
      "loc": "cc.manual.grade.2",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -403,6 +429,7 @@
      "flow": "grade_flow",
      "loc": "cc.manual.grade.3",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -414,6 +441,7 @@
      "flow": "grade_flow",
      "loc": "cc.manual.grade.4",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -425,6 +453,7 @@
      "flow": "grade_flow",
      "loc": "cc.manual.grade.5",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -436,6 +465,7 @@
      "flow": "grade_flow",
      "loc": "cc.manual.grade.6",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -447,6 +477,7 @@
      "flow": "grade_flow",
      "loc": "cc.manual.grade.7",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -458,6 +489,7 @@
      "flow": "grade_flow",
      "loc": "cc.manual.grade.8",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -477,7 +509,8 @@
      "y": 34,
      "w": 262,
      "h": 26,
-     "wrap": false
+     "wrap": false,
+     "fontSize": 15
     },
     {
      "type": "flow",
@@ -486,7 +519,7 @@
      "y": 74,
      "w": 254,
      "h": 270,
-     "spacing": 7
+     "spacing": 8
     },
     {
      "type": "text",
@@ -494,6 +527,7 @@
      "flow": "region_flow",
      "loc": "cc.manual.grade.10",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -505,6 +539,7 @@
      "flow": "region_flow",
      "loc": "cc.manual.grade.11",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -516,6 +551,7 @@
      "flow": "region_flow",
      "loc": "cc.manual.grade.12",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -527,6 +563,7 @@
      "flow": "region_flow",
      "loc": "cc.manual.score.5",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -546,7 +583,8 @@
      "y": 34,
      "w": 262,
      "h": 26,
-     "wrap": false
+     "wrap": false,
+     "fontSize": 15
     },
     {
      "type": "flow",
@@ -555,7 +593,7 @@
      "y": 74,
      "w": 254,
      "h": 270,
-     "spacing": 7
+     "spacing": 8
     },
     {
      "type": "text",
@@ -563,6 +601,7 @@
      "flow": "notes_flow",
      "loc": "cc.manual.chain.2",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -574,6 +613,7 @@
      "flow": "notes_flow",
      "loc": "cc.manual.chain.3",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
@@ -585,6 +625,7 @@
      "flow": "notes_flow",
      "loc": "cc.manual.chain.4",
      "style": "body",
+     "fontSize": 11,
      "autoHeight": true,
      "w": 0,
      "h": 0,
