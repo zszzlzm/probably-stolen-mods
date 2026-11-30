@@ -7,7 +7,8 @@ namespace CoffeeCraft
     /// 「豆·中」，<c>coffee_mush</c> 的 <c>4a2f38</c> 也贴着「豆·暗」。豆子既然换成了生豆绿
     /// （<see cref="BeanRecolorPatch"/>），液体跟着换，逻辑才闭环。
     ///
-    /// 色值直接取贴图 ramp（D§3.1）：主体 <c>#5E7332</c> 给豆糊，高光 <c>#BCC591</c> 给咖啡因。
+    /// 色值直接取贴图 ramp（D§3.1）：次暗 <c>#364F0E</c> 给豆糊（主体 <c>#5E7332</c> 太接近氯的
+    /// <c>#84A251</c>，2026-11-30 换深一档），高光 <c>#BCC591</c> 给咖啡因。
     /// **只改 <c>color</c> 字符串**，不动任何数值、配方、名字。
     ///
     /// 两个必须知道的后果：
@@ -20,8 +21,8 @@ namespace CoffeeCraft
         private const string CoffeeMushId = "coffee_mush";
         private const string CaffeineId = "caffeine";
 
-        /// <summary>贴图 ramp 的主体色（D§3.1）。</summary>
-        internal const string BeanBody = "5e7332";
+        /// <summary>贴图 ramp 的次暗色（D§3.1）。比主体深、比描边浅，和氯的 `84a251` 拉开距离。</summary>
+        internal const string BeanDark = "364f0e";
 
         /// <summary>贴图 ramp 的高光色（D§3.1）——咖啡因是提纯物，取最浅那一档。</summary>
         internal const string BeanHighlight = "bcc591";
@@ -32,9 +33,9 @@ namespace CoffeeCraft
         /// </summary>
         internal static void Apply()
         {
-            SetColor(CoffeeMushId, BeanBody);
+            SetColor(CoffeeMushId, BeanDark);
             SetColor(CaffeineId, BeanHighlight);
-            CoffeeCraftMod.Log.Log("recolored vanilla liquids: " + CoffeeMushId + "=#" + BeanBody
+            CoffeeCraftMod.Log.Log("recolored vanilla liquids: " + CoffeeMushId + "=#" + BeanDark
                 + ", " + CaffeineId + "=#" + BeanHighlight);
         }
 

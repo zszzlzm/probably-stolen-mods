@@ -64,11 +64,11 @@
 |---|---|---|
 | `displayName` | 咖啡豆糊 | `Liquid.InitLiquid` |
 | `particleSize` | 200 | 同上 |
-| `color` | `5e7332`（模组改的，原版 `4a2f38`） | `LiquidRecolor.Apply()` |
+| `color` | `364f0e`（模组改的，原版 `4a2f38`） | `LiquidRecolor.Apply()` |
 | `baseMaxPurityFromMachine` | 12 | 同上 |
 | `basePurifierRemoveAmount` | 4000 | 同上 |
 
-> 原版 `coffee_mush` 的 `4a2f38` 是**熟豆棕**（贴着 D§3.2 咖啡包装上的「豆·暗」），豆子换成生豆绿之后这张色卡的前提就没了。所以模组在 `OnGameLoadedEarly` 里把它的 `color` 改成生豆贴图的主体色 `5e7332`，顺带把 `caffeine` 从 `7d4f4a`（正是「豆·中」）改成高光色 `bcc591`。
+> 原版 `coffee_mush` 的 `4a2f38` 是**熟豆棕**（贴着 D§3.2 咖啡包装上的「豆·暗」），豆子换成生豆绿之后这张色卡的前提就没了。所以模组在 `OnGameLoadedEarly` 里把它的 `color` 改成生豆贴图的**次暗**色 `364f0e`（主体 `5e7332` 试过，和氯的 `84a251` 太像，2026-11-30 换深一档），顺带把 `caffeine` 从 `7d4f4a`（正是「豆·中」）改成高光色 `bcc591`。
 >
 > 中烘 `cc_medium` 仍是 `4a2f38`：它是**烘焙后**的褐色，现在和生豆糊（绿）是有意分开的。原来那句「中烘故意和 `coffee_mush` 同色」到此失效（2026-11-30）。
 
