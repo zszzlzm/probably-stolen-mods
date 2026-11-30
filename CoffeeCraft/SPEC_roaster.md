@@ -284,7 +284,8 @@ V = 瓶里 coffee_mush 的量 + 所有 cc_* 的量
 | 控件 | 类型 | 内容 |
 |---|---|---|
 | 标题 | `MachineryText` | 咖啡烘焙机 |
-| 化学模块仓 | `GameGridInventory(4,4)` 单独一块 `MachineHelper.Panel(label, bay, "module")` | 只收 `MODULE_TYPE_CHEM`；槽位序号 1 |
+| 化学模块仓 | `GameGridInventory(4,4)` 单独一块 `MachineHelper.Panel(label, bay, "module")` | 标头「化学模块」；只收 `MODULE_TYPE_CHEM`；槽位序号 1 |
+| 浆瓶槽 | `GameSlotInventory` 一块 `MachineHelper.Panel(label, bottle, "container")` | 标头「浆瓶」（`cc.panel.roaster.bottle`）；槽位序号 2 |
 | 化学模块 | `MachineryText` | 「化学模块 n / 4」（n 变就重算，`onSlotAddItemEndFunc` 里刷） |
 | 火力上限 | `MachineryText` | 「上限 m 档」，跟着模块数走（A§2.3） |
 | 火力 | `MachinerySlider`（1–上限，step 1）+ `MachineryText` 读数 | 默认 1；读数「1 档 · `RoastSeconds`」；烘焙中 `SetDisabled(true)` |

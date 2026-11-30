@@ -484,7 +484,9 @@ d = 滑条值，下限 min(d*, 瓶内浆量)、上限 min(瓶内浆量, 55)     
 
 | 控件 | 类型 | 内容 |
 |---|---|---|
-| 化学模块仓 | `GameGridInventory(4,4)` 单独一块 `MachineHelper.Panel` | 只收 `MODULE_TYPE_CHEM`；槽位序号 1 |
+| 化学模块仓 | `GameGridInventory(4,4)` 单独一块 `MachineHelper.Panel` | 标头「化学模块」；只收 `MODULE_TYPE_CHEM`；槽位序号 1 |
+| 原料瓶槽 | `GameSlotInventory` 一块 `MachineHelper.Panel` | 标头「原料瓶」（`cc.panel.grinder.source`）；槽位序号 2 |
+| 成品瓶槽 | `GameSlotInventory` 一块 `MachineHelper.Panel` | 标头「成品瓶」（`cc.panel.grinder.target`）；槽位序号 3 |
 | 化学模块 | `MachineryText` | 「化学模块 n / 4」，模块进出时重算 |
 | 研磨度 | `MachinerySlider`（1–10，step 1）+ `MachineryText` 读数 | 滑条 + 「3 · 极细」 |
 | 剂量 | `MachineryText`「8.00 s → 40.00 ml，其中浆 18.00 ml」+ `◀◀` `◀` `▶` `▶▶`（`MachineryButton`） | ◀◀/▶▶ = ±0.50 s，◀/▶ = ±0.10 s |

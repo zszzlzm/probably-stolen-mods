@@ -83,8 +83,8 @@ namespace CoffeeCraft
                 true,
                 MachineHelper.PowerPanel(battery),
                 MachineHelper.Panel(Text.Get("cc.panel.module"), bay, "module"),
-                // 容器槽在原版里也可以无标题（CraftingHelper 就写 Panel(null, …)），R§7 / C 都没有这个键。
-                MachineHelper.Panel(null, bottle, "container"),
+                // 容器槽也带标题（原版蒸发器就是「容器 / 馏出液」，E§8.1）。
+                MachineHelper.Panel(Text.Get("cc.panel.roaster.bottle"), bottle, "container"),
                 MachineHelper.Panel(null, control, "control"));
 
             GameItem machine = ItemDirectory.CreateEmptyItem(ItemId)

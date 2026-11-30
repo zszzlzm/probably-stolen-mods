@@ -142,6 +142,7 @@
 
 | 键 | zh | en |
 |---|---|---|
+| `cc.panel.roaster.bottle` | 浆瓶 | Pulp |
 | `cc.panel.roaster.heat` | 火力 | Heat |
 | `cc.panel.roaster.heat_value` | {0} 档 · {1} | Level {0} · {1} |
 | `cc.panel.roaster.heat_cap` | 上限 {0} 档 | Max {0} levels |
@@ -160,6 +161,8 @@
 
 | 键 | zh | en |
 |---|---|---|
+| `cc.panel.grinder.source` | 原料瓶 | Input |
+| `cc.panel.grinder.target` | 成品瓶 | Output |
 | `cc.panel.grinder.grind` | 研磨度 | Grind |
 | `cc.panel.grinder.grind_value` | {0} · {1} | {0} · {1} |
 | `cc.panel.grinder.grind_1` … `_10` | 粉末级 / 面粉级 / 极细 / 很细 / 细 / 中细 / 中 / 中粗 / 粗 / 极粗 | Powder / Flour / Extra fine / Very fine / Fine / Medium fine / Medium / Medium coarse / Coarse / Extra coarse |

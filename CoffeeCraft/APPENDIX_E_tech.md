@@ -132,7 +132,7 @@ Liquid.LiquidDict = Liquid.InitLiquidDict();  // public static，重建字典
 | 坑 | 表现 | 怎么办 |
 |---|---|---|
 | 控件默认**自动大写** | `MachineryText` 构造默认 `uppercase = true`，读数渲染成「40.0 S」「250.0 ML」，和附录 C 写的单位不符 | 建完立刻 `SetUppercase(false)`（`Roaster` 里的 `Lower(...)`） |
-| 面板可以**没有标题** | 浆瓶槽在 R§7 / C 里都没有文案键 | `MachineHelper.Panel(null, slot, "container")` —— 原版 `CraftingHelper` 就是这么写的，不会崩 |
+| 面板**要有标题** | 原版蒸发器的三个槽都带标头（「模组 / 容器 / 馏出液」），我们一开始图省事写成 `Panel(null, …)`，面板上就只剩一个空槽，玩家看不出哪格是原料哪格是成品 | 给每个容器槽一个短标头：烘焙机「浆瓶」、研磨机「原料瓶 / 成品瓶」（`cc.panel.*`）。`Panel(null, …)` 只是**不会崩**（`CraftingHelper` 就这么写），不是推荐写法 |
 | `MachineryText.Status(label, value)` 自己拼冒号 | 传「剩余」得到「剩余: 0.00 s」 | 只能传标签，别自己加冒号 |
 | 面板**没有独立状态行** | `cc.status.roaster.*` 四个键得有地方显示 | 阶段文字那一行兼作状态行：烘焙中显示阶段，其余时候显示结果 / 卡点（`RoastRun.SetLine`） |
 
