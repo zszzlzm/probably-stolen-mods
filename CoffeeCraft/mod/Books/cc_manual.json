@@ -23,6 +23,26 @@
       ]
     },
     {
+      "name": "process_roast",
+      "elements": [
+        { "type": "text", "loc": "cc.manual.process.1", "style": "title", "x": 26, "y": 34, "w": 262, "h": 24 },
+        { "type": "text", "loc": "cc.manual.process.2", "style": "body", "x": 30, "y": 62, "w": 254, "h": 44 },
+        { "type": "text", "loc": "cc.manual.process.3", "style": "body", "x": 30, "y": 112, "w": 254, "h": 44 },
+        { "type": "text", "loc": "cc.manual.process.4", "style": "body", "x": 30, "y": 162, "w": 254, "h": 44 }
+      ]
+    },
+    {
+      "name": "process_brew",
+      "elements": [
+        { "type": "text", "loc": "cc.manual.process.5", "style": "title", "x": 26, "y": 34, "w": 262, "h": 24 },
+        { "type": "text", "loc": "cc.manual.process.6", "style": "body", "x": 30, "y": 62, "w": 254, "h": 44 },
+        { "type": "text", "loc": "cc.manual.process.7", "style": "body", "x": 30, "y": 112, "w": 254, "h": 44 },
+        { "type": "text", "loc": "cc.manual.process.8", "style": "title", "x": 26, "y": 162, "w": 262, "h": 24 },
+        { "type": "text", "loc": "cc.manual.process.9", "style": "body", "x": 30, "y": 190, "w": 254, "h": 44 },
+        { "type": "text", "loc": "cc.manual.process.10", "style": "body", "x": 30, "y": 240, "w": 254, "h": 44 }
+      ]
+    },
+    {
       "name": "roast",
       "elements": [
         { "type": "text", "loc": "cc.manual.roast.1", "style": "title", "x": 26, "y": 36, "w": 262, "h": 26 },

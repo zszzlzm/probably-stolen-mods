@@ -69,7 +69,7 @@
 | 物品 | `cc.item.cc_coffee.name` / `.desc` / `.flavor` | 二 × 三 |
 | 面板字段 | `cc.panel.brewer.dose` … | 四十五 |
 | 状态与错误 | `cc.status.brewer.no_bottle` … | 二十七 |
-| 手册 | `cc.manual.roast.1` … | 十七 |
+| 手册 | `cc.manual.process.1` … | 二十八 |
 | 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 九 |
 | 弹窗 | `cc.dialog.dirty_water.body` / `.ok` | 二 |
 | 上架（套装） | `cc.upgrade.kit.title` / `.subtitle` / `.desc` / `cc.upgrade.bought` | 三 + 一 |
@@ -272,18 +272,38 @@
 | `cc.manual.about.2` | 自一颗生豆至一杯咖啡，其间为烘焙、研磨、萃取三道工序。 | Roasting, grinding and brewing: three processes between a bean and a cup. |
 | `cc.manual.about.3` | 先用搅拌机将豆打成糊，三台机器依次处理，最后由咖啡机萃取成杯。 | Beans are blended into a mash, the three machines run in order, and the brewer extracts it into a cup. |
 
-**第 2 页 · 烘焙时间轴**
+**第 2 页 · 操作流程：烘焙**
 
 | 键 | zh | en |
 |---|---|---|
-| `cc.manual.roast.1` | 烘焙时间轴 | Roast timeline |
+| `cc.manual.process.1` | 烘焙机 · 定烘焙度 | Roaster · sets the roast |
+| `cc.manual.process.2` | 装电池，把装咖啡豆糊的瓶子放进原料瓶槽。 | Battery in, load the mash bottle. |
+| `cc.manual.process.3` | 调火力后按「开始」；档位越高，全程越短。 | Set heat and press Start; higher runs shorter. |
+| `cc.manual.process.4` | 灯按阶段变色；要哪一档，就在那一段按「结束」。 | Lamps mark each stage; press Stop in the one you want. |
+
+**第 3 页 · 操作流程：研磨与萃取**
+
+| 键 | zh | en |
+|---|---|---|
+| `cc.manual.process.5` | 研磨机 · 定研磨度 | Grinder · sets the grind |
+| `cc.manual.process.6` | 原料瓶、成品瓶各放一个，装电池。 | One input and one output bottle, plus battery. |
+| `cc.manual.process.7` | 调研磨度和剂量后按「研磨」；成品瓶写明烘焙度与研磨度。 | Set grind and dose, press Grind; the output bottle is labeled. |
+| `cc.manual.process.8` | 咖啡机 · 定杯量与水质 | Brewer · sets the cup and water |
+| `cc.manual.process.9` | 原料瓶、水箱各就位，装电池；1 模块解锁水量，2 个解锁连续。 | Input, water tank and battery; 1 module unlocks water, 2 continuous. |
+| `cc.manual.process.10` | 调剂量与水量后按「萃取」，成品进输出格；水质低于 80 % 按钮锁死。 | Set dose and water, press Brew. Water below 80 % locks it. |
+
+**第 4 页 · 烘焙时间轴**
+
+| 键 | zh | en |
+|---|---|---|
+| `cc.manual.roast.1` | 烘焙时间轴（1 档） | Roast timeline (level 1) |
 | `cc.manual.roast.2` | 脱水：0–10 s，绿灯；此段结束不改变档位。 | Drying: 0–10 s, green light. Ending here changes nothing. |
 | `cc.manual.roast.3` | 一爆：10–20 s，黄灯，爆裂声趋密；此时结束为浅烘。 | First crack: 10–20 s, yellow light, cracks quicken. Ending here yields a light roast. |
 | `cc.manual.roast.4` | 一爆尾声：20–30 s，橙灯；此时结束为中烘。 | Tailing first crack: 20–30 s, orange light. Medium roast. |
 | `cc.manual.roast.5` | 二爆：30–40 s，红灯，爆裂声转钝；此时结束为深烘。 | Second crack: 30–40 s, red light, cracks grow dull. Dark roast. |
 | `cc.manual.roast.6` | 超过 40 s 判定为焦；红灯闪烁，机器自动结束。 | Past 40 s the batch burns: the light flashes red and the machine stops automatically. |
 
-**第 3 页 · 一杯的价值**
+**第 5 页 · 一杯的价值**
 
 | 键 | zh | en |
 |---|---|---|
@@ -293,7 +313,7 @@
 | `cc.manual.score.4` | 水质：低于 96 % 逐级扣分；低于 80 % 不予开工。 | Water: below 96 % costs points; below 80 % the machine will not run. |
 | `cc.manual.score.5` | 上层区偏好浅烘，下层区偏好深烘；中烘在两区均无增减。 | The upper district pays more for light roasts, the lower district for dark; medium is neutral in both. |
 
-**第 4 页 · 注意事项**
+**第 6 页 · 注意事项**
 
 | 键 | zh | en |
 |---|---|---|
