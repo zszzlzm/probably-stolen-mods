@@ -72,7 +72,7 @@
 | 手册 | `cc.manual.roast.1` … | 十八 |
 | 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 九 |
 | 弹窗 | `cc.dialog.dirty_water.body` / `.ok` | 二 |
-| 上架（套装） | `cc.upgrade.kit.title` / `.subtitle` / `.desc` / `cc.upgrade.tab` / `cc.upgrade.bought` | 三 + 二 |
+| 上架（套装） | `cc.upgrade.kit.title` / `.subtitle` / `.desc` / `cc.upgrade.bought` | 三 + 一 |
 | 调试机 | `cc.probe.name` … `cc.roaster.selftest` | 十九 |
 
 ---
@@ -312,11 +312,11 @@
 | `cc.upgrade.kit.title` | 咖啡工艺套件 | Coffee Craft Kit |
 | `cc.upgrade.kit.subtitle` | 二手设备 | Second-hand |
 | `cc.upgrade.kit.desc` | 王尔德会替你盘下一家倒闭咖啡馆的整套设备，直接送到店里：烘焙机、研磨机、咖啡机各一台，外加一本工艺手册。机器都是旧货，成色不佳，但运转正常。 | Wilde buys out a closed café's whole setup and has it delivered to your shop: a roaster, a grinder and a brewer, plus a handwritten process manual. The machines are second-hand and show their age, but they all still turn. |
-| `cc.upgrade.tab` | 咖啡工艺 | Coffee Craft |
 | `cc.upgrade.bought` | 已解锁 | Unlocked |
 
-- `cc.upgrade.bought` 走 `AddNetworkUpgrade` 的 `alreadyBought`；`cc.upgrade.tab` 走
-  `ModHelper.SetNetworkTabLabel("coffee_craft", …)`——不注册的话页签会把 id 原样显示，而且会落进原版 Basic 页。
+- `cc.upgrade.bought` 走 `AddNetworkUpgrade` 的 `alreadyBought`。
+- **不传 `tab`**，项落进原版「基础」页——和滤芯打印机、还原蕨一致。为一个模组单开页签，
+  玩家要多点一次才找得到，而且页签名还得额外注册一条文案。所以这一组没有页签文案键。
 - 价格见 A§7.4：一个套装项买下三台 + 手册，三台全部打「破旧」特性（价值 −75 %），
   所以标价是原三台报价合计的四分之一。
 - 升级 id 不能叫 `BREWER`：原版 `NetworkUpgrade.BREWER` 是「红魔鬼酿酒厂（啤酒供应）」。
@@ -483,7 +483,7 @@
    手册物品例外——它由 Books JSON 自动创建，只带 name/desc。
 6. ⬜ **液体 `displayName`**：注册时取一次。
 7. ⬜ **机器上架**：`AddNetworkUpgrade` 的 `title` / `description` / `subtitleLabel` 传闭包，不要传死字符串。
-8. ⬜ **上架页签**：`SetNetworkTabLabel("coffee", () => Text.Get("cc.upgrade.tab"))`。
+8. ⬜ **上架页签**：**不传 `tab`**，落进原版「基础」页（同滤芯打印机 / 还原蕨）。不要为单个模组开页签。
 9. ⬜ **进度条标签**：三个 `MachineryProgressBar` 共用 `cc.panel.progress_label`（`{0} / {1} s`），不要各写一套。
 10. ⬜ **切语言实测**：面板（立即变）→ 物品名（重进存档）→ 液体名（重进游戏）→ 手册（立即变）。
 
@@ -532,7 +532,6 @@
 | 按钮悬停说明 `cc.tooltip.*` | +8 | `MachineryButton.SetDescription` 的 `description` 会走 `RichTextBuilder` 显示；R/G/B §7 都写了「条件不满足时 SetDescription 说明缺什么」 |
 | 确认弹窗 `cc.dialog.*` | +2 | `GenericConfirmationUIManager.OpenPanelSingleButton(bodyText, confirmText)`——只有正文与按钮，没有标题 |
 | 上架「已解锁」`cc.upgrade.bought` | +1 | `ModHelper.AddNetworkUpgrade` 的 `alreadyBought` 参数 |
-| 上架页签名 `cc.upgrade.tab` | +1 | `NetworkUpgrade.GetTabLabel`：查不到 `network_ui_tab_*` 就把 tab 字符串原样显示；别名要用 `ModHelper.SetNetworkTabLabel` 注册 |
 | 进度条标签 `cc.panel.progress_label` | +1 | 三台都用 `MachineryProgressBar` + `MachineryText` 标签，格式必须统一 |
 | 内部标签不进 UI | 说明 | `GameItemElement` 不渲染任意标签，`CC_*` 不会漏到玩家眼前 |
 

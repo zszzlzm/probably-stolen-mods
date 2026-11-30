@@ -14,8 +14,8 @@ namespace CoffeeCraft
     /// 1. **解锁状态存在存档的 upgrade 字典里**，所以每次加载都要重新注册；
     ///    `NetworkUpgrade.RegisterModUpgrade` 按 id 幂等，重复调不会多出项（还原蕨 / 滤芯打印机同做法）。
     /// 2. **id 不能叫 `BREWER`**：原版 `NetworkUpgrade.BREWER` 是「红魔鬼酿酒厂（啤酒供应）」。
-    /// 3. **`tab` 传的是 id**（`coffee_craft`），显示名走 `SetNetworkTabLabel` 的闭包；
-    ///    不注册的话页签会把 id 原样显示，而且会落进原版的 Basic 页。
+    /// 3. **不传 `tab`**，落进原版的「基础」页（`tab` 默认空字符串）。和滤芯打印机、
+    ///    还原蕨一样——为一个模组单开页签，玩家反而要多点一次才找得到。
     /// </summary>
     internal static class Upgrade
     {
@@ -24,7 +24,6 @@ namespace CoffeeCraft
         /// <summary>整套 700 —— 三台原价合计 2800 的四分之一（旧货 −75 %）。</summary>
         internal const int KitCost = 700;
 
-        private const string TabId = "coffee_craft";
         private const string ManualBookId = "cc_manual";
 
         private static bool registered;
@@ -38,7 +37,6 @@ namespace CoffeeCraft
             }
             try
             {
-                ModHelper.SetNetworkTabLabel(TabId, () => Text.Get("cc.upgrade.tab"));
                 ModHelper.AddNetworkUpgrade(
                     CoffeeCraftMod.ModId,
                     KitId,
@@ -47,7 +45,6 @@ namespace CoffeeCraft
                     () => Text.Get("cc.upgrade.kit.title"),
                     () => Text.Get("cc.upgrade.kit.desc"),
                     GrantKit,
-                    tab: TabId,
                     iconKey: CoffeeCraftMod.ModId + ":cc_roaster",
                     alreadyBought: () => Text.Get("cc.upgrade.bought"));
                 registered = true;
