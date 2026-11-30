@@ -146,7 +146,7 @@
 | 时机 | 做法 | 失败处理 |
 |---|---|---|
 | 开始 | `outputGrid.HasFreeCell()`（`GameGridInventory.HasFreeCell`）快检 | 没空格 → 锁按钮，「输出格放不下」 |
-| 结束 | `GraphUtils.TryAcceptAll(outputGrid, item)` | 返回 0 → **把 `d ÷ share` 的悬浮液和 30 ml 水倒回原瓶**（用 `WaterHelper.AddLiquid`，容量够，因为刚从这里扣的）+ 提示「输出格满了，料退回来了」 |
+| 结束 | `GraphUtils.TryAcceptAll(outputGrid, item)` | 返回**没放进去的数量**（源码是 `amount − 已接受`）→ **大于 0** 就把 `d ÷ share` 的悬浮液和 `W` ml 水倒回原瓶（用 `WaterHelper.AddLiquid`，容量够，因为刚从这里扣的）、销毁这件成品，并提示「输出格满了，料退回来了」 |
 
 - 为什么快检只是 `HasFreeCell` 不够准：`cc_coffee` 是 1×2，有空格子但可能没有竖着相邻的两个。结束时的真放 + 退料是兜底。
 - 退料**不退电**：10 电金额小，退电要处理「退多少」，不值得（同 G§4.4 的口径）。
