@@ -66,6 +66,7 @@ INDEX = """<!-- doc: level=L1 code=I authority="已实现的机器、对应规�
 | 日期 | 机器 | 结果 | 备注 |
 |---|---|---|---|
 | 2026-11-30 16:24 | 研磨机 `cc_grinder` | **PASS**，23 项 case 全 ok | 报告 `ModData/harness_coffee-craft/grindselftest.txt`；名称通道实测 `name=中烘咖啡浆 · 研磨 5`；`case topup` 目标瓶是混浆（cc_dark 6 + cc_light 5）→ `name=-`，符合「混浆不写名」，但该用例因此没有覆盖「续磨后名字刷新」 |
+| 2026-11-30 17:09 | 咖啡机 `cc_brewer` | **PASS**，13 行用例全 ok | 报告 `ModData/harness_coffee-craft/brewselftest.txt`；`case math` s1/s2/s3 全 1.00、Q=100 / 价 222；`case single drain` 浆 21.5 / 水 70.0 精确；**输出格真实路径跑通**（`cups=2 in output=2`，两杯 1×2 成品都放进了 4×4 输出格）；`case dirty` 水占 50 % 时 `Problem()`=「水质过低（50 %）」。尚未实测：区域加价、面板高度、退出重进后的存档表现 |
 
 ## 未实现（仍在计划）
 

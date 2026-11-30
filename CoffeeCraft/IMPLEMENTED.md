@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|
 | M1 | 烘焙机 `cc_roaster` | [R](docs/implemented/SPEC_roaster.md) | `src/Roaster.cs`、`RoastAudio.cs`、`RoastSelfTest.cs` | `fcfb04e` M1 落地；`3b933f6` 焦浆规则；`9534da0` 转化方向 | 自检十炉；F§1 第 3–6、20 条 |
 | M2 | 研磨机 `cc_grinder` | [G](docs/implemented/SPEC_grinder.md) | `src/Grinder.cs`、`GrindAudio.cs`、`GrindSelfTest.cs` | `fa8ba03` M2 落地；`c829909`/`fa0ba69`/`41a30b4` 连续研磨修正；`1bc6755` 自定义名称显示、删 `CC_DOSE` | 2026-11-30 16:24 游戏内自检 **PASS**（23 项）；F§1 第 7–8、15、17 条 |
-| M3 | 咖啡机 `cc_brewer` | [B](docs/implemented/SPEC_brewer.md) | `src/Brewer.cs`、`BrewAudio.cs`、`BrewSelfTest.cs`、`Coffee.cs` | 2026-11-30 M3 落地 | 自检（评分 / 结算 / 连续 / 水太脏） |
+| M3 | 咖啡机 `cc_brewer` | [B](docs/implemented/SPEC_brewer.md) | `src/Brewer.cs`、`BrewAudio.cs`、`BrewSelfTest.cs`、`Coffee.cs` | 2026-11-30 M3 落地 | 2026-11-30 17:09 游戏内自检 **PASS**（13 行）；输出格真实放入已验 |
 | M0 | 技术验证机 `cc_probe` | — | `src/ProbeMachine.cs`、`ProbeSelfTest.cs` | 早期骨架 | F§2 八步冒烟 + §2.1 一键自检 |
 
 三台机器共用的骨架仍留在根目录的实现里：`Liquids.cs`、`Modules.cs`、`Tags.cs`、`Tick.cs`、`Text.cs`、`Balance.cs`、`CoffeeCraftMod.cs`。
@@ -20,6 +20,7 @@
 | 日期 | 机器 | 结果 | 备注 |
 |---|---|---|---|
 | 2026-11-30 16:24 | 研磨机 `cc_grinder` | **PASS**，23 项 case 全 ok | 报告 `ModData/harness_coffee-craft/grindselftest.txt`；名称通道实测 `name=中烘咖啡浆 · 研磨 5`；`case topup` 目标瓶是混浆（cc_dark 6 + cc_light 5）→ `name=-`，符合「混浆不写名」，但该用例因此没有覆盖「续磨后名字刷新」 |
+| 2026-11-30 17:09 | 咖啡机 `cc_brewer` | **PASS**，13 行用例全 ok | 报告 `ModData/harness_coffee-craft/brewselftest.txt`；`case math` s1/s2/s3 全 1.00、Q=100 / 价 222；`case single drain` 浆 21.5 / 水 70.0 精确；**输出格真实路径跑通**（`cups=2 in output=2`，两杯 1×2 成品都放进了 4×4 输出格）；`case dirty` 水占 50 % 时 `Problem()`=「水质过低（50 %）」。尚未实测：区域加价、面板高度、退出重进后的存档表现 |
 
 ## 未实现（仍在计划）
 
