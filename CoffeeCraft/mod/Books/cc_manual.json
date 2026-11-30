@@ -41,7 +41,7 @@
      "loc": "cc.manual.about.3",
      "style": "body",
      "x": 30,
-     "y": 166,
+     "y": 164,
      "w": 254,
      "h": 88
     }
@@ -73,7 +73,7 @@
      "loc": "cc.manual.process.3",
      "style": "body",
      "x": 30,
-     "y": 126,
+     "y": 124,
      "w": 254,
      "h": 44
     },
@@ -82,7 +82,7 @@
      "loc": "cc.manual.process.4",
      "style": "body",
      "x": 30,
-     "y": 178,
+     "y": 174,
      "w": 254,
      "h": 44
     }
@@ -107,16 +107,16 @@
      "x": 30,
      "y": 74,
      "w": 254,
-     "h": 44
+     "h": 66
     },
     {
      "type": "text",
      "loc": "cc.manual.process.7",
      "style": "body",
      "x": 30,
-     "y": 126,
+     "y": 146,
      "w": 254,
-     "h": 44
+     "h": 66
     }
    ]
   },
@@ -139,14 +139,14 @@
      "x": 30,
      "y": 74,
      "w": 254,
-     "h": 44
+     "h": 110
     },
     {
      "type": "text",
      "loc": "cc.manual.process.10",
      "style": "body",
      "x": 30,
-     "y": 126,
+     "y": 190,
      "w": 254,
      "h": 44
     }
@@ -178,7 +178,7 @@
      "loc": "cc.manual.roast.3",
      "style": "body",
      "x": 30,
-     "y": 126,
+     "y": 124,
      "w": 254,
      "h": 66
     },
@@ -187,7 +187,7 @@
      "loc": "cc.manual.roast.4",
      "style": "body",
      "x": 30,
-     "y": 200,
+     "y": 196,
      "w": 254,
      "h": 44
     },
@@ -196,16 +196,16 @@
      "loc": "cc.manual.roast.5",
      "style": "body",
      "x": 30,
-     "y": 252,
+     "y": 246,
      "w": 254,
-     "h": 44
+     "h": 66
     },
     {
      "type": "text",
      "loc": "cc.manual.roast.6",
      "style": "body",
      "x": 30,
-     "y": 304,
+     "y": 318,
      "w": 254,
      "h": 66
     }
@@ -237,7 +237,7 @@
      "loc": "cc.manual.score.3",
      "style": "body",
      "x": 30,
-     "y": 126,
+     "y": 124,
      "w": 254,
      "h": 66
     },
@@ -246,18 +246,9 @@
      "loc": "cc.manual.score.4",
      "style": "body",
      "x": 30,
-     "y": 200,
+     "y": 196,
      "w": 254,
      "h": 44
-    },
-    {
-     "type": "text",
-     "loc": "cc.manual.score.5",
-     "style": "body",
-     "x": 30,
-     "y": 252,
-     "w": 254,
-     "h": 66
     }
    ]
   },
@@ -287,7 +278,7 @@
      "loc": "cc.manual.grade.3",
      "style": "body",
      "x": 30,
-     "y": 126,
+     "y": 124,
      "w": 254,
      "h": 22
     },
@@ -296,7 +287,7 @@
      "loc": "cc.manual.grade.4",
      "style": "body",
      "x": 30,
-     "y": 156,
+     "y": 152,
      "w": 254,
      "h": 22
     },
@@ -305,7 +296,7 @@
      "loc": "cc.manual.grade.5",
      "style": "body",
      "x": 30,
-     "y": 186,
+     "y": 180,
      "w": 254,
      "h": 22
     },
@@ -314,7 +305,7 @@
      "loc": "cc.manual.grade.6",
      "style": "body",
      "x": 30,
-     "y": 216,
+     "y": 208,
      "w": 254,
      "h": 22
     },
@@ -323,7 +314,7 @@
      "loc": "cc.manual.grade.7",
      "style": "body",
      "x": 30,
-     "y": 246,
+     "y": 236,
      "w": 254,
      "h": 22
     },
@@ -332,7 +323,7 @@
      "loc": "cc.manual.grade.8",
      "style": "body",
      "x": 30,
-     "y": 276,
+     "y": 264,
      "w": 254,
      "h": 22
     }
@@ -364,7 +355,7 @@
      "loc": "cc.manual.grade.11",
      "style": "body",
      "x": 30,
-     "y": 126,
+     "y": 124,
      "w": 254,
      "h": 44
     },
@@ -373,9 +364,18 @@
      "loc": "cc.manual.grade.12",
      "style": "body",
      "x": 30,
-     "y": 178,
+     "y": 174,
      "w": 254,
      "h": 44
+    },
+    {
+     "type": "text",
+     "loc": "cc.manual.score.5",
+     "style": "body",
+     "x": 30,
+     "y": 224,
+     "w": 254,
+     "h": 66
     }
    ]
   },
@@ -405,7 +405,7 @@
      "loc": "cc.manual.chain.3",
      "style": "body",
      "x": 30,
-     "y": 126,
+     "y": 124,
      "w": 254,
      "h": 44
     },
@@ -414,9 +414,9 @@
      "loc": "cc.manual.chain.4",
      "style": "body",
      "x": 30,
-     "y": 178,
+     "y": 174,
      "w": 254,
-     "h": 44
+     "h": 66
     }
    ]
   }

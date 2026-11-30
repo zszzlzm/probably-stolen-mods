@@ -25,7 +25,7 @@ ZH = os.path.join(HERE, 'mod', 'Localization', 'zh.csv')
 EN = os.path.join(HERE, 'mod', 'Localization', 'en.csv')
 
 LINE = 22        # 行高
-GAP = 8          # 段间距
+GAP = 6          # 段间距
 LEAD = 14        # 标题与正文之间额外留白
 BOX_W = 254
 ZH_PX = 13
@@ -34,7 +34,7 @@ BODY_X, BODY_W = 30, 254
 TITLE_X, TITLE_W, TITLE_H = 26, 262, 26
 SERIF_TITLE_Y, SERIF_TITLE_H = 44, 34
 TITLE_Y = 34
-PAPER_BOTTOM = 370
+PAPER_BOTTOM = 390   # 纸面 402，留 12 给圆角
 
 # 9 页：封面 → 三台机器各一页操作 → 时间轴 → 一杯的价值 → 分级 → 区域 → 注意事项
 PAGES = [
@@ -49,12 +49,12 @@ PAGES = [
      ['cc.manual.roast.2', 'cc.manual.roast.3', 'cc.manual.roast.4',
       'cc.manual.roast.5', 'cc.manual.roast.6']),
     ('score', 'cc.manual.score.1',
-     ['cc.manual.score.2', 'cc.manual.score.3', 'cc.manual.score.4', 'cc.manual.score.5']),
+     ['cc.manual.score.2', 'cc.manual.score.3', 'cc.manual.score.4']),
     ('grade', 'cc.manual.grade.1',
      ['cc.manual.grade.2', 'cc.manual.grade.3', 'cc.manual.grade.4', 'cc.manual.grade.5',
       'cc.manual.grade.6', 'cc.manual.grade.7', 'cc.manual.grade.8']),
     ('region', 'cc.manual.grade.9',
-     ['cc.manual.grade.10', 'cc.manual.grade.11', 'cc.manual.grade.12']),
+     ['cc.manual.grade.10', 'cc.manual.grade.11', 'cc.manual.grade.12', 'cc.manual.score.5']),
     ('notes', 'cc.manual.chain.1',
      ['cc.manual.chain.2', 'cc.manual.chain.3', 'cc.manual.chain.4']),
 ]
