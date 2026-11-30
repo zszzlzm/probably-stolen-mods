@@ -11,6 +11,7 @@
 | M1 | 烘焙机 `cc_roaster` | [R](docs/implemented/SPEC_roaster.md) | `src/Roaster.cs`、`RoastAudio.cs`、`RoastSelfTest.cs` | `fcfb04e` M1 落地；`3b933f6` 焦浆规则；`9534da0` 转化方向 | 自检十炉；F§1 第 3–6、20 条 |
 | M2 | 研磨机 `cc_grinder` | [G](docs/implemented/SPEC_grinder.md) | `src/Grinder.cs`、`GrindAudio.cs`、`GrindSelfTest.cs` | `fa8ba03` M2 落地；`c829909`/`fa0ba69`/`41a30b4` 连续研磨修正；`1bc6755` 自定义名称显示、删 `CC_DOSE` | 2026-11-30 16:24 游戏内自检 **PASS**（23 项）；F§1 第 7–8、15、17 条 |
 | M3 | 咖啡机 `cc_brewer` | [B](docs/implemented/SPEC_brewer.md) | `src/Brewer.cs`、`BrewAudio.cs`、`BrewSelfTest.cs`、`Coffee.cs` | 2026-11-30 M3 落地 | 2026-11-30 17:09 游戏内自检 **PASS**（13 行）；输出格真实放入已验 |
+| M4 | 区域加价 + 手册 | [B](docs/implemented/SPEC_brewer.md) §4.4；[D](APPENDIX_D_art_audio.md) §1.2 | `src/Coffee.cs`（`ItemFeature` 写区域加成）、`mod/Books/cc_manual.json`、`scripts/layout_manual.py` | `a80c1ff` 改挂 `OnAddedToWeightedArea`；`7ae2cd3` 实测记录；`9ec264f` 套件上架；`4fe0580`→`d99bbe1` 手册九页 | 2026-11-30 18:10 区域加价 **PASS**（179 → 上层 286 / 下层 152）；手册九页玩家实机翻页核对 |
 | M0 | 技术验证机 `cc_probe` | — | `src/ProbeMachine.cs`、`ProbeSelfTest.cs` | 早期骨架 | F§2 八步冒烟 + §2.1 一键自检 |
 
 三台机器共用的骨架仍留在根目录的实现里：`Liquids.cs`、`Modules.cs`、`Tags.cs`、`Tick.cs`、`Text.cs`、`Balance.cs`、`CoffeeCraftMod.cs`。
@@ -26,8 +27,7 @@
 
 ## 未实现（仍在计划）
 
-- M4 定价 + 手册
-- M5 美术 + 打包发布
+- M5 美术 + 打包发布：工坊缩略图与长描述、清单 `<ModVersion>` 还是 `0.1.0`、`cc_probe` 去留、音效终版
 
 ## 归档说明
 

@@ -57,6 +57,7 @@ INDEX = """<!-- doc: level=L1 code=I authority="已实现的机器、对应规�
 | M1 | 烘焙机 `cc_roaster` | [R](docs/implemented/SPEC_roaster.md) | `src/Roaster.cs`、`RoastAudio.cs`、`RoastSelfTest.cs` | `fcfb04e` M1 落地；`3b933f6` 焦浆规则；`9534da0` 转化方向 | 自检十炉；F§1 第 3–6、20 条 |
 | M2 | 研磨机 `cc_grinder` | [G](docs/implemented/SPEC_grinder.md) | `src/Grinder.cs`、`GrindAudio.cs`、`GrindSelfTest.cs` | `fa8ba03` M2 落地；`c829909`/`fa0ba69`/`41a30b4` 连续研磨修正；`1bc6755` 自定义名称显示、删 `CC_DOSE` | 2026-11-30 16:24 游戏内自检 **PASS**（23 项）；F§1 第 7–8、15、17 条 |
 | M3 | 咖啡机 `cc_brewer` | [B](docs/implemented/SPEC_brewer.md) | `src/Brewer.cs`、`BrewAudio.cs`、`BrewSelfTest.cs`、`Coffee.cs` | `208efd4` 之后的 M3 落地提交 | 自检（评分 / 结算 / 连续 / 水太脏） |
+| M4 | 区域加价 + 手册 | [B](docs/implemented/SPEC_brewer.md) §4.4；[D](APPENDIX_D_art_audio.md) §1.2 | `src/Coffee.cs`（`ItemFeature` 写区域加成）、`mod/Books/cc_manual.json`、`scripts/layout_manual.py` | `a80c1ff` 改挂 `OnAddedToWeightedArea`；`7ae2cd3` 实测记录；`9ec264f` 套件上架；`4fe0580`→`d99bbe1` 手册九页 | 2026-11-30 18:10 区域加价 **PASS**（179 → 上层 286 / 下层 152）；手册九页玩家实机翻页核对 |
 | M0 | 技术验证机 `cc_probe` | — | `src/ProbeMachine.cs`、`ProbeSelfTest.cs` | 早期骨架 | F§2 八步冒烟 + §2.1 一键自检 |
 
 三台机器共用的骨架仍留在根目录的实现里：`Liquids.cs`、`Modules.cs`、`Tags.cs`、`Tick.cs`、`Text.cs`、`Balance.cs`、`CoffeeCraftMod.cs`。
@@ -70,9 +71,7 @@ INDEX = """<!-- doc: level=L1 code=I authority="已实现的机器、对应规�
 
 ## 未实现（仍在计划）
 
-- M3 咖啡机 `cc_brewer`：[B](SPEC_brewer.md)
-- M4 定价 + 手册
-- M5 美术 + 打包发布
+- M5 美术 + 打包发布：工坊缩略图与长描述、清单 `<ModVersion>` 还是 `0.1.0`、`cc_probe` 去留、音效终版
 
 ## 归档说明
 
@@ -158,16 +157,26 @@ def write_index() -> None:
     print("index   IMPLEMENTED.md")
 
 
+PLAN_NOTE_MARK = "M0–M4 已实现"
+PLAN_NOTE = (
+    "> **M0–M4 已实现**：三台机器、区域加价（A§7.3）、手册九页（D§1.2）都已落地，"
+    "规格归档在 [docs/implemented/](docs/implemented/)，完成情况见 [IMPLEMENTED.md](IMPLEMENTED.md)。\n\n"
+)
+
+
 def note_plan() -> None:
-    """在 PLAN 的里程碑小节后插一句已完成说明（幂等）。"""
+    """在 PLAN 的里程碑小节后插一句已完成说明（幂等）。
+
+    守卫必须与本函数写入的标记串一致：早先写的是 "M0–M3 已实现"，守卫却查
+    "M0–M2 已实现"，于是每跑一次就多贴一句，PLAN 里攒了三份。
+    """
     p = ROOT / "PLAN.md"
     text = p.read_text(encoding="utf-8")
-    if "M0–M2 已实现" in text:
+    if PLAN_NOTE_MARK in text:
         return
     anchor = "合计约 **8.5 个工作日**"
-    note = "> **M0–M3 已实现**：烘焙机、研磨机、咖啡机已落地，规格归档在 [docs/implemented/](docs/implemented/)，完成情况见 [IMPLEMENTED.md](IMPLEMENTED.md)。\n\n"
     if anchor in text:
-        p.write_text(text.replace(anchor, note + anchor, 1), encoding="utf-8")
+        p.write_text(text.replace(anchor, PLAN_NOTE + anchor, 1), encoding="utf-8")
         print("note    PLAN.md §9")
 
 

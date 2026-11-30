@@ -124,13 +124,9 @@
 | **M2 研磨机** | 双参数、按 ml 转移、细度/用量标签 | 按剂量转出正确浆量，标签正确（A§4） | 1.5 天 |
 | **M3 咖啡机** | 水箱、评分、装杯、可喝 | Q 公式与售价对得上 | 1.5 天 |
 | **M4 定价 + 手册** | 顾客溢价/折价、手册纸页 | 上层顾客买浅烘多付 30% | 1 天 |
-| **M5 美术 + 打包发布** | 6 张图（手册纸复用原版 `notebook_manual`）、15 个音效、平衡、README/工坊 | 工坊条目上线 | 1.5 天 |
+| **M5 美术 + 打包发布** | 6 张图（手册纸已自带 `cc_manual_page`，不再复用原版 `notebook_manual`）、15 个音效、平衡、README/工坊 | 工坊条目上线 | 1.5 天 |
 
-> **M0–M3 已实现**：烘焙机、研磨机、咖啡机已落地，规格归档在 [docs/implemented/](docs/implemented/)，完成情况见 [IMPLEMENTED.md](IMPLEMENTED.md)。
-
-> **M0–M3 已实现**：烘焙机、研磨机、咖啡机已落地，规格归档在 [docs/implemented/](docs/implemented/)，完成情况见 [IMPLEMENTED.md](IMPLEMENTED.md)。
-
-> **M0–M3 已实现**：烘焙机、研磨机、咖啡机已落地，规格归档在 [docs/implemented/](docs/implemented/)，完成情况见 [IMPLEMENTED.md](IMPLEMENTED.md)。
+> **M0–M4 已实现**：三台机器、区域加价（A§7.3）、手册九页（D§1.2）都已落地，规格归档在 [docs/implemented/](docs/implemented/)，完成情况见 [IMPLEMENTED.md](IMPLEMENTED.md)。
 
 合计约 **8.5 个工作日**（v1 是 9 天，且 v2 少了 8 张贴图和整套克重记账）。
 
