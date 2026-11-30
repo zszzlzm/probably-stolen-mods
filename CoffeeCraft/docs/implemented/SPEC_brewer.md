@@ -417,6 +417,10 @@ share  = 浆瓶 cc_* ÷ 浆瓶液体总量
   等于我们的 +30 % 会在某次议价后凭空消失——那是原版「假折扣」骗玩家的机制，不是加价通道。
 - 价格合成是 `ComposeStagedValue`（`GameItem.ComposeStagedValue`）：`(基数 × (1+固有%) × (1+市场%) + 杂项) × 终值因子`。
   对 `cc_coffee` 化简成 `unitValue × (1 + marketMult / 100)`，所以上面那张区域表就是往 `marketMult` 里加 ±30 / 0 / −50。
+- **挂点是 `GameItem.OnAddedToWeightedArea`（2026-11-30 实测更正）**：原版的零售加价 / 小费
+  （`ItemFeatureList.RetailMarkUp` / `Pourboire`）都加在称重区这个方法里，玩家把物品拖去议价走的就是它。
+  挂到 `OnAddedToClientArea`（放到顾客面前）上不会触发——实测卖价 250 正好是 `192 × (15 % + 15 %)`，
+  我们的 30 % 一点没进。
 - **M0 要验**：自己加的 Market feature 在 `GetCurrentValue` 和柜台实收里是否同价；`StoreClient.OnItemSold`（`StoreClient.OnItemSold`）
   只是一个 `Action<GameItem,int>` 回调，不带价格。
 

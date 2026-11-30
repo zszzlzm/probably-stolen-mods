@@ -199,8 +199,14 @@ ModHook.OnCreateTooltipLate;
 | `HydroponicDirectory.CoffeeBean` | postfix | 把豆的贴图换成 `cc_bean_green` | §7 最后一行 |
 | `WaterHelper.TransferLiquid` | postfix | 倒进另一个瓶子 → 两端清 `CC_GRIND`/`CC_ROAST` 与自定义名称 | G§5.5 |
 | `WaterHelper.EmptyContainer` | postfix | 倒空 → 清同一批标签 | G§5.5 |
+| `Liquid.GetColorBase` | postfix | 咖啡因的浅色瓶底从 `dark` 改判成 `blue` | §2 |
+| `GameItem.OnAddedToWeightedArea` | postfix | 咖啡进**称重区**时按顾客阵营写 Market 段 `ItemFeature`（±30 / −50） | B§4.4 |
 
-> 三处都不改原版逻辑，只挂回调；其余功能走官方 API，不改原版类。
+> 都不改原版逻辑，只挂回调；其余功能走官方 API，不改原版类。
+>
+> **加价必须挂 `OnAddedToWeightedArea`，不能挂 `OnAddedToClientArea`**：原版的零售加价 / 小费
+> 都加在称重区那个方法里，玩家把物品拖去议价走的就是它；挂到「顾客区」的方法上，直接拖秤时根本不触发
+> （2026-11-30 实测踩过：卖价 250 正好是 192 × 1.30，全是原版那 15 %+15 %）。
 >
 > 后两处的 `postfix` 在 `src/PourTags.cs`：只在标签**确实开着**时才写（平时倒水什么都不做），
 > `ModifyTag` 一律 `skipValidate: true`——原版正处在搬运循环里，这时候再触发一次形状/状态校验会重入库存逻辑，

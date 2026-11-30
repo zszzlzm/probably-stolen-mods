@@ -24,7 +24,6 @@ namespace CoffeeCraft
 
         private const string Sprite = "cc_coffee";
         private const string RegionFeatureId = "cc_roast_region";
-        private const string RegionCategory = "CATEGORY_CC_ROAST_REGION";
         private const string FactionUpper = "FACTION_UPPER_LEVEL";
         private const string FactionLower = "FACTION_LOWER_LEVEL";
 
@@ -206,13 +205,19 @@ namespace CoffeeCraft
     }
 
     /// <summary>
-    /// 顾客区域加价：物品进入顾客区时，`currentClientInstance` 已经是这一位顾客，
+    /// 顾客区域加价：物品放进**称重区**时，`currentClientInstance` 已经是这一位顾客，
     /// 此时按 `clientFaction` 把修正写进 Market 段的 `ItemFeature`（B§4.4）。
     ///
-    /// 同一个物品会被不同顾客反复看：已有同 id 的特性就地改值，不重复添加
-    /// （`AddItemFeature` 按 identifier 去重）。
+    /// **必须挂 `OnAddedToWeightedArea`，不能挂 `OnAddedToClientArea`**：原版自己的
+    /// 零售加价 / 小费（`ItemFeatureList.RetailMarkUp` / `Pourboire`）都加在称重区那个方法里，
+    /// 玩家把咖啡拖去议价走的也是这条；`OnAddedToClientArea` 是「放到顾客面前」，
+    /// 直接把物品拖到称重台时不经过它，加价会凭空消失（2026-11-30 实测：卖价 250 正好是
+    /// 192 × (15 % 零售 + 15 % 小费)，我们的 30 % 一点没进）。
+    ///
+    /// 同一个物品会被不同顾客反复看：已有同 id 的特性就地改值，不重复添加。
+    /// 用 `FeatureType.TemporarySelling` 跟原版保持一致，离开柜台时由原版一并清掉。
     /// </summary>
-    [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnAddedToClientArea))]
+    [HarmonyPatch(typeof(GameItem), nameof(GameItem.OnAddedToWeightedArea))]
     internal static class RoastRegionPatch
     {
         private static void Postfix(GameItem __instance)
@@ -241,7 +246,8 @@ namespace CoffeeCraft
                 return;
             }
 
-            int percent = Coffee.RegionModifier(Tags.GetInt(item, Tags.Roast), client.clientFaction);
+            int roast = Tags.GetInt(item, Tags.Roast);
+            int percent = Coffee.RegionModifier(roast, client.clientFaction);
             if (percent == 0)
             {
                 return;
@@ -250,9 +256,11 @@ namespace CoffeeCraft
             ItemFeature feature = item.FindItemFeatureByID("cc_roast_region");
             if (feature == null)
             {
-                feature = new ItemFeature("CATEGORY_CC_ROAST_REGION");
+                feature = new ItemFeature(ItemFeature.FeatureType.TemporarySelling);
                 feature.identifier = "cc_roast_region";
+                feature.category = "cc_roast_region";
                 feature.SetValueStage(ItemFeature.ValueStage.Market);
+                feature.isFeatureMatch = true;
                 feature.SetPublicDisplay(Text.Get("cc.coffee.region"));
                 feature.SetActualDisplay(Text.Get("cc.coffee.region"));
                 item.AddItemFeature(feature);
@@ -260,6 +268,8 @@ namespace CoffeeCraft
             // 两个都写：识破前用 preExpose，识破后用 value，价格不会因为议价而消失。
             feature.SetValueModifier(percent);
             feature.SetPreExposedValueMod(percent);
+            CoffeeCraftMod.Log.Log("region: faction=" + client.clientFaction + " roast=" + roast
+                + " -> " + percent + " % on " + item.identifier);
         }
     }
 }
