@@ -34,6 +34,9 @@ namespace CoffeeCraft
                 hooksInstalled = true;
                 ModHook.OnGameLoadedEarly += OnGameLoadedEarly;
                 ModHook.OnModAssetsLoaded += OnModAssetsLoaded;
+                // 上架项存在存档的 upgrade 字典里，加载与开新档都要重注册一次（幂等）。
+                ModHook.OnGameLoadedInit += OnGameLoadedInit;
+                ModHook.OnNewGameStarted += OnNewGameStarted;
             }
             MachineTooltips.Hook();
             Log.Log("Enabled: vanilla coffee beans use the green (unroasted) sprite; coffee pulp exists as 4 liquids");
@@ -48,9 +51,22 @@ namespace CoffeeCraft
                 hooksInstalled = false;
                 ModHook.OnGameLoadedEarly -= OnGameLoadedEarly;
                 ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
+                ModHook.OnGameLoadedInit -= OnGameLoadedInit;
+                ModHook.OnNewGameStarted -= OnNewGameStarted;
             }
+            Upgrade.Remove();
             ModHelper.RemoveDebugFunctions(ModId);
             debugRegistered = false;
+        }
+
+        private static void OnGameLoadedInit()
+        {
+            Upgrade.Ensure();
+        }
+
+        private static void OnNewGameStarted(string scenarioId)
+        {
+            Upgrade.Ensure();
         }
 
         private static void OnItemDirectoryInit(ModItemDirectory directory)

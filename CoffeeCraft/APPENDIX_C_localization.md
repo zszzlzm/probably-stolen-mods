@@ -72,7 +72,7 @@
 | 手册 | `cc.manual.roast.1` … | 十八 |
 | 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 九 |
 | 弹窗 | `cc.dialog.dirty_water.body` / `.ok` | 二 |
-| 上架 | `cc.upgrade.cc_roaster.title` / `.subtitle` / `cc.upgrade.tab` / `cc.upgrade.bought` | 六 + 二 |
+| 上架（套装） | `cc.upgrade.kit.title` / `.subtitle` / `.desc` / `cc.upgrade.tab` / `cc.upgrade.bought` | 三 + 二 |
 | 调试机 | `cc.probe.name` … `cc.roaster.selftest` | 十九 |
 
 ---
@@ -304,21 +304,23 @@
 
 ### 3.7 上架（网络升级）
 
+**一个套装项**，不是三个：`harness.coffee_craft.kit`，700 cr，无前置，一次给三台机器 + 手册
+（三台全部打「破旧」特性，价值 −75 %）。
+
 | 键 | zh | en |
 |---|---|---|
-| `cc.upgrade.cc_roaster.title` | 咖啡烘焙机 | Coffee Roaster |
-| `cc.upgrade.cc_roaster.subtitle` | 解锁咖啡工艺 | Unlocks Coffee Craft |
-| `cc.upgrade.cc_grinder.title` | 咖啡研磨机 | Coffee Grinder |
-| `cc.upgrade.cc_grinder.subtitle` | 需先解锁烘焙机 | Requires the roaster |
-| `cc.upgrade.cc_brewer.title` | 咖啡机 | Coffee Brewer |
-| `cc.upgrade.cc_brewer.subtitle` | 需先解锁研磨机 | Requires the grinder |
+| `cc.upgrade.kit.title` | 咖啡工艺套件 | Coffee Craft Kit |
+| `cc.upgrade.kit.subtitle` | 二手设备 | Second-hand |
+| `cc.upgrade.kit.desc` | 王尔德会替你盘下一家倒闭咖啡馆的整套设备，直接送到店里：烘焙机、研磨机、咖啡机各一台，外加一本工艺手册。机器都是旧货，成色不佳，但运转正常。 | Wilde buys out a closed café's whole setup and has it delivered to your shop: a roaster, a grinder and a brewer, plus a handwritten process manual. The machines are second-hand and show their age, but they all still turn. |
 | `cc.upgrade.tab` | 咖啡工艺 | Coffee Craft |
 | `cc.upgrade.bought` | 已解锁 | Unlocked |
 
-- `cc.upgrade.bought` 由三台上架共用（`AddNetworkUpgrade` 的 `alreadyBought`）。
-- `cc.upgrade.tab` 用 `ModHelper.SetNetworkTabLabel(tab, Func<string>)` 注册（闭包，切语言即时生效）；
-  不注册的话 `NetworkUpgrade.GetTabLabel` 会把 tab 字符串**原样**显示，而且三台会落到原版的 Basic 页签里。
-- 上架面板那一列**不放数值**（价格由 A 算），只放名字与前置关系。
+- `cc.upgrade.bought` 走 `AddNetworkUpgrade` 的 `alreadyBought`；`cc.upgrade.tab` 走
+  `ModHelper.SetNetworkTabLabel("coffee_craft", …)`——不注册的话页签会把 id 原样显示，而且会落进原版 Basic 页。
+- 价格见 A§7.4：一个套装项买下三台 + 手册，三台全部打「破旧」特性（价值 −75 %），
+  所以标价是原三台报价合计的四分之一。
+- 升级 id 不能叫 `BREWER`：原版 `NetworkUpgrade.BREWER` 是「红魔鬼酿酒厂（啤酒供应）」。
+- 上架面板那一列**不放数值**（价格由 A 算），只放名字与说明。
 
 ### 3.8 按钮说明（悬停，9）
 
