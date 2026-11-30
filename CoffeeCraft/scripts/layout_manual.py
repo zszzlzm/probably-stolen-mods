@@ -24,17 +24,32 @@ BOOK = os.path.join(HERE, 'mod', 'Books', 'cc_manual.json')
 ZH = os.path.join(HERE, 'mod', 'Localization', 'zh.csv')
 EN = os.path.join(HERE, 'mod', 'Localization', 'en.csv')
 
-LINE = 22        # 行高
+LINE = 22        # 行高（原版 body = Noto Serif 7.5，实测行距约 20–22 设计单位）
 GAP = 6          # 段间距
 LEAD = 14        # 标题与正文之间额外留白
 BOX_W = 254
-ZH_PX = 13
-ASCII_PX = 7
+# 实测：截图里一行排得下 34 个汉字 → 254 / 34 ≈ 7.5 单位/全角。
+# 原来按 13 估，横向放大了 1.7 倍，会把两行的文案算成三行、把整页撑长。
+ZH_PX = 7.5
+ASCII_PX = 4.2   # 同字号下 Noto Serif 的拉丁字宽约为全角的 .48–.56，取偏大值以免少算行
 BODY_X, BODY_W = 30, 254
 TITLE_X, TITLE_W, TITLE_H = 26, 262, 26
 SERIF_TITLE_Y, SERIF_TITLE_H = 44, 34
 TITLE_Y = 34
-PAPER_BOTTOM = 390   # 纸面 402，留 12 给圆角
+# 正文下沿：纸面 402 高，底部 y≈374 起是原版 chrome（翻页键 + 页码），正文不能压上去
+PAPER_BOTTOM = 372
+
+# 原版 chrome（PaperStarters.DefaultChrome，design 314×402、屏幕缩放 2.0）：
+# 缺了它这本书就没有翻页按钮、没有页码——JSON 建书不会自动补，只有代码建书才会。
+CHROME = [
+    {'type': 'button', 'action': 'close', 'id': 'close', 'x': 297, 'y': 2.5, 'w': 14, 'h': 15},
+    {'type': 'button', 'action': 'zoom', 'id': 'zoom', 'x': 273.5, 'y': 3.5, 'w': 14, 'h': 15},
+    {'type': 'button', 'action': 'flip_left', 'id': 'flip_left', 'x': 124, 'y': 380, 'w': 16, 'h': 16},
+    {'type': 'button', 'action': 'flip_right', 'id': 'flip_right', 'x': 176.5, 'y': 380.5, 'w': 14, 'h': 15},
+    {'type': 'text', 'action': 'page_indicator', 'id': 'page_indicator', 'style': 'page_number',
+     'align': 'center', 'valign': 'middle', 'wrap': False,
+     'x': 140.5, 'y': 374.5, 'w': 33, 'h': 25},
+]
 
 # 9 页：封面 → 三台机器各一页操作 → 时间轴 → 一杯的价值 → 分级 → 区域 → 注意事项
 PAGES = [
@@ -117,6 +132,7 @@ def main():
                 page[k] = v
 
     book['pages'] = pages
+    book['chrome'] = CHROME
     io.open(BOOK, 'w', encoding='utf-8', newline='\n').write(
         json.dumps(book, ensure_ascii=False, indent=1) + '\n')
 

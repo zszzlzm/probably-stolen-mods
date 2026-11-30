@@ -481,7 +481,7 @@
 | 状态行 | 28 字 | 56 字符 | 拆两句或只报最要紧的那半句 |
 | 读数行（`Status` 的右侧） | 二十二字 | 44 字符 | 减小数位（§4.2） |
 | 机器 `desc`（上架面板） | 34 字/行 × 2 行 | 68 字符/行 × 2 行 | 删从句 |
-| 手册正文一行 | 30 字 | 60 字符 | 拆成两条键 |
+| 手册正文一行 | 33 字（7.5 单位/字） | 60 字符 | 拆成两条键 |
 | 按钮悬停说明 | 20 字 | 40 字符 | 只留缺的那一项 |
 | 弹窗正文 | 60 字/行 × 2 行 | 60 字符/行 × 2 行 | 正文只说原因与做法 |
 
@@ -760,3 +760,23 @@ M3 实现过程中发现正文表格里缺这几条（面板槽位标题、进�
 - 这个 `subtitle` 同时是**网格分组抬头**（`NetworkUpgradeLayout.Build`：`tab + "\n" + subtitle` 当分组键），
   所以网格里那一组的名字也跟着变了。改的是显示，不进存档。
 - 「旧货、成色不佳」那层意思留在 `desc` 里，没丢。
+
+### v14（2026-11-30，手册补 chrome：翻页键 / 页码 / 关闭）
+
+玩家实机发现手册翻不了页。根因不是排版，是 `mod/Books/cc_manual.json` **从来没有 `chrome` 字段**：
+
+| 事实 | 依据 |
+|---|---|
+| `PaperBookData.chrome` 默认是空 list，`PaperJson.Normalize` 缺字段也只补空 list | `PaperBookData.cs:39` / `PaperJson.cs:52` |
+| 只有**代码建书**（`PaperUI.Create`）才会自动填 `PaperStarters.DefaultChrome`；**JSON 建书**（`PaperBookRegistry`）不会 | `PaperUI.cs:156` vs `PaperUI.cs:160` |
+| 翻页只能靠 `flip_left` / `flip_right` 这两个 chrome 按钮，没有手势翻页 | `PaperUI.cs:1114` |
+
+于是这本书一页控件都没有，卡在封面。补上 5 个元素（close / zoom / flip_left / flip_right / page_indicator），
+坐标按 `DefaultChrome(314×402, scale)` 复算——实测屏幕上的书页是 **628×804 px，正好 2.0 倍**，所以 `scale = 2`、`num = 0.5`。
+
+**连带修正两条旧结论**：
+
+1. **y=288 不是随便留白**。chrome 占 y≈374 起那一行，原版把正文停在 288 就是给它让位。上一版说「页没排满」只对了一半。
+2. **横向字宽原来高估 1.7 倍**。截图里 254 宽的一行排得下 **34 个汉字** → 7.5 设计单位/全角（不是 13）。
+   `layout_manual.py` / `dump_manual_text.py` 已改成 7.5 / 4.2，并按 `PAPER_BOTTOM = 372` 校验；
+   改完 9 页最长的一页排到 y=296，离翻页键还有 78。
