@@ -9,10 +9,16 @@
 | 里程碑 | 机器 | 规格（已归档） | 代码 | 关键提交 | 验证 |
 |---|---|---|---|---|---|
 | M1 | 烘焙机 `cc_roaster` | [R](docs/implemented/SPEC_roaster.md) | `src/Roaster.cs`、`RoastAudio.cs`、`RoastSelfTest.cs` | `fcfb04e` M1 落地；`3b933f6` 焦浆规则；`9534da0` 转化方向 | 自检十炉；F§1 第 3–6、20 条 |
-| M2 | 研磨机 `cc_grinder` | [G](docs/implemented/SPEC_grinder.md) | `src/Grinder.cs`、`GrindAudio.cs`、`GrindSelfTest.cs` | `fa8ba03` M2 落地；`c829909`/`fa0ba69`/`41a30b4` 连续研磨修正 | 自检；F§1 第 7–8、15、17 条 |
+| M2 | 研磨机 `cc_grinder` | [G](docs/implemented/SPEC_grinder.md) | `src/Grinder.cs`、`GrindAudio.cs`、`GrindSelfTest.cs` | `fa8ba03` M2 落地；`c829909`/`fa0ba69`/`41a30b4` 连续研磨修正；`1bc6755` 自定义名称显示、删 `CC_DOSE` | 2026-11-30 16:24 游戏内自检 **PASS**（23 项）；F§1 第 7–8、15、17 条 |
 | M0 | 技术验证机 `cc_probe` | — | `src/ProbeMachine.cs`、`ProbeSelfTest.cs` | 早期骨架 | F§2 八步冒烟 + §2.1 一键自检 |
 
 三台机器共用的骨架仍留在根目录的实现里：`Liquids.cs`、`Modules.cs`、`Tags.cs`、`Tick.cs`、`Text.cs`、`Balance.cs`、`CoffeeCraftMod.cs`。
+
+## 验证记录
+
+| 日期 | 机器 | 结果 | 备注 |
+|---|---|---|---|
+| 2026-11-30 16:24 | 研磨机 `cc_grinder` | **PASS**，23 项 case 全 ok | 报告 `ModData/harness_coffee-craft/grindselftest.txt`；名称通道实测 `name=中烘咖啡浆 · 研磨 5`；`case topup` 目标瓶是混浆（cc_dark 6 + cc_light 5）→ `name=-`，符合「混浆不写名」，但该用例因此没有覆盖「续磨后名字刷新」 |
 
 ## 未实现（仍在计划）
 

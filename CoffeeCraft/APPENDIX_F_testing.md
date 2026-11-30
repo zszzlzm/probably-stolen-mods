@@ -182,7 +182,7 @@ case preset power ok     drew 8.0 (expected 8)
 case short  ok     source=cc_dark 6 + water 4 (10 ml), dose=8.00 s (40 ml planned)
 case short  ok     moved 6.0 ml pulp (expected 6.0), source left 0.0 ml (expected 0)
 case topup  ok     target already holds 6.0 ml, source=cc_light 10 + water 10, dose=2.00 s, grind=8
-case topup  ok     target pulp=11.0 ml (expected 11.0), CC_GRIND=8 (expected 8), name=浅烘咖啡浆 · 研磨 8
+case topup  ok     target pulp=11.0 ml (expected 11.0), CC_GRIND=8 (expected 8), name=-
 case idle   ok     source=water 20 ml, no pulp
 case idle no-lock ok     source slot locked=False
 case idle   ok     ran 1.52 s, target pulp=0, energy 0.00 (expected 0)
@@ -206,10 +206,14 @@ RESULT       PASS
 | `case preset` 的两个数 | 搬 20 ml 内容物、其中浆 **9.0**（= 20 × 浆占比，比例见 A§6），原料剩 **40.0**。浆对但内容物不对 = 比例算错；两个都不对 = 剂量算错（`dose × 5`） |
 | 瓶名 | 必须是「中烘咖啡浆 · 研磨 5」——浆量不再写标签，名字是玩家唯一能直接看到的档位 |
 | `case idle` 的 `energy 0.00` 与 `locked=False` | 空转不扣电、不锁槽是 G§3.4 的明确要求；扣了电或锁了槽说明空转走了真磨的分支 |
-| `case topup` | 右槽不要求空瓶（K-80）：旧浆 6.0 + 本次 5.0 = **11.0**，标签只记最近一次——`CC_GRIND` 必须是 **8**，名字也必须是「浅烘咖啡浆 · 研磨 8」。名字还是 5 说明没跟着这一炉更新 |
+| `case topup` | 右槽不要求空瓶（K-80）：旧浆 6.0 + 本次 5.0 = **11.0**，标签只记最近一次——`CC_GRIND` 必须是 **8**。这一例的目标瓶里是两种烘度（cc_dark 6 + cc_light 5），按「混浆不写名」规则 `name` 必须是 **`-`**；因此它**不**用来验证名字刷新（见下条待补） |
 
 `case short` 若报 `moved 6.0` 但 `source left` 不是 0，说明「搬到底即停」的条件没写；
 `case continuous stop` 的 `share` 若不是 0.60，说明连续模式的等比搬运被写成了「只搬浆」。
+
+> **待补的覆盖（2026-11-30 记录）**：现有用例只验证了「第一次磨完写名字」（`case preset tag`）。
+> 「往同种浆的瓶里续磨、名字应刷成新档位」没有用例——`case topup` 是混浆场景，名字被按规则清空。
+> 补法：加一例目标瓶先装 `cc_dark`、源瓶也是 `cc_dark`，续磨后断言名字为「深烘咖啡浆 · 研磨 N」。
 
 `case odd` 是**回归用例**：100 : 23.8 这种除不尽的组合，逐相取整后累计量永远差几个 0.001 ml。
 它的 `stopped in 4.9x s` 就是断言——**要是这一行等不到，研磨机会一直转**（K-79）。
