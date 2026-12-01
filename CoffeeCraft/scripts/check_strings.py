@@ -37,6 +37,18 @@ RETIRED_KEYS = ('cc.manual.process.9',   # v12 拆成 9a / 9b
                 )
 
 
+def brief(items, limit=40):
+    """错误信息里列清单：**先报总数**再列内容，超过 limit 才截断。
+
+    2026-12-01：原来 R4 写的是 `miss[:8]`，看着像「缺 8 个」，实际缺 24 个——
+    整版的守卫都用同一个切片骗人。凡是「数量本身就是问题」的报文，一律走这里。
+    """
+    if len(items) <= limit:
+        return '共 %d 条：%s' % (len(items), items)
+    return '共 %d 条（先列 %d）：%s … 还有 %d 条' % (
+        len(items), limit, items[:limit], len(items) - limit)
+
+
 def limits_for(key):
     """按词条类型给长度上限（中文字符数, 英文字符数），数值取自附录 C §4.1。"""
     if key.endswith(BTN_SUFFIX) and key not in BTN_EXEMPT:
@@ -75,8 +87,9 @@ def main():
     if set(zh) != set(en):
         only_zh = sorted(set(zh) - set(en))
         only_en = sorted(set(en) - set(zh))
-        errs.append('R1 键集合不同：只有 zh %d 个 %s；只有 en %d 个 %s'
-                    % (len(only_zh), only_zh[:5], len(only_en), only_en[:5]))
+        # R1 同理：给总数，别只给前 5 个
+        errs.append('R1 键集合不同：只有 zh %s；只有 en %s'
+                    % (brief(only_zh, 5), brief(only_en, 5)))
 
     for k in sorted(set(zh) & set(en)):
         a, b = zh[k], en[k]
@@ -103,10 +116,11 @@ def main():
     ckeys -= set(RETIRED_KEYS)
     miss_in_csv = sorted(ckeys - set(zh))
     miss_in_c = sorted(set(zh) - ckeys)
+    # 2026-12-01 修：原来只打前 8 条（`[:8]`），看着像「缺 8 个」，实际缺 24 个——被切片骗了整整几版。
     if miss_in_csv:
-        errs.append('R4 C 里有、CSV 里没有：%s' % miss_in_csv[:8])
+        errs.append('R4 C 里有、CSV 里没有：' + brief(miss_in_csv))
     if miss_in_c:
-        errs.append('R4 CSV 里有、C 里没有：%s' % miss_in_c[:8])
+        errs.append('R4 CSV 里有、C 里没有：' + brief(miss_in_c))
 
     # R6 手册 JSON：每个 loc 都必须在 CSV 里，样式与结构合法
     styles = {'header', 'title', 'section', 'body', 'caption', 'label', 'serif_title',
