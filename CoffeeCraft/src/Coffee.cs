@@ -58,6 +58,13 @@ namespace CoffeeCraft
                 }
                 return total;
             }
+
+            /// <summary>这一杯里某种液体的量（ul）；不在杯里就是 0。</summary>
+            internal int UnitsOf(string id)
+            {
+                int at = Ids.IndexOf(id);
+                return at < 0 ? 0 : Units[at];
+            }
         }
 
         /// <summary>造一件成品。成分全部继承自浆瓶 + 机器加的水（B§4.3）。</summary>
@@ -172,13 +179,16 @@ namespace CoffeeCraft
         }
 
         /// <summary>
-        /// `价值 = round(12 · 萃出浆量 · Q / 100)`（A§5）。
-        /// 12 = 96 cr/ml 咖啡因 × 12.5 % 产率，所以这条也等于「咖啡因价 × Q%」。
-        /// **按萃出量算，不按剂量**：水不够就只值萃出来那点（K-105）。
+        /// `价值 = round(c · Q / 100)`，`c = 植物质 × 12.666 + 咖啡因 × 5.39`（A§5、K-106）。
+        /// **植物质只认这次萃出来的**（`(1 − 0.125) × 萃出量`）——瓶里提前倒进去的植物质不算；
+        /// **咖啡因认杯里全部**（豆子带来的 + 提前掺的），按原版 60 % 纯度档折价。
         /// </summary>
-        internal static int PriceOf(float extractedMl, float quality)
+        internal static int PriceOf(float extractedMl, float caffeineMl, float quality)
         {
-            return (int)Math.Round(Balance.PricePerPulpMl * extractedMl * quality / 100f);
+            float plantMatterMl = (1f - Balance.ExtractCaffeineYield) * extractedMl;
+            float materials = Balance.PricePerPlantMatterMl * plantMatterMl
+                + Balance.PricePerCaffeineMl * caffeineMl;
+            return (int)Math.Round(materials * quality / 100f);
         }
 
         /// <summary>区域修正（B§4.4）：浅上层 +30 / 深下层 +30 / 焦 −50 / 其余 0。</summary>

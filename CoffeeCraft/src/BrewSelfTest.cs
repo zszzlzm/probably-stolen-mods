@@ -160,10 +160,11 @@ namespace CoffeeCraft
             float s1 = Coffee.GrindScore(0, 3, true);
             float s2 = Coffee.DoseScore(0, 18.5f, true);
             float s3 = Coffee.WaterScore(1.0f);
+            // 3.1502 = 一颗豆 4.4 ml 咖啡因 × (18.5 / 25.84)，标准杯咖啡因含量
             float q = Coffee.Quality(s1, s2, s3, Coffee.ConcentrationFactor(18.5f, 108.5f));
-            Check("case math", Math.Abs(q - 100f) < 0.5f && Coffee.PriceOf(18.5f, q) == 222,
+            Check("case math", Math.Abs(q - 100f) < 0.5f && Coffee.PriceOf(18.5f, 3.1502f, q) == 222,
                 "s1=" + Text.Decimal2(s1) + " s2=" + Text.Decimal2(s2) + " s3=" + Text.Decimal2(s3)
-                + " Q=" + Text.Decimal1(q) + " price=" + Coffee.PriceOf(18.5f, q) + " (expected 100 / 222)");
+                + " Q=" + Text.Decimal1(q) + " price=" + Coffee.PriceOf(18.5f, 3.1502f, q) + " (expected 100 / 222)");
 
             float un = Coffee.Quality(Coffee.GrindScore(0, 0, false),
                 Coffee.DoseScore(0, 0f, false), Coffee.WaterScore(0.984f),
@@ -201,8 +202,9 @@ namespace CoffeeCraft
             int quality = cup == null ? -1 : Tags.GetInt(cup, Tags.Quality);
             int roast = cup == null ? -1 : Tags.GetInt(cup, Tags.Roast);
             long value = cup == null ? -1 : cup.unitValue;
-            Check("case single", cups == 1 && quality == 100 && roast == 0 && value == 222,
-                "cups=" + cups + " Q=" + quality + " roast=" + roast + " value=" + value);
+            // 自检的瓶子是纯 cc_light（没有咖啡因），所以只有植物质那 205：0.875 × 18.5 × 12.666
+            Check("case single", cups == 1 && quality == 100 && roast == 0 && value == 205,
+                "cups=" + cups + " Q=" + quality + " roast=" + roast + " value=" + value + " (expected 205)");
 
             // 工具提示的「（未拥有）」只有当 IS_OWNED_TAG 在时才不出现（还原蕨 §3.1 同一个坑）。
             Check("case owned", cup != null && GeneralHelper.IsItemOwned(cup),

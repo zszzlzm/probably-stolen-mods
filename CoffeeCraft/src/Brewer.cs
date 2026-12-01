@@ -765,6 +765,7 @@ namespace CoffeeCraft
                     }
                 }
                 cupTotalUnits = moved;
+                float cupCaffeineMl = Liquids.Ml(cup.UnitsOf("caffeine"));
 
                 // 水：只扣 W ml 的 water 那一相，杂质留在瓶里。
                 cupWaterUnits = need;
@@ -789,7 +790,7 @@ namespace CoffeeCraft
                 float s3 = Coffee.WaterScore(purity);
                 float conc = Coffee.ConcentrationFactor(actualPulpMl, actualTotalMl);
                 cupQuality = Coffee.Quality(s1, s2, s3, conc);
-                cupPrice = Coffee.PriceOf(extracted, cupQuality);
+                cupPrice = Coffee.PriceOf(extracted, cupCaffeineMl, cupQuality);
                 cupRoast = roast;
 
                 message = null;
@@ -1139,13 +1140,19 @@ namespace CoffeeCraft
                     Text.Get("cc.panel.brewer.conc_value", Text.Decimal1(conc * 100f),
                         Text.Decimal2(factor)));
 
+                // 这一杯能带走的咖啡因：按比例舀出（§4.2.1），和成杯时同一个比。
+                int bottleTotal = Liquids.TotalAmount(pulp);
+                float cupCaffeineMl = bottleTotal <= 0
+                    ? 0f
+                    : Liquids.Ml(Liquids.AmountOf(pulp, "caffeine")) * draw / Liquids.Ml(bottleTotal);
+
                 float s1 = Coffee.GrindScore(roast, grind, grind > 0);
                 float s2 = Coffee.DoseScore(roast, extracted, grind > 0);
                 float s3 = Coffee.WaterScore(purity);
                 float q = Coffee.Quality(s1, s2, s3, factor);
                 estimateText.SetStatus(Text.Get("cc.panel.brewer.estimate"),
                     Text.Get("cc.panel.brewer.estimate_value", Text.Decimal1(q),
-                        Coffee.PriceOf(extracted, q)));
+                        Coffee.PriceOf(extracted, cupCaffeineMl, q)));
 
                 if (continuous && running)
                 {

@@ -145,11 +145,19 @@ namespace CoffeeCraft
         internal const float WeightWater = 30f;
 
         /// <summary>
-        /// 价格 = round(12 · 萃出浆量 · Q / 100)（A§5）。
-        /// 12 = 96 cr/ml 咖啡因 × 12.5 % 产率；18.5 ml 萃出 + Q 100 → 222。
-        /// 原 `22 + 2·Q` 已废弃（底价按杯白给，拆杯能复制底价）。
+        /// 价格 = round(c · Q / 100)，`c = 本次生成的植物质 × 12.666 + 杯里的咖啡因 × 5.39`（A§5、K-106）。
+        /// 一份 18.5 ml 萃出 = 16.19 植物质（205.0）+ 3.15 咖啡因（17.0）= 222。
         /// </summary>
-        internal const float PricePerPulpMl = 12f;
+        internal const float PricePerPlantMatterMl = 12.666f;
+
+        /// <summary>
+        /// 咖啡因单价 = 植物质单价 × **42.55 %**：原版 60 % 纯度档（`street_standard`，+0 %）
+        /// ÷ 99 % 档（`lab_pure`，+135 %）= 1 / 2.35（`ChemicalProductHelper.GradeProduct`）。
+        /// </summary>
+        internal const float PricePerCaffeineMl = 5.39f;
+
+        /// <summary>原版萃取产率：1 ml 浆 → 0.125 ml 咖啡因 + 0.875 ml 植物质（K-106）。</summary>
+        internal const float ExtractCaffeineYield = 0.125f;
 
         /// <summary>区域修正（0–1 的比例，用整数百分比写进 ItemFeature）。</summary>
         internal const int RegionUpPercent = 30;
