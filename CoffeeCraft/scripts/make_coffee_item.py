@@ -36,8 +36,10 @@ BEAN = [
     "......",
 ]
 # 奶白标签面是 x2..x14 / y5..y21（中心 8.5, 13.5），原版水滴在它正中、四面各留 4 px。
-# 豆子内容 5×5（矩阵第 1–5 行、第 0–4 列），所以左上角要落在 (6, 10)——中心才对得上 8.5/13.5。
-BEAN_AT = (6, 10)
+# 豆子内容 5×5（矩阵第 1–5 行、第 0–4 列），左上角落在 (6, 9)。
+# 比正中间再上提 1 px：原版水滴高 9 px、豆子只有 5 px，对齐中心时下沿留白显得空（2026-12-01 玩家定）。
+BEAN_AT = (6, 9)
+BEAN_TARGET_OFFSET = (0.0, -1.0)   # 相对标签面中心的**期望**偏移
 
 TONES = {
     # vanilla coffee_bean.png body palette, outline-free
@@ -93,8 +95,9 @@ def main():
     dcy = (by + bh / 2.0) - cy
     print("label centre (%.1f, %.1f) / bean %.1fx%.1f at (%d, %d) centre (%.1f, %.1f) offset (%+.1f, %+.1f)"
           % (cx, cy, bw, bh, bx, by, bx + bw / 2.0, by + bh / 2.0, dcx, dcy))
-    if abs(dcx) > 0.5 or abs(dcy) > 0.5:
-        print("  ^ 豆子不在标签正中")
+    want = BEAN_TARGET_OFFSET
+    if abs(dcx - want[0]) > 0.5 or abs(dcy - want[1]) > 0.5:
+        print("  ^ 豆子不在预期位置（应为标签中心 + (%.1f, %.1f)）" % want)
         return 1
     return 0
 
