@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -9,7 +9,7 @@ namespace CoffeeCraft
     ///
     /// 验的是能自动断言的几条：
     /// * **评分与价格**：浅烘 + 研磨 3 + 纯水 18.50 ml → Q 100 / 222（A§5）；
-    /// * **一杯的结算**：浆扣 18.50 ml、水扣 30.00 ml、出一件带 `CC_QUALITY` / `CC_ROAST` 的成品；
+    /// * **一杯的结算**：浆扣 18.50 ml、水扣 93.00 ml、出一件带 `CC_QUALITY` / `CC_ROAST` 的成品；
     /// * **连续萃取**：2 个模块解锁，开着不自停，做完一杯接下一杯；
     /// * **水太脏**：纯度低于 80 % 时 `Problem()` 非空（按钮锁死）。
     ///
@@ -160,14 +160,14 @@ namespace CoffeeCraft
             float s1 = Coffee.GrindScore(0, 3, true);
             float s2 = Coffee.DoseScore(0, 18.5f, true);
             float s3 = Coffee.WaterScore(1.0f);
-            float q = Coffee.Quality(s1, s2, s3, Coffee.ConcentrationFactor(18.5f, 71.1f));
-            Check("case math", Math.Abs(q - 100f) < 0.5f && Coffee.PriceOf(q) == 222,
+            float q = Coffee.Quality(s1, s2, s3, Coffee.ConcentrationFactor(18.5f, 108.5f));
+            Check("case math", Math.Abs(q - 100f) < 0.5f && Coffee.PriceOf(18.5f, q) == 222,
                 "s1=" + Text.Decimal2(s1) + " s2=" + Text.Decimal2(s2) + " s3=" + Text.Decimal2(s3)
-                + " Q=" + Text.Decimal1(q) + " price=" + Coffee.PriceOf(q) + " (expected 100 / 222)");
+                + " Q=" + Text.Decimal1(q) + " price=" + Coffee.PriceOf(18.5f, q) + " (expected 100 / 222)");
 
             float un = Coffee.Quality(Coffee.GrindScore(0, 0, false),
                 Coffee.DoseScore(0, 0f, false), Coffee.WaterScore(0.984f),
-                Coffee.ConcentrationFactor(18.5f, 71.1f));
+                Coffee.ConcentrationFactor(18.5f, 108.5f));
             Check("case unground", Math.Abs(un - 18f) < 1.2f,
                 "Q=" + Text.Decimal1(un) + " (expected about 18)");
             Next();
@@ -177,9 +177,9 @@ namespace CoffeeCraft
 
         private static void SingleStartCase()
         {
-            run.OnWaterChanged(30f);
+            run.SetWater(93);          // 93 = ceil(5 × 18.5)：把 18.5 ml 浆泡干净的最小水量
             run.SetDose(18.5f);
-            Ok("case single", "dose=18.50 ml water=30.00 ml");
+            Ok("case single", "dose=18.50 ml water=93.00 ml");
             run.Press();
             if (!run.IsRunning)
             {
@@ -210,9 +210,9 @@ namespace CoffeeCraft
 
             float leftPulp = Liquids.Ml(Liquids.PulpAmount(pulp));
             float leftWater = Liquids.Ml(Liquids.AmountOf(water, "water"));
-            Check("case single drain", Math.Abs(leftPulp - 21.5f) < 0.05f && Math.Abs(leftWater - 70f) < 0.05f,
+            Check("case single drain", Math.Abs(leftPulp - 21.5f) < 0.05f && Math.Abs(leftWater - 7f) < 0.05f,
                 "pulp=" + Text.Decimal1(leftPulp) + " ml (expected 21.5), water="
-                + Text.Decimal1(leftWater) + " ml (expected 70.0)");
+                + Text.Decimal1(leftWater) + " ml (expected 7.0)");
             Next();
         }
 
@@ -221,7 +221,8 @@ namespace CoffeeCraft
         private static void ContinuousStartCase()
         {
             WaterHelper.AddLiquid(pulp, Liquids.Light, Liquids.Ul(40f));
-            WaterHelper.AddLiquid(water, "water", Liquids.Ul(100f));
+            // 连续两杯要 2 × 93 = 186 ml 水，所以这次多补一些（瓶容量会把多余的夹掉）。
+            WaterHelper.AddLiquid(water, "water", Liquids.Ul(300f));
             run.ToggleContinuous();
             Ok("case continuous", "on=" + run.Continuous + " (module count=" + Modules.Count(machine) + ")");
             if (!run.Continuous)

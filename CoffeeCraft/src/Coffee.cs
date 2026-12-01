@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 
@@ -9,7 +9,7 @@ namespace CoffeeCraft
     ///
     /// 三件事分得很清楚：
     /// * **品质**在萃取那一刻算完，写进 `CC_QUALITY`，之后不再变（B§5.1）；
-    /// * **价格**同时刻算完写进 `unitValue`（`round(22 + 2Q)`，A§7.3）；
+    /// * **价格**同时刻算完写进 `unitValue`（`round(12 · 萃出浆量 · Q / 100)`，A§7.3）；
     /// * **区域修正**没法在萃取时定——那时还不知道谁会买。所以挂在原版
     ///   `GameItem.OnAddedToClientArea`：物品进顾客区的瞬间，顾客蓝图已经在了，
     ///   按 `clientFaction` 与 `CC_ROAST` 往 `ItemFeature`（Market 段）里写 ±30 / −50。
@@ -171,10 +171,14 @@ namespace CoffeeCraft
             return q > 100f ? 100f : q;
         }
 
-        /// <summary>`价值 = round(22 + 2·Q)`（A§5）。</summary>
-        internal static int PriceOf(float quality)
+        /// <summary>
+        /// `价值 = round(12 · 萃出浆量 · Q / 100)`（A§5）。
+        /// 12 = 96 cr/ml 咖啡因 × 12.5 % 产率，所以这条也等于「咖啡因价 × Q%」。
+        /// **按萃出量算，不按剂量**：水不够就只值萃出来那点（K-105）。
+        /// </summary>
+        internal static int PriceOf(float extractedMl, float quality)
         {
-            return (int)Math.Round(Balance.PriceBase + Balance.PricePerQuality * quality);
+            return (int)Math.Round(Balance.PricePerPulpMl * extractedMl * quality / 100f);
         }
 
         /// <summary>区域修正（B§4.4）：浅上层 +30 / 深下层 +30 / 焦 −50 / 其余 0。</summary>

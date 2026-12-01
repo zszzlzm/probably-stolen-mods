@@ -81,8 +81,8 @@ namespace CoffeeCraft
         /// <summary>瓶里至少要这么多浆才肯开工（B§4.2）。2026-12-01 起剂量自由，绝对下限只剩它。</summary>
         internal const float BrewMinPulpMl = 0.1f;
 
-        /// <summary>单杯浆量上限（= GrindMaxMl）。</summary>
-        internal const float BrewMaxPulpMl = 55f;
+        /// <summary>单杯浆量上限 = 水量上限 ÷ 5（A§4.3.1）。2026-12-01 水量改成 5 倍规则后从 55 收到 20。</summary>
+        internal const float BrewMaxPulpMl = 20f;
 
         /// <summary>剂量滑条步长（B§4.2）。</summary>
         internal const float DoseStepMl = 0.1f;
@@ -99,13 +99,18 @@ namespace CoffeeCraft
         /// <summary>一批上限（= 输出格 4×4 的物理上限）。</summary>
         internal const int BrewMaxCups = 8;
 
-        internal const int WaterMinMl = 20;
-        internal const int WaterMaxMl = 90;
-        internal const int WaterStepMl = 5;
-        internal const int WaterDefaultMl = 30;
+        /// <summary>水量四按钮的量程（2026-12-01 玩家定：80–100，步长 1，默认 90）。</summary>
+        internal const int WaterMinMl = 80;
+        internal const int WaterMaxMl = 100;
+        internal const int WaterStepMl = 1;
+        internal const int WaterDefaultMl = 90;
 
-        /// <summary>1 ml 浆要多少 ml 水才萃干净（B§4.3.1）。</summary>
-        internal const float WaterPerPulp = 1.62f;
+        /// <summary>
+        /// 1 ml 浆要多少 ml 水才萃干净（B§4.3.1）。
+        /// 2026-12-01 换成原版 `HandleCoffeeBeanExtractionWater` 的 5 倍水；
+        /// 原来的 1.62 是「30 ÷ 18.5」倒推出来的，不是原版数。
+        /// </summary>
+        internal const float WaterPerPulp = 5f;
 
         /// <summary>水太脏：低于它拒绝开工（B§5.5，0–1）。</summary>
         internal const float WaterPurityFloor = 0.80f;
@@ -113,8 +118,11 @@ namespace CoffeeCraft
         /// <summary>水质分的零点（B§5.5）。</summary>
         internal const float WaterPurityZero = 0.96f;
 
-        /// <summary>一杯的基准浓度（B§4.3.1）。</summary>
-        internal const float TargetConcentration = 0.26f;
+        /// <summary>
+        /// 一杯的基准浓度（B§4.3.1）：= 18.5 ml 浆 + 100 ml 水 那一杯的浓度。
+        /// 水改成 5 倍规则后必须从 0.26 降下来，否则标准杯的浓度系数只有 0.50（价掉一半）。改配方要重算。
+        /// </summary>
+        internal const float TargetConcentration = 0.1311f;
 
         /// <summary>浓度系数最低扣到多少。2026-12-01 起取消兜底（0.1 ml 剂量不再白拿底价）。</summary>
         internal const float ConcentrationFloor = 0f;
@@ -136,9 +144,12 @@ namespace CoffeeCraft
         internal const float WeightDose = 25f;
         internal const float WeightWater = 30f;
 
-        /// <summary>价格 = round(22 + 2·Q)。</summary>
-        internal const float PriceBase = 22f;
-        internal const float PricePerQuality = 2f;
+        /// <summary>
+        /// 价格 = round(12 · 萃出浆量 · Q / 100)（A§5）。
+        /// 12 = 96 cr/ml 咖啡因 × 12.5 % 产率；18.5 ml 萃出 + Q 100 → 222。
+        /// 原 `22 + 2·Q` 已废弃（底价按杯白给，拆杯能复制底价）。
+        /// </summary>
+        internal const float PricePerPulpMl = 12f;
 
         /// <summary>区域修正（0–1 的比例，用整数百分比写进 ItemFeature）。</summary>
         internal const int RegionUpPercent = 30;

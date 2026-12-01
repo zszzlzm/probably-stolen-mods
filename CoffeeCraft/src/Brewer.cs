@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -59,8 +59,8 @@ namespace CoffeeCraft
             MachineryText shareText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.share"), "0 %"));
             MachineryText drawText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.draw"), "0 ml"));
             MachineryText doseCaption = Lower(new MachineryText(Text.Get("cc.panel.brewer.dose")));
-            // 剂量用四个按钮（2026-12-01 玩家：滑条不好用，照磨豆机那样）：
-            // 步长 0.1，大小步一起给；滑条只留给水量。
+            // 剂量和水量都用四个按钮（2026-12-01 玩家：滑条不好用，照磨豆机那样）：
+            // 剂量步长 0.1、量程 0.1–20；水量步长 1、量程 80–100。
             MachineryButton minusBig = new MachineryButton("-0.5", null, 24);
             MachineryButton minusSmall = new MachineryButton("-0.1", null, 24);
             MachineryButton plusSmall = new MachineryButton("+0.1", null, 24);
@@ -71,7 +71,10 @@ namespace CoffeeCraft
             MachineryText cupText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.cup"), "0 ml"));
             MachineryText waterQuality = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.water"), "—"));
             MachineryText waterCaption = Lower(new MachineryText(Text.Get("cc.panel.brewer.water_amount")));
-            MachinerySlider waterSlider = new MachinerySlider(Balance.WaterDefaultMl);
+            MachineryButton waterMinusBig = new MachineryButton("-10", null, 24);
+            MachineryButton waterMinusSmall = new MachineryButton("-1", null, 24);
+            MachineryButton waterPlusSmall = new MachineryButton("+1", null, 24);
+            MachineryButton waterPlusBig = new MachineryButton("+10", null, 24);
             MachineryText waterValue = Lower(new MachineryText());
             MachineryText extractText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.extract"), "—"));
             MachineryText concText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.conc"), "—"));
@@ -93,6 +96,11 @@ namespace CoffeeCraft
             doseRow.gap = 3;
             doseRow.Validate();
 
+            MachineryStack waterButtons = MachineryStack.Horizontal(
+                waterMinusBig, waterMinusSmall, waterPlusSmall, waterPlusBig);
+            waterButtons.gap = 2;
+            waterButtons.Validate();
+
             MachineryStack continuousRow = MachineryStack.Horizontal(continuousButton, continuousLamp);
             continuousRow.gap = 4;
             continuousRow.Validate();
@@ -109,7 +117,7 @@ namespace CoffeeCraft
             recipeColumn.Validate();
 
             MachineryStack brewColumn = MachineryStack.Vertical(
-                waterQuality, waterCaption, waterSlider, waterValue,
+                waterQuality, waterCaption, waterButtons, waterValue,
                 extractText, concText, estimateText, batchText,
                 progressCaption, progress, brewButton, continuousRow, lineText);
             brewColumn.gap = 4;
@@ -142,7 +150,8 @@ namespace CoffeeCraft
 
             BrewRun run = new BrewRun(machine, bay, pulp, water, battery, output,
                 modulesText, pulpText, leftText, shareText, drawText,
-                minusBig, minusSmall, plusSmall, plusBig, doseValue, cupText, waterQuality, waterSlider, waterValue,
+                minusBig, minusSmall, plusSmall, plusBig, doseValue, cupText, waterQuality,
+                waterMinusBig, waterMinusSmall, waterPlusSmall, waterPlusBig, waterValue,
                 extractText, concText, estimateText, batchText,
                 progress, brewButton, continuousButton, continuousLamp, lineText);
             runs[machine] = run;
@@ -161,7 +170,10 @@ namespace CoffeeCraft
             minusSmall.SetCallback(() => run.NudgeDose(-0.1f));
             plusSmall.SetCallback(() => run.NudgeDose(0.1f));
             plusBig.SetCallback(() => run.NudgeDose(0.5f));
-            waterSlider.onChanged = value => run.OnWaterChanged(value);
+            waterMinusBig.SetCallback(() => run.NudgeWater(-10));
+            waterMinusSmall.SetCallback(() => run.NudgeWater(-1));
+            waterPlusSmall.SetCallback(() => run.NudgeWater(1));
+            waterPlusBig.SetCallback(() => run.NudgeWater(10));
             oneButton.SetCallback(() => run.SetDoseOne());
             allButton.SetCallback(() => run.SetDoseAll());
             brewButton.SetCallback(run.Press);
@@ -222,7 +234,10 @@ namespace CoffeeCraft
             private readonly MachineryText doseValue;
             private readonly MachineryText cupText;
             private readonly MachineryText waterQuality;
-            private readonly MachinerySlider waterSlider;
+            private readonly MachineryButton waterMinusBig;
+            private readonly MachineryButton waterMinusSmall;
+            private readonly MachineryButton waterPlusSmall;
+            private readonly MachineryButton waterPlusBig;
             private readonly MachineryText waterValue;
             private readonly MachineryText extractText;
             private readonly MachineryText concText;
@@ -279,7 +294,9 @@ namespace CoffeeCraft
                 MachineryButton minusBig, MachineryButton minusSmall,
                 MachineryButton plusSmall, MachineryButton plusBig,
                 MachineryText doseValue, MachineryText cupText, MachineryText waterQuality,
-                MachinerySlider waterSlider, MachineryText waterValue, MachineryText extractText,
+                MachineryButton waterMinusBig, MachineryButton waterMinusSmall,
+                MachineryButton waterPlusSmall, MachineryButton waterPlusBig,
+                MachineryText waterValue, MachineryText extractText,
                 MachineryText concText, MachineryText estimateText, MachineryText batchText,
                 MachineryProgressBar progress, MachineryButton brewButton,
                 MachineryButton continuousButton, IndicatorElement continuousLamp,
@@ -303,7 +320,10 @@ namespace CoffeeCraft
                 this.doseValue = doseValue;
                 this.cupText = cupText;
                 this.waterQuality = waterQuality;
-                this.waterSlider = waterSlider;
+                this.waterMinusBig = waterMinusBig;
+                this.waterMinusSmall = waterMinusSmall;
+                this.waterPlusSmall = waterPlusSmall;
+                this.waterPlusBig = waterPlusBig;
                 this.waterValue = waterValue;
                 this.extractText = extractText;
                 this.concText = concText;
@@ -425,14 +445,32 @@ namespace CoffeeCraft
                 Refresh();
             }
 
-            internal void OnWaterChanged(float value)
+            /// <summary>自检用：直接设一个绝对值（按钮只走 <see cref="NudgeWater"/>）。</summary>
+            internal void SetWater(int value)
+            {
+                if (running)
+                {
+                    return;
+                }
+                ApplyWater(value);
+                Refresh();
+            }
+
+            internal void NudgeWater(int delta)
             {
                 if (running || Modules.CountIn(bay) < Balance.BrewWaterModules)
                 {
                     Refresh();
                     return;
                 }
-                int next = Mathf.RoundToInt(value / Balance.WaterStepMl) * Balance.WaterStepMl;
+                ApplyWater(waterMl + delta);
+                Refresh();
+            }
+
+            private void ApplyWater(int value)
+            {
+                int step = Mathf.Max(1, Balance.WaterStepMl);
+                int next = Mathf.RoundToInt(value / (float)step) * step;
                 if (next < Balance.WaterMinMl)
                 {
                     next = Balance.WaterMinMl;
@@ -443,7 +481,6 @@ namespace CoffeeCraft
                 }
                 waterMl = next;
                 Tags.SetInt(machine, Tags.WaterSetting, waterMl);
-                Refresh();
             }
 
             internal void SetDoseOne()
@@ -752,7 +789,7 @@ namespace CoffeeCraft
                 float s3 = Coffee.WaterScore(purity);
                 float conc = Coffee.ConcentrationFactor(actualPulpMl, actualTotalMl);
                 cupQuality = Coffee.Quality(s1, s2, s3, conc);
-                cupPrice = Coffee.PriceOf(cupQuality);
+                cupPrice = Coffee.PriceOf(extracted, cupQuality);
                 cupRoast = roast;
 
                 message = null;
@@ -990,11 +1027,14 @@ namespace CoffeeCraft
                 doseValue.SetText(Text.Get("cc.panel.brewer.dose_value",
                     Text.Decimal2(doseMl), Text.Get("cc.panel.brewer.dose_hint")));
 
-                waterSlider.SetRange(Balance.WaterMinMl, Balance.WaterMaxMl, Balance.WaterStepMl);
-                waterSlider.SetValue(waterMl);
-                waterSlider.SetDisabled(running || !waterUnlocked);
+                // 水量也是四个按钮：到 80 / 100 把该方向两个灰掉（和剂量那排同一个约定）。
+                bool waterLocked = running || !waterUnlocked;
+                waterMinusBig.SetDisabled(waterLocked || waterMl <= Balance.WaterMinMl);
+                waterMinusSmall.SetDisabled(waterLocked || waterMl <= Balance.WaterMinMl);
+                waterPlusSmall.SetDisabled(waterLocked || waterMl >= Balance.WaterMaxMl);
+                waterPlusBig.SetDisabled(waterLocked || waterMl >= Balance.WaterMaxMl);
                 waterValue.SetText(Text.Get("cc.panel.brewer.water_value",
-                    waterMl, Mathf.RoundToInt(Balance.WaterPerPulp * doseMl)));
+                    waterMl, RecommendedWaterMl()));
 
                 continuousButton.SetDisabled(running || !continuousUnlocked);
                 continuousButton.SetDescription(continuousUnlocked
@@ -1104,7 +1144,8 @@ namespace CoffeeCraft
                 float s3 = Coffee.WaterScore(purity);
                 float q = Coffee.Quality(s1, s2, s3, factor);
                 estimateText.SetStatus(Text.Get("cc.panel.brewer.estimate"),
-                    Text.Get("cc.panel.brewer.estimate_value", Text.Decimal1(q), Coffee.PriceOf(q)));
+                    Text.Get("cc.panel.brewer.estimate_value", Text.Decimal1(q),
+                        Coffee.PriceOf(extracted, q)));
 
                 if (continuous && running)
                 {
@@ -1170,6 +1211,21 @@ namespace CoffeeCraft
             private int WaterNeed()
             {
                 return Liquids.Ul(waterMl);
+            }
+
+            /// <summary>把这一份浆泡干净要多少水：5 × 剂量，向上取整，再夹进量程（面板上的「推荐」）。</summary>
+            private int RecommendedWaterMl()
+            {
+                int need = Mathf.CeilToInt(Balance.WaterPerPulp * doseMl);
+                if (need < Balance.WaterMinMl)
+                {
+                    need = Balance.WaterMinMl;
+                }
+                if (need > Balance.WaterMaxMl)
+                {
+                    need = Balance.WaterMaxMl;
+                }
+                return need;
             }
 
             private int EstimatedCups()
