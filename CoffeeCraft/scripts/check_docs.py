@@ -27,6 +27,7 @@ DOCS = [
     ('L2', 'R', 'docs/implemented/SPEC_roaster.md'),
     ('L2', 'G', 'docs/implemented/SPEC_grinder.md'),
     ('L2', 'B', 'docs/implemented/SPEC_brewer.md'),
+    ('L2', 'PI', 'docs/implemented/PLAN_implemented.md'),
     ('L2', 'S', 'SPRITE_PIPELINE.md'),
     ('L3', 'A', 'APPENDIX_A_balance.md'),
     ('L3', 'C', 'APPENDIX_C_localization.md'),

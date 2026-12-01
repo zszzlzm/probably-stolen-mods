@@ -33,3 +33,6 @@
 ## 归档说明
 
 三台机器的规格都已从项目根移到 `docs/implemented/`（`SPEC_roaster.md`、`SPEC_grinder.md`、`SPEC_brewer.md`），根目录不再保留规格文件。计划书 [PLAN](PLAN.md) 与其它文档里的链接已同步改到新路径。
+
+2026-12-01 又做了一次**按内容**的归档：[PLAN](PLAN.md) 里已经落地的四节（§1 为什么改成液体、§3 物品与液体、§4 三台机器、§5 定价）正文搬进 [PI](docs/implemented/PLAN_implemented.md)，
+PLAN 只留一句摘要与指针。搬的是章节内容而**不是整份文件**——PLAN 仍然是 L1 的「是什么」入口，章节号也保持原样，所以别处对 `P§3`、`P§5` 的引用不受影响。

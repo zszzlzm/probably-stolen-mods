@@ -11,7 +11,7 @@
 |---|---|---|---|---|
 | L0 | 去哪找 | `README.md` | L0 | 第一次打开 |
 | L1 | 是什么 | `PLAN.md` | **P** | 想懂这模组在做什么 |
-| L2 | 怎么做 | `docs/implemented/SPEC_roaster.md` / `docs/implemented/SPEC_grinder.md` / `docs/implemented/SPEC_brewer.md` / `SPRITE_PIPELINE.md` | **R** / **G** / **B** / **S** | 动手实现、实现中查分支 |
+| L2 | 怎么做 | `docs/implemented/SPEC_roaster.md` / `docs/implemented/SPEC_grinder.md` / `docs/implemented/SPEC_brewer.md` / `docs/implemented/PLAN_implemented.md` / `SPRITE_PIPELINE.md` | **R** / **G** / **B** / **PI** / **S** | 动手实现、实现中查分支、查立项时怎么定的 |
 | L3 | 多少 / 为什么 | `APPENDIX_A_balance.md` / `APPENDIX_C_localization.md` / `APPENDIX_D_art_audio.md` / `APPENDIX_E_tech.md` / `APPENDIX_F_testing.md` / `DECISIONS.md` | **A** / **C** / **D** / **E** / **F** / **K** | 查数字、查文案、复现素材、查接口、验收、查理由 |
 
 还欠的是 B（交互与面板规格，现散在 R§7 / G§7 / B§7）、G（兼容矩阵，现散在 E§5）。
@@ -21,7 +21,8 @@
 | 我想知道 | 去哪 |
 |---|---|
 | 这模组让玩家干什么、一条链路走完是什么样 | P§0–§2 |
-| 有几台机器、各是什么、摆在哪 | P§4（概览）→ R§1 / G§1 / B§1 |
+| 有几台机器、各是什么、摆在哪 | P§4（概览）→ PI§4（原文）→ R§1 / G§1 / B§1 |
+| 立项时为什么这么定（液体路线、物品、三台机器、定价） | PI§1 / PI§3 / PI§4 / PI§5 |
 | 先做哪台机器、怎么算做完 | P§9 |
 | 哪些东西明确不做 | P§12 |
 | 烘焙那条时间轴、四档怎么切 | A§3 |

@@ -11,6 +11,12 @@
 4. 生成 IMPLEMENTED.md 索引（已存在则跳过，不覆盖手改）。
 
 幂等：重复运行不会重复移动，也不会重复加路径前缀。
+
+注意两件事：
+- 本脚本只搬**整份文件**（MOVES）。按**章节内容**归档是另一回事：2026-12-01 把 PLAN 的
+  §1/§3/§4/§5 正文手工搬进 docs/implemented/PLAN_implemented.md，PLAN 留标题+摘要+指针，
+  这是为了让 `P§N` 的旧引用不断，不能再把 PLAN 整个搬走。
+- 新加的 md 若要被守卫检查，得同时在 scripts/check_docs.py 的 DOCS 里登记代号。
 """
 from __future__ import annotations
 
