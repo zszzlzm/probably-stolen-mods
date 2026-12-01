@@ -9,11 +9,12 @@
   R4 每份文档有 banner，且层级/代号与登记一致
   R5 每份文档只有一个 H1
   R6 文档头部声明的数字账（`<!-- 数字账: scripts/xxx.py -->`）必须真的跑过、退出码 0
+  R7 结构卫生：`scripts/check_layout.py` 的七项检查（目录职责、根目录文档身份、命名）
 
 默认 WARN 也算失败；加 --lenient 只看 ERROR（清债时用）。
-R6 会调 dotnet 编译 tools/PriceTable，第一次约 20 s；加 --no-ledger 跳过。
+R6 会调 dotnet 编译 tools/PriceTable，第一次约 20 s；--no-ledger 跳过，--no-layout 跳过 R7。
 
-    python scripts\\check_docs.py [--lenient] [--no-ledger]
+    python scripts\\check_docs.py [--lenient] [--no-ledger] [--no-layout]
 """
 import io
 import os
@@ -27,21 +28,25 @@ REPORT = os.path.join(HERE, 'tmp', 'docs_report.txt')
 # (层, 代号, 文件名)
 DOCS = [
     ('L0', 'L0', 'README.md'),
+    ('L0', 'X', 'STRUCTURE.md'),
     ('L1', 'P', 'PLAN.md'),
+    ('L1', 'I', 'IMPLEMENTED.md'),
     ('L2', 'R', 'docs/implemented/SPEC_roaster.md'),
     ('L2', 'G', 'docs/implemented/SPEC_grinder.md'),
     ('L2', 'B', 'docs/implemented/SPEC_brewer.md'),
     ('L2', 'PI', 'docs/implemented/PLAN_implemented.md'),
     ('L2', 'S', 'SPRITE_PIPELINE.md'),
+    ('L2', 'M', 'MANUAL_ART_BRIEF.md'),
     ('L3', 'A', 'APPENDIX_A_balance.md'),
     ('L3', 'C', 'APPENDIX_C_localization.md'),
     ('L3', 'D', 'APPENDIX_D_art_audio.md'),
+    ('L3', 'E', 'APPENDIX_E_tech.md'),
     ('L3', 'F', 'APPENDIX_F_testing.md'),
     ('L3', 'K', 'DECISIONS.md'),
 ]
 
-# 还没写的附录：登记了但文件可以不存在
-PENDING = {'E': 'APPENDIX_E_tech.md', 'K': 'DECISIONS.md', 'F': 'APPENDIX_F_testing.md'}
+# 还没写的附录：登记了但文件可以不存在（现在全部已写，留空占位）
+PENDING = {}
 
 CODE2FILE = {code: name for _, code, name in DOCS}
 
@@ -217,6 +222,9 @@ def main():
     errors += errors2
     if '--no-ledger' not in sys.argv:
         errors += check_ledgers(docs)
+    if '--no-layout' not in sys.argv:
+        from check_layout import problems as layout_problems
+        errors += [(where, 1, 'R7', message) for where, message in layout_problems()]
 
     report = []
     for tag, items in (('ERROR', errors), ('WARN', warns)):
