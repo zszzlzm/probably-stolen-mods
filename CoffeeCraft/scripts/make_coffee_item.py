@@ -35,7 +35,9 @@ BEAN = [
     "dmmd..",   # bottom-right pixel dropped
     "......",
 ]
-BEAN_AT = (5, 9)   # clean cream in the label window is x3..x11, y8..y16
+# 奶白标签面是 x2..x14 / y5..y21（中心 8.5, 13.5），原版水滴在它正中、四面各留 4 px。
+# 豆子内容 5×5（矩阵第 1–5 行、第 0–4 列），所以左上角要落在 (6, 10)——中心才对得上 8.5/13.5。
+BEAN_AT = (6, 10)
 
 TONES = {
     # vanilla coffee_bean.png body palette, outline-free
@@ -75,6 +77,27 @@ def main():
           sum(1 for y in range(pouch.height) for x in range(pouch.width) if px[x, y][:3] in TEAL))
     print("cells:", pouch.width // 16, "x", pouch.height // 16)
 
+    # 自检：豆子必须落在奶白标签面的正中（原版水滴就在那儿，四面各留 4 px）
+    cream = [(x, y) for y in range(pouch.height) for x in range(pouch.width)
+             if px[x, y][:3] == CREAM[:3]]
+    xs = [p[0] for p in cream]
+    ys = [p[1] for p in cream]
+    cx, cy = (min(xs) + max(xs) + 1) / 2.0, (min(ys) + max(ys) + 1) / 2.0
+    cols = [i for row in BEAN for i, ch in enumerate(row) if ch != '.']
+    rows = [j for j, row in enumerate(BEAN) if any(ch != '.' for ch in row)]
+    bx = BEAN_AT[0] + min(cols)
+    by = BEAN_AT[1] + min(rows)
+    bw = max(cols) - min(cols) + 1
+    bh = max(rows) - min(rows) + 1
+    dcx = (bx + bw / 2.0) - cx
+    dcy = (by + bh / 2.0) - cy
+    print("label centre (%.1f, %.1f) / bean %.1fx%.1f at (%d, %d) centre (%.1f, %.1f) offset (%+.1f, %+.1f)"
+          % (cx, cy, bw, bh, bx, by, bx + bw / 2.0, by + bh / 2.0, dcx, dcy))
+    if abs(dcx) > 0.5 or abs(dcy) > 0.5:
+        print("  ^ 豆子不在标签正中")
+        return 1
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
