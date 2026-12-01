@@ -46,7 +46,7 @@ namespace CoffeeCraft
         /// <summary>每台机器预装多少电：烘焙 12/炉、研磨 8/次、萃取 10/杯，100 够头一天跑一轮。</summary>
         private const int PowerPerMachine = 100;
 
-        /// <summary>起手豆子：一颗 80 g 出 25.84 ml 糊（`SetCoffeeBeanComposition` 传的就是 80，A§1），六颗约五杯；同时每颗都能当种子。</summary>
+        /// <summary>起手豆子：一颗 80 g 出 25.84 ml 糊（`SetCoffeeBeanComposition` 传的就是 80，A§1），6 颗全做咖啡约 8 杯（A§6：一颗 1.40 件）；每颗同时都能当种子。</summary>
         private const int Beans = 6;
 
         /// <summary>起手饮用水：一杯 90 ml，两瓶够开张（瓶子本身也是咖啡机的水箱容器）。</summary>

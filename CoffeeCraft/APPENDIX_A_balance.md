@@ -15,7 +15,7 @@
 | 量 | 单位 | 依据 |
 |---|---|---|
 | 液体体积（游戏内部） | **0.001 ml**（整数） | `WaterHelper.AddBaseWater(t, 750 * 1000)` — 750 ml 存成 750000（`FoodItemDirectory.SetupWaterRationPour`） |
-| 液体体积（化学 API） | **浮点 ml** | `ChemicalHelper.SetChemContentML(item, "coffee_mush", 16.15f)` |
+| 液体体积（化学 API） | **浮点 ml** | `ChemicalHelper.SetChemContentML(item, "coffee_mush", 25.84f)`（值的换算见下表） |
 | 物品重量 | 克（浮点） | `SetCoffeeBeanComposition(item, weightGrams)` |
 | 价格 | `unitValue`（long，整数信用点） | `GameItem.unitValue` |
 | 电力 | 整数/次或/批 | `MachineryHelper.GetMachinePowerUsage` |
@@ -31,6 +31,19 @@
 | 研磨速度 5 ml 内容物/秒 | 每秒 `5000` |
 
 > 坑：两套体积 API 的单位不一样（一个 ×1000，一个是 ml 浮点）。实现时**只在一处转换**，别在业务代码里混着写。
+
+**一颗豆的组成**（`ChemicalCompositionHelper.SetCoffeeBeanComposition(item, 80f)`，函数内部按 `weight / 50` 缩放）：
+
+| 成分 | 每 50 g 基准 | 一颗 80 g 实际 |
+|---|---|---|
+| `coffee_mush` | 16.15 | **25.84 ml** |
+| `caffeine` | 2.75 | **4.40 ml** |
+| water | 2.00 | 3.20 |
+| fat | 5.00 | 8.00 |
+| protein | 5.00 | 8.00 |
+| `physical_contaminant` | 5.00 | 8.00 |
+
+> **16.15 是「每 50 g」的基准值**，把它当成一颗豆的总量会得到「一颗豆只出 16.15 ml 糊、六颗约五杯」这种错结论（2026-12-01 就出过这个错）。一颗豆是 80 g → 25.84 ml，六颗 ≈ 8 杯（§6：一豆 1.40 件）。
 
 ---
 
@@ -363,7 +376,7 @@ Q = (45·s1 + 25·s2 + 30·s3) · c                  0 – 100
 | 现金 | **−250** | 原版水培农夫 −150、枪匠 −450；我们给一条完整产线（4 台设备），取中间 |
 | 租金 | **+40** | 和水培农夫同档（原版基租 200 → 240） |
 | 预装电 | **100 / 台** | 烘焙 12/炉、研磨 8/次、萃取 10/杯；够头一天跑一轮 |
-| 生豆 | **6 颗** | 一颗 80 g 出 25.84 ml 糊（A§1），约五杯；**同时是种子**（`HydroponicDirectory` 里 `coffee_bean` 带 `SEED` 类型） |
+| 生豆 | **6 颗** | 一颗 80 g 出 25.84 ml 糊（A§1），6 颗全做咖啡 **≈ 8 杯**（A§6：一颗豆 1.40 件）；**同时每颗都能当种子**（`HydroponicDirectory` 里 `coffee_bean` 带 `SEED` 类型） |
 | 饮用水 | **2 瓶** | 一杯 90 ml |
 
 **发的东西**：烘焙机、研磨机、咖啡机、原版搅拌机、**原版水培机**（全部破旧 −75 %，各带 100 电；水培机的水槽直接灌好一大瓶水）+ 水培指南 + 一盒营养片（9 片）+ 咖啡工艺手册 + 6 颗生豆 + 2 瓶水。
