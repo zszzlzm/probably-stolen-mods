@@ -52,8 +52,12 @@ SRC = {
     "extract": "实际萃取.m4a",
 }
 
-LOOP_SECONDS = 2.50
+LOOP_SECONDS = 2.50            # brewer_run：普通萃取，一杯一整圈
 XFADE_SECONDS = 0.10
+# 连续萃取的循环音（2026-12-01 玩家定）：从「启动自检」里切一段干净的短泵声，一直循环。
+SELFTEST_LOOP_SECONDS = 1.00
+SELFTEST_LOOP_SEARCH = (3.50, 8.50)   # 自检泵声的稳态段（−39 dB 上下，±1 dB）
+SELFTEST_XFADE_SECONDS = 0.05
 LOOP_SEARCH = (1.50, 8.00)      # 只在湿萃取的稳态段里找
 LOOP_RMS_DBFS = -20.0
 
@@ -199,6 +203,15 @@ def main():
     loop = loop * gain
     print("  循环取自 %.2f s（抖动够稳，且回绕处最连续）" % (LOOP_SEARCH[0] + start / sr))
     write("brewer_run.wav", loop, sr)
+
+    # --- 连续萃取的 1 s 循环：启动自检的稳态泵声，切干净、折 0.05 s ---
+    st_region = st[int(SELFTEST_LOOP_SEARCH[0] * sr):int(SELFTEST_LOOP_SEARCH[1] * sr)]
+    k2 = pick_loop_window(st_region, sr, SELFTEST_LOOP_SECONDS, SELFTEST_XFADE_SECONDS)
+    seg2 = st_region[k2:k2 + int((SELFTEST_LOOP_SECONDS + SELFTEST_XFADE_SECONDS) * sr)]
+    cont = seam_crossfade(seg2, sr, SELFTEST_XFADE_SECONDS)
+    cont = cont * (10 ** (LOOP_RMS_DBFS / 20) / (np.sqrt((cont ** 2).mean()) + 1e-12))
+    print("  连续循环取自自检 %.2f s" % (SELFTEST_LOOP_SEARCH[0] + k2 / sr))
+    write("brewer_loop.wav", cont, sr)
 
     # --- 起转：干泵那条录的起转，跟循环同一个底噪，末尾对齐循环开头 ---
     key, t0, dur = START_SEG

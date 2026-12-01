@@ -18,7 +18,9 @@ namespace CoffeeCraft
         private const float VolumeEmpty = 0.65f;
 
         private const string StartKey = "brewer_start";
+        // 普通萃取：一杯一整圈；连续萃取：自检泵声的 1 s 短循环，一直转（K-101）。
         private const string LoopKey = "brewer_run";
+        private const string ContinuousKey = "brewer_loop";
         private const string EmptyKey = "brewer_empty";
         private const string DoneKey = "grinder_done";
 
@@ -26,6 +28,7 @@ namespace CoffeeCraft
         private AudioSource start;
         private AudioSource loop;
         private AudioSource burst;
+        private string loopKey;
 
         internal void Begin()
         {
@@ -36,23 +39,30 @@ namespace CoffeeCraft
             PlayOnce(start, StartKey, VolumeStart);
         }
 
-        internal void StartLoop()
+        internal void StartLoop(bool continuous)
         {
             if (loop == null)
             {
                 return;
             }
-            AudioClip clip = Clip(LoopKey);
+            string key = continuous ? ContinuousKey : LoopKey;
+            AudioClip clip = Clip(key);
             if (clip == null)
             {
                 return;
             }
-            loop.clip = clip;
-            loop.loop = true;
-            loop.volume = VolumeLoop;
-            loop.pitch = 1f;
-            if (!loop.isPlaying)
+            // 连续模式每杯都会再调一次：换了键就从头放，没换就别打断正在转的那一圈。
+            if (loopKey != key || !loop.isPlaying)
             {
+                bool changed = loopKey != key;
+                loopKey = key;
+                if (changed || loop.clip == null)
+                {
+                    loop.clip = clip;
+                }
+                loop.loop = true;
+                loop.volume = VolumeLoop;
+                loop.pitch = 1f;
                 loop.Play();
             }
         }

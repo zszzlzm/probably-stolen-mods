@@ -743,7 +743,11 @@ namespace CoffeeCraft
                 brewButton.SetText(continuous ? Text.Get("cc.panel.brewer.stop") : Text.Get("cc.panel.brewer.brew"));
                 Tick.Add(Step);
 
-                audio.Begin();
+                // 连续模式只在第一杯打起转音，之后泵声一直连着（K-101）。
+                if (!continuous || cupIndex == 1)
+                {
+                    audio.Begin();
+                }
                 SetLine(Text.Get("cc.status.brewer.remain", Text.Decimal2(Balance.BrewSeconds)), false);
                 CoffeeCraftMod.Log.Log("brew start: roast=" + roast + " grind=" + grind
                     + " dose=" + Text.Decimal2(d) + " ml water=" + Text.Decimal1(Liquids.Ml(need))
@@ -795,7 +799,7 @@ namespace CoffeeCraft
                 if (!loopStarted && elapsed >= Balance.BrewLoopDelaySeconds)
                 {
                     loopStarted = true;
-                    audio.StartLoop();
+                    audio.StartLoop(continuous);
                 }
                 progress.SetValue(elapsed / Balance.BrewSeconds);
                 nextRefresh -= dt;
@@ -840,7 +844,11 @@ namespace CoffeeCraft
                 if (continuous && !stopping && CanStartNext())
                 {
                     gapLeft = Balance.BrewGapSeconds;
-                    audio.Stop();
+                    // 连续模式不停：杯间那 0.6 s 泵声继续转，听感才是「一直萃取」。
+                    if (!continuous)
+                    {
+                        audio.Stop();
+                    }
                     progress.SetValue(0f);
                     SetLine(Text.Get("cc.status.brewer.cups", cupsMade), false);
                     Refresh();

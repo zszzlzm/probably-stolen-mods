@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""核对 mod/Sounds 里 16 个音效：格式、时长、峰值、RMS、循环接缝。
+"""核对 mod/Sounds 里 17 个音效：格式、时长、峰值、RMS、循环接缝。
 
 只读，不改任何文件；有一项不对就以非零退出。
 表里的期望值就是 APPENDIX_D_art_audio.md §5 那张表。
@@ -39,10 +39,11 @@ EXPECT = {
     "grinder_empty":  (1500, -14.0, -29.4),
     "brewer_start":   (300, -3.0, -21.6),
     "brewer_run":     (2500, -7.0, -20.0),
+    "brewer_loop":    (1000, -9.0, -20.0),
     "brewer_empty":   (2500, -14.0, -24.9),
 }
 
-LOOPS = ("roaster_run", "grinder_loop", "brewer_run")
+LOOPS = ("roaster_run", "grinder_loop", "brewer_run", "brewer_loop")
 
 
 def read(path):
@@ -103,15 +104,15 @@ def main():
 
     for key in sorted(set(EXPECT) - seen):
         errs.append("%s.wav 缺失" % key)
-    if len(seen) != 16:
-        errs.append("文件数 %d ≠ 16" % len(seen))
+    if len(seen) != 17:
+        errs.append("文件数 %d ≠ 17" % len(seen))
 
     print()
     if errs:
         for e in errs:
             print("FAIL", e)
         return 1
-    print("16/16 全部通过（%d 字节）" % sum(
+    print("17/17 全部通过（%d 字节）" % sum(
         os.path.getsize(os.path.join(SND, k + ".wav")) for k in EXPECT))
     return 0
 
