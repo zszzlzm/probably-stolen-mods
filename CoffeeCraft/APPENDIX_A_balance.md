@@ -305,8 +305,8 @@ Q = (45·s1 + 25·s2 + 30·s3) · 浓度系数          浓度系数 = clamp(浓
 | `BrewSeconds` | 2.50 | 每件耗时 |
 | `BrewMinPulpMl` | 0.10 | 瓶里至少要有这么多浆才肯开工（2026-12-01 起剂量自由，下限只剩这一条） |
 | `BrewMaxPulpMl` | 55.00 | 单杯浆量上限；= 研磨机的 `GrindMaxMl`，55 × 1.62 = 89.1 ml 水，落在 `WaterMaxMl` 里 |
-| `DoseStepMl` | 0.10 | 剂量滑条步长 |
-| `DoseFloorMl` | 0.10 | 剂量滑条下限（2026-12-01 玩家定：自由调整） |
+| `DoseStepMl` | 0.10 | 剂量按钮步长（`±0.1` 细调；`±0.5` 按钮一次走五格） |
+| `DoseFloorMl` | 0.10 | 剂量下限（2026-12-01 玩家定：自由调整） |
 | `BrewGapSeconds` | 0.60 | 连续萃取的杯间间隔（0.55 s 的叮刚好播完） |
 | `BrewMaxCups` | 8 | 一批上限 = 输出格 4×4 的物理上限 |
 | `WaterMinMl` / `WaterMaxMl` / `WaterStepMl` / `WaterDefaultMl` | 20 / 90 / 5 / 30 | 水量滑条（见 B§4.3.1） |

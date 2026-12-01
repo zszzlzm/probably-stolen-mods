@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -178,7 +178,7 @@ namespace CoffeeCraft
         private static void SingleStartCase()
         {
             run.OnWaterChanged(30f);
-            run.OnDoseChanged(18.5f);
+            run.SetDose(18.5f);
             Ok("case single", "dose=18.50 ml water=30.00 ml");
             run.Press();
             if (!run.IsRunning)

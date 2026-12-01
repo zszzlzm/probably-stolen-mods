@@ -59,7 +59,12 @@ namespace CoffeeCraft
             MachineryText shareText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.share"), "0 %"));
             MachineryText drawText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.draw"), "0 ml"));
             MachineryText doseCaption = Lower(new MachineryText(Text.Get("cc.panel.brewer.dose")));
-            MachinerySlider doseSlider = new MachinerySlider(Balance.UngroundDoseMl);
+            // 剂量用四个按钮（2026-12-01 玩家：滑条不好用，照磨豆机那样）：
+            // 步长 0.1，大小步一起给；滑条只留给水量。
+            MachineryButton minusBig = new MachineryButton("-0.5", null, 24);
+            MachineryButton minusSmall = new MachineryButton("-0.1", null, 24);
+            MachineryButton plusSmall = new MachineryButton("+0.1", null, 24);
+            MachineryButton plusBig = new MachineryButton("+0.5", null, 24);
             MachineryText doseValue = Lower(new MachineryText());
             MachineryButton oneButton = new MachineryButton(Text.Get("cc.panel.brewer.one"));
             MachineryButton allButton = new MachineryButton(Text.Get("cc.panel.brewer.all"));
@@ -80,6 +85,10 @@ namespace CoffeeCraft
                 .SetColor(IndicatorElement.IndicatorColor.Green);
             MachineryText lineText = Lower(new MachineryText());
 
+            MachineryStack doseButtons = MachineryStack.Horizontal(minusBig, minusSmall, plusSmall, plusBig);
+            doseButtons.gap = 2;
+            doseButtons.Validate();
+
             MachineryStack doseRow = MachineryStack.Horizontal(oneButton, allButton);
             doseRow.gap = 3;
             doseRow.Validate();
@@ -95,7 +104,7 @@ namespace CoffeeCraft
             MachineryStack recipeColumn = MachineryStack.Vertical(
                 modulesText,
                 pulpText, leftText, shareText, drawText, cupText,
-                doseCaption, doseSlider, doseValue, doseRow);
+                doseCaption, doseButtons, doseValue, doseRow);
             recipeColumn.gap = 4;
             recipeColumn.Validate();
 
@@ -133,7 +142,7 @@ namespace CoffeeCraft
 
             BrewRun run = new BrewRun(machine, bay, pulp, water, battery, output,
                 modulesText, pulpText, leftText, shareText, drawText,
-                doseSlider, doseValue, cupText, waterQuality, waterSlider, waterValue,
+                minusBig, minusSmall, plusSmall, plusBig, doseValue, cupText, waterQuality, waterSlider, waterValue,
                 extractText, concText, estimateText, batchText,
                 progress, brewButton, continuousButton, continuousLamp, lineText);
             runs[machine] = run;
@@ -148,7 +157,10 @@ namespace CoffeeCraft
             output.onSlotAddItemEndFunc += (item, inventory, slot) => run.Refresh();
             output.onSlotRemoveItemEndFunc += (item, inventory, slot) => run.Refresh();
 
-            doseSlider.onChanged = value => run.OnDoseChanged(value);
+            minusBig.SetCallback(() => run.NudgeDose(-0.5f));
+            minusSmall.SetCallback(() => run.NudgeDose(-0.1f));
+            plusSmall.SetCallback(() => run.NudgeDose(0.1f));
+            plusBig.SetCallback(() => run.NudgeDose(0.5f));
             waterSlider.onChanged = value => run.OnWaterChanged(value);
             oneButton.SetCallback(() => run.SetDoseOne());
             allButton.SetCallback(() => run.SetDoseAll());
@@ -203,7 +215,10 @@ namespace CoffeeCraft
             private readonly MachineryText leftText;
             private readonly MachineryText shareText;
             private readonly MachineryText drawText;
-            private readonly MachinerySlider doseSlider;
+            private readonly MachineryButton minusBig;
+            private readonly MachineryButton minusSmall;
+            private readonly MachineryButton plusSmall;
+            private readonly MachineryButton plusBig;
             private readonly MachineryText doseValue;
             private readonly MachineryText cupText;
             private readonly MachineryText waterQuality;
@@ -260,7 +275,9 @@ namespace CoffeeCraft
             internal BrewRun(GameItem machine, GameGridInventory bay, GameSlotInventory pulpSlot,
                 GameSlotInventory waterSlot, GameSlotInventory battery, GameGridInventory output,
                 MachineryText modulesText, MachineryText pulpText, MachineryText leftText,
-                MachineryText shareText, MachineryText drawText, MachinerySlider doseSlider,
+                MachineryText shareText, MachineryText drawText,
+                MachineryButton minusBig, MachineryButton minusSmall,
+                MachineryButton plusSmall, MachineryButton plusBig,
                 MachineryText doseValue, MachineryText cupText, MachineryText waterQuality,
                 MachinerySlider waterSlider, MachineryText waterValue, MachineryText extractText,
                 MachineryText concText, MachineryText estimateText, MachineryText batchText,
@@ -279,7 +296,10 @@ namespace CoffeeCraft
                 this.leftText = leftText;
                 this.shareText = shareText;
                 this.drawText = drawText;
-                this.doseSlider = doseSlider;
+                this.minusBig = minusBig;
+                this.minusSmall = minusSmall;
+                this.plusSmall = plusSmall;
+                this.plusBig = plusBig;
                 this.doseValue = doseValue;
                 this.cupText = cupText;
                 this.waterQuality = waterQuality;
@@ -384,13 +404,24 @@ namespace CoffeeCraft
                 }
             }
 
-            internal void OnDoseChanged(float value)
+            /// <summary>自检用：直接设一个绝对值（按钮只走 <see cref="NudgeDose"/>）。</summary>
+            internal void SetDose(float value)
             {
                 if (running)
                 {
                     return;
                 }
                 ApplyDose(value);
+                Refresh();
+            }
+
+            internal void NudgeDose(float delta)
+            {
+                if (running)
+                {
+                    return;
+                }
+                ApplyDose(doseMl + delta);
                 Refresh();
             }
 
@@ -950,9 +981,12 @@ namespace CoffeeCraft
                 {
                     dMax = dMin + Balance.DoseStepMl;
                 }
-                doseSlider.SetRange(dMin, dMax, Balance.DoseStepMl);
-                doseSlider.SetValue(doseMl);
-                doseSlider.SetDisabled(running || pulp == null);
+                // 到边界就把那个方向的两个按钮灰掉，玩家一眼知道还能不能加。
+                bool doseLocked = running || pulp == null;
+                minusBig.SetDisabled(doseLocked || doseMl <= dMin + 0.0001f);
+                minusSmall.SetDisabled(doseLocked || doseMl <= dMin + 0.0001f);
+                plusSmall.SetDisabled(doseLocked || doseMl >= dMax - 0.0001f);
+                plusBig.SetDisabled(doseLocked || doseMl >= dMax - 0.0001f);
                 doseValue.SetText(Text.Get("cc.panel.brewer.dose_value",
                     Text.Decimal2(doseMl), Text.Get("cc.panel.brewer.dose_hint")));
 
