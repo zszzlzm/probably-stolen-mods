@@ -154,7 +154,7 @@ cc.probe.flavor,"一块拆掉外壳的电路板，只用来确认这套机器结
 cc.probe.name,"技术验证机"
 cc.probe.selftest,"自检：技术验证机"
 cc.roaster.selftest,"自检：烘焙机"
-cc.scenario.barista.desc,"你在咖啡馆打过工，带走了整套旧设备：烘焙、研磨、萃取，还有一台水培架和一批生豆。豆子能种，也能直接下锅。"
+cc.scenario.barista.desc,"在跟随导师训练期间，你对咖啡展现出了浓厚的兴趣。你学会了如何烘焙、研磨、萃取。凭借你的专业技能，你能为下层区提供咖啡，从中稳定赚钱。"
 cc.scenario.barista.gear1,"咖啡烘焙机、研磨机、咖啡机，外加原版搅拌机（旧货，各带 100 电）"
 cc.scenario.barista.gear2,"水培机（水槽已灌水）、水培指南、一盒营养片"
 cc.scenario.barista.gear3,"咖啡工艺手册、6 颗生豆、2 瓶饮用水"

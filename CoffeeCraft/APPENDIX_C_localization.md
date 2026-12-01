@@ -521,7 +521,7 @@
 | 键 | zh | en |
 |---|---|---|
 | `cc.scenario.barista.name` | 咖啡师 | Barista |
-| `cc.scenario.barista.desc` | 你在咖啡馆打过工，带走了整套旧设备：烘焙、研磨、萃取，还有一台水培架和一批生豆。豆子能种，也能直接下锅。 | You worked at a café and left with the old gear: roaster, grinder, brewer, plus a hydroponic rack and a batch of green beans. Grow them, or roast what you have. |
+| `cc.scenario.barista.desc` | 在跟随导师训练期间，你对咖啡展现出了浓厚的兴趣。你学会了如何烘焙、研磨、萃取。凭借你的专业技能，你能为下层区提供咖啡，从中稳定赚钱。 | During your training with The Mentor, coffee caught your interest. You learned to roast, grind and brew it — skills that let you supply the Lower Levels and earn a steady income. |
 | `cc.scenario.barista.gear1` | 咖啡烘焙机、研磨机、咖啡机，外加原版搅拌机（旧货，各带 100 电） | Coffee roaster, grinder and brewer, plus the vanilla blender (second-hand, 100 power each) |
 | `cc.scenario.barista.gear2` | 水培机（水槽已灌水）、水培指南、一盒营养片 | Hydroponic system (water tank filled), hydroponics guide, a box of nutrient tablets |
 | `cc.scenario.barista.gear3` | 咖啡工艺手册、6 颗生豆、2 瓶饮用水 | Coffee Craft manual, 6 green beans, 2 bottles of drinking water |
