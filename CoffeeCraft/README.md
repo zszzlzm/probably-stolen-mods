@@ -63,7 +63,7 @@
 
 | 脚本 | 管什么 |
 |---|---|
-| `python scripts\check_docs.py` | 文档分层：数字越界、行号引用、§引用断链、banner |
+| `python scripts\check_docs.py` | 文档分层：行号引用、§引用断链、banner、**数字账**（会自动跑 `scripts/verify_*.py`） |
 | `python scripts\check_strings.py` | 文案：CSV 键集 / 占位符 / 长度、手册 JSON 的 `loc`、CSV 与附录 C 对齐 |
 
 ## 3. 引用语法
@@ -79,12 +79,14 @@
 
 ## 4. 守卫
 
-`scripts/check_docs.py` 守五条：
+`scripts/check_docs.py` 守四条 + 一道账本闸：
 
-1. 数值只出现在权威文件（A / D；K 是历史台账，豁免——它记的是当时的数）
-2. 行号引用只在 L3
-3. 每个 `X§N` / `K-N` 必须真的存在
-4. 每份文件都有 banner（层级 + 代号 + 权威范围）
-5. 每份文件只有一个 H1
+1. 行号引用只在 L3（A / D / E）
+2. 每个 `X§N` / `K-N` 必须真的存在
+3. 每份文件都有 banner（层级 + 代号 + 权威范围）
+4. 每份文件只有一个 H1
+5. 文件头部声明的**数字账**必须真的跑通（`<!-- 数字账: scripts/<账本> -->`，退出码 0 才算过；第一次会编译 `tools/PriceTable`，约 20 s，`--no-ledger` 可跳过）
 
-现在跑出来是 `docs=11 errors=0 warns=0`；**默认就把 warn 当失败**，`--lenient` 才只看 error。
+> 原来那条「数值只出现在权威文件」已于 2026-12-01 删掉：它实现成 15 个手写字面量，既拦不住新数字，名单自己也在过期。现在数字由账本从**代码**复算后逐条对账——A / B / F 声明 `verify_prices.py`（100 条），C 声明 `verify_strings_sync.py`（C§3 全文 ↔ CSV、`MANUAL_TEXT.md` ↔ 生成器）。
+
+跑出来是 `docs=12 errors=0 warns=0`；**默认就把 warn 当失败**，`--lenient` 才只看 error。

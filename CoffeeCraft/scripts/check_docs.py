@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """文档守卫：渐进式披露的机器执行部分。
 
-六条规则：
-  R1 数值只出现在权威文件（A / D）——别处只能写符号或指针
+规则（编号是历史编号，R1 已删）：
+  ~~R1 数值只出现在权威文件~~ —— 2026-12-01 删：15 个手写字面量既拦不住新数、又全是旧值，
+       改由数字账管（`<!-- 数字账: scripts/verify_prices.py -->`，见 R6）
   R2 代码行号（`Foo.cs:123`）只允许 A / D / E
   R3 每个 `X§N` / `K-N` 必须真的存在
   R4 每份文档有 banner，且层级/代号与登记一致
@@ -48,26 +49,6 @@ BANNER = re.compile(r'<!--\s*doc:\s*level=(L\d)\s+code=(\w+)\s+authority="([^"]*
 HEADING = re.compile(r'^#{2,3}\s+(\d+(?:\.\d+)*)\.?\s')
 H1 = re.compile(r'^#\s')
 
-# R1：数值 -> 唯一权威代号
-NUM_RULES = [
-    ('2.50', 'A', r'(?<![\d.])2\.50(?![\d])'),
-    ('40 秒', 'A', r'(?<![\d.])40\s*(?:s\b|秒)'),
-    ('18.5 ml', 'A', r'(?<![\d.\-−])18\.5\s*ml'),
-    ('1.62', 'A', r'(?<![\d.])1\.62(?![\d])'),
-    ('8.00 ml', 'A', r'(?<![\d.])8\.00\s*ml'),
-    ('55.00', 'A', r'(?<![\d.])55\.00(?![\d])'),
-    ('8.20', 'A', r'(?<![\d.])8\.20(?![\d])'),
-    ('22', 'A', r'(?<![\d.])22(?![\d.])'),
-    ('198', 'A', r'(?<![\d.])198(?![\d.])'),
-    ('45 %', 'A', r'(?<![\d.\u2013\-])45\s*%'),
-    ('1200', 'A', r'(?<![\d.])1200(?![\d.])'),
-    ('900', 'A', r'(?<![\d.])900(?![\d.])'),
-    ('1.40', 'A', r'(?<![\d.])1\.40(?![\d.])'),
-    ('16 px', 'D', r'(?<![\d.])16\s*px'),
-    ('hex 色值', 'AD', r'#[0-9A-Fa-f]{6}(?![0-9A-Fa-f])'),
-]
-NUM_RULES = [(label, owner, re.compile(pat)) for label, owner, pat in NUM_RULES]
-
 CODEFILE_RE = re.compile(r'[\w.]+\.cs:\d+')
 SREF_RE = re.compile(r'([A-Z]{1,2})§(\d+(?:\.\d+)*)')
 BARE_SREF_RE = re.compile(r'(?<![A-Z–\-/])§(\d+(?:\.\d+)*)')
@@ -106,7 +87,7 @@ def load_all(errors):
 
 
 def in_fence_flags(lines):
-    """标出每一行是否在 ``` 代码块里（R1 跳过代码块，那里是命令/样例）。"""
+    """标出每一行是否在 ``` 代码块里（代码块里是命令/样例，不查行号与 §引用）。"""
     flags = []
     fence = False
     for line in lines:
@@ -119,7 +100,7 @@ def in_fence_flags(lines):
 
 
 def example_spans(d, docs, errors):
-    """返回 [(from_line, to_line)]：标了 example-of 的行区间（R1 放行）。"""
+    """返回 [(from_line, to_line)]：标了 example-of 的行区间；顺手校验它指向的节存在（R3）。"""
     spans = []
     lines = d.lines
     for i, line in enumerate(lines):
@@ -142,7 +123,7 @@ def check(docs, allow_pending):
     errors, warns = [], []
     for code, d in docs.items():
         fence = in_fence_flags(d.lines)
-        spans = example_spans(d, docs, errors)
+        example_spans(d, docs, errors)  # 只为了让 example-of 指向不存在的节报 R3
         # R4 banner
         first = d.lines[0] if d.lines else ''
         m = BANNER.match(first)
@@ -159,16 +140,6 @@ def check(docs, allow_pending):
         for i, line in enumerate(d.lines, 1):
             if fence[i - 1]:
                 continue
-            # K 是历史台账：数字是当时的记录，现值以 A 为准，不做 R1 检查
-            skip_r1 = d.code == 'K' or any(a <= i <= b for a, b in spans)
-            # R1
-            if not skip_r1:
-                for label, owner, pat in NUM_RULES:
-                    if d.code in owner:
-                        continue
-                    if pat.search(line):
-                        warns.append((d.name, i, 'R1', '「%s」是 %s 的权威内容，这里只该写符号或指针'
-                                      % (label, ' / '.join(owner))))
             # R2
             if d.code not in LINE_CITE_OK:
                 for m2 in CODEFILE_RE.finditer(line):

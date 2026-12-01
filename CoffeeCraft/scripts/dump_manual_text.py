@@ -4,7 +4,7 @@
 数据全部现读：`mod/Books/cc_manual.json` 决定页序与坐标，`mod/Localization/*.csv`
 决定文字。所以这份文件不会和实际游戏里显示的内容脱节——改完文案重跑一次即可。
 
-    python scripts\\dump_manual_text.py
+    python scripts\\dump_manual_text.py [输出路径]
 
 正文是 `flow` 自动排版的（引擎里的 VerticalLayoutGroup），所以这里不再估行数、不再报「超框」——
 段高由 TMP 自己撑，只有段落数量与页序值得核对。
@@ -12,6 +12,7 @@
 import io
 import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOK = os.path.join(HERE, 'mod', 'Books', 'cc_manual.json')
@@ -43,6 +44,7 @@ def load_csv(path):
 
 
 def main():
+    out = sys.argv[1] if len(sys.argv) > 1 else OUT
     book = json.load(io.open(BOOK, encoding='utf-8-sig'))
     zh = load_csv(ZH)
     en = load_csv(EN)
@@ -88,9 +90,9 @@ def main():
                  u'所以这份文档不需要「超框」检查——真要挤，指的是页数与段数安排。')
     lines.append(u'')
 
-    io.open(OUT, 'w', encoding='utf-8', newline='\n').write(u'\n'.join(lines))
+    io.open(out, 'w', encoding='utf-8', newline='\n').write(u'\n'.join(lines))
     print('wrote %s (%d lines, %d pages, %d strings)'
-          % (OUT, len(lines), len(book['pages']), total))
+          % (out, len(lines), len(book['pages']), total))
 
 
 if __name__ == '__main__':
