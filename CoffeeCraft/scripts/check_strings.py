@@ -122,6 +122,26 @@ def main():
     if miss_in_c:
         errs.append('R4 CSV 里有、C 里没有：' + brief(miss_in_c))
 
+    # R7 附录 C 的条数表必须与 CSV 实际分布一致。
+    # 2026-12-01：那张表原来是手写的，行加起来 198、实际 214，差 16 条没人发现——
+    # 现在由 scripts/count_strings.py 生成，这里每次比对。
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import count_strings
+        block = count_strings.read_block(text)
+        if block is None:
+            warns.append('R7 附录 C 里没有条数表标记（%s … %s），跳过比对'
+                         % (count_strings.BEGIN, count_strings.END))
+        else:
+            want = count_strings.render(sorted(zh))
+            if count_strings.norm(block) != count_strings.norm(want):
+                errs.append('R7 附录 C 的条数表与 CSV 不一致'
+                            '（跑 `python scripts/count_strings.py --write`）')
+            else:
+                print('R7 条数表一致（%d 条）' % len(zh))
+    except Exception as exc:
+        errs.append('R7 条数表比对失败：%s: %s' % (exc.__class__.__name__, exc))
+
     # R6 手册 JSON：每个 loc 都必须在 CSV 里，样式与结构合法
     styles = {'header', 'title', 'section', 'body', 'caption', 'label', 'serif_title',
               'handwritten', 'page_number', 'stamp', 'button', 'meta_header', 'meta_body',

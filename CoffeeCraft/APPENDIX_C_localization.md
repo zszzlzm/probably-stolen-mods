@@ -62,19 +62,31 @@
 - 面板字段按机器分组：`cc.panel.roaster.<field>`；状态/错误按机器：`cc.status.roaster.<state>`。
 - 手册：`cc.manual.<page>.<n>`（`page` = `roast` / `score` / `chain` / `about`）。
 
+<!-- count:begin -->
 | 组 | 键形如 | 数量（本版） |
 |---|---|---|
-| 液体 | `cc.liquid.cc_light.name` | 四 |
-| 机器 | `cc.machine.cc_roaster.name` / `.subtitle` / `.short` / `.desc` / `.flavor` | 三 × 五 |
-| 物品 | `cc.item.cc_coffee.name` / `.desc` / `.flavor` | 二 × 三 |
-| 面板字段 | `cc.panel.brewer.dose` … | 五十八 |
-| 状态与错误 | `cc.status.brewer.no_bottle` … | 三十四 |
-| 手册 | `cc.manual.process.1` … | 四十一 |
-| 按钮说明 | `cc.tooltip.grinder.zero_dose` … | 九 |
-| 机器能力行 | `cc.tooltip.machine.power_roast` … | 五 |
-| 弹窗 | `cc.dialog.dirty_water.body` / `.ok` | 二 |
-| 上架（套装） | `cc.upgrade.kit.title` / `.subtitle` / `.desc` / `cc.upgrade.bought` | 三 + 一 |
-| 调试机 | `cc.probe.name` … `cc.roaster.selftest` | 二十 |
+| 液体 | `cc.liquid.cc_burnt.name` | 4 |
+| 机器 | `cc.machine.cc_brewer.desc` | 15 |
+| 物品与名称 | `cc.coffee.region` | 7 |
+| 手册 | `cc.manual.about.1` | 41 |
+| 弹窗 | `cc.dialog.dirty_water.body` | 2 |
+| 上架（套装） | `cc.upgrade.bought` | 4 |
+| 机器能力行 | `cc.tooltip.machine.brew_cap` | 5 |
+| 按钮说明 | `cc.tooltip.brewer.no_power` | 9 |
+| 面板·烘焙 | `cc.panel.roaster.bottle` | 13 |
+| 面板·研磨 | `cc.panel.grinder.conc` | 24 |
+| 面板·萃取 | `cc.panel.brewer.all` | 31 |
+| 调试机 | `cc.brewer.selftest` | 21 |
+| 面板·通用 | `cc.panel.module` | 3 |
+| 状态·烘焙 | `cc.status.roaster.already_burnt` | 6 |
+| 状态·研磨 | `cc.status.grinder.done` | 11 |
+| 状态·萃取 | `cc.status.brewer.batch` | 18 |
+| **合计** | | **214** |
+<!-- count:end -->
+
+> 这张表**由 `scripts/count_strings.py` 生成**，不要手改：`python scripts/count_strings.py --write` 重写，
+> `check_strings.py` 的 **R7** 每次都会比对（2026-12-01 之前它是手写的，加起来比实际少了 16 条，几个版本都没人发现）。
+> 分组规则写在该脚本的 `RULES` 里——**有序、互斥**，任何键没被规则覆盖会直接报错。
 
 ---
 
