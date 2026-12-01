@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 
@@ -119,7 +119,10 @@ namespace CoffeeCraft
             return Clamp01(1f - Math.Abs(grind - best) / Balance.GrindTolerance);
         }
 
-        /// <summary>`s2 = clamp(1 − |萃出 − d*| / 4, 0, 1)`；分子是**实际萃出**，不是滑条值。</summary>
+        /// <summary>
+        /// `s2 = 1 − |萃出 − d*| / 4`，**不夹下限**（K-104）：淡杯可以是负分，和水质分 s3 一致。
+        /// 夹了 0 的话，0.1 ml 与 14.5 ml 拿一样的分，拆杯就白赚。分子是**实际萃出**，不是滑条值。
+        /// </summary>
         internal static float DoseScore(int roast, float extractedMl, bool grounded)
         {
             if (!grounded || roast < 0 || roast > 2)
@@ -127,7 +130,7 @@ namespace CoffeeCraft
                 return 0f;
             }
             float best = Balance.OptimalDoseMlByRoast[roast];
-            return Clamp01(1f - Math.Abs(extractedMl - best) / Balance.DoseToleranceMl);
+            return 1f - Math.Abs(extractedMl - best) / Balance.DoseToleranceMl;
         }
 
         /// <summary>`s3`：96 % 是零点，80 % 是 −1（B§5.5）。入参 0–1。</summary>
