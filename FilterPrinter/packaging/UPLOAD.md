@@ -1,6 +1,7 @@
 # 工坊上传步骤（滤芯打印机）
 
-> **当前状态（2026-11-30 15:54）**：条目 id **3840097356**，`visibility 0`（公开）。**v1.2.0 已上传工坊**（滤芯分类改版，见 §8；包在 `dist/FilterPrinter-v1.2.0.zip`）。
+> **当前状态（2026-12-02 00:56）**：条目 id **3840097356**，`visibility 0`（公开）。**v1.2.1 已上传工坊**（贴图顶面提亮 + 「全部污染物」组合滤芯 + 耗电设置修复，见 §9–§11；包在 `dist/FilterPrinter-v1.2.1.zip`）。
+> 上传回执：`Committing update...Success.`（steamcmd，2026-12-02 00:56）。
 > v1.1.4 已上传（2026-11-27 15:00，英文文案按中文审阅稿重写；删掉 `printer.status.converter`
 > 与 `printer.status.hypertech` 各一条早先的重复条目）。
 > v1.1.1 修了两件事：老存档的机器显示成「？」（§5），以及贴图背景不透明导致的黑色边框（§6）。
@@ -186,3 +187,67 @@ CHANGENOTE="v1.2.0：滤芯分类改为 36 种五类；删「全部污染物」�
 ```
 
 **注意**：`manifest.xml` 的 `ModVersion` 已改成 1.2.0，`package.sh` 与 `build.sh` 都从它读版本；不要只改 `README.txt` 的标题。
+
+## 9. v1.2.1：贴图顶面提亮 + 左上角反光点（纯美术）
+
+**改了什么**（贴图 + 一处代码；本地化不变）：
+
+| 项 | 旧 | 新 |
+|---|---|---|
+| 顶面主色 | `#88948A`（136,148,138） | `#96A297`（150,162,151），**整片提亮，不做后亮前暗** |
+| 顶面左上角 | 无 | 1 px 白 `#ECF0E8` + 右/下各 1 px `#C4CBC2` + 斜下 1 px `#A8AEA5` |
+| 色数 | 12 | 15（原版单机 8–27，未越界） |
+| 人脉网络卡片图标 | 没传 `iconKey` → 兜底到原版 `BUY_REFERAL`（通用推荐图） | 传 `harness.filter-printer:fp_printer`，显示本模组的机器贴图 |
+
+**为什么改**：有一版判断说「顶面比其他像素都亮」。量下来不成立——顶面 136，全图最亮的是两条 44 px 的 168 分隔线，而顶面/正面的亮度比 1.41 和原版 `printer_off` 完全一致。真正的问题在别处：顶面是一块**没有层次的平板**，立体感全靠那两条亮线撑着；而那两条线压在顶面与正面的交界上，容易被看成「顶面的前缘」。
+
+试过照原版熔炉做「后亮前暗」的渐变：熔炉顶面是 40×7 的真平面，我们的顶面被 22×5 的装料井吃掉，渐变只能落在两条 11 px 窄边和 1 px 前沿上，3 倍图下看不出来，遂放弃（`refs/gen/gradient_variants_x12.png` 留了对比）。改成整片提亮 + 角上一个反光点。
+
+**顺带删的**：`top_face()` 里「顶面最靠后的一行更亮」（`g.put(x, 2, "w")`）是一行死代码——描边最后会用 `K` 覆盖第 2 行，从 1.1.2 起就没生效过。
+
+**验证**：重跑 `python scripts/make_machine_sprite.py`，与确认稿逐像素比对 **0 差异**；2030 实心像素、轮廓（透明度）未变、9 个格心仍全盖住，占格 3×3 不变。`dotnet build` 0 警告 0 错误。
+
+**图标尺寸的已知问题**：原版人脉图标是 **36×36**，我们的机器贴图是 48×48，槽位会把它按 0.75 双线性缩到 36（`refs/gen/icon36_sim.png` 有模拟对比），1 px 描边和反光点会发虚。要彻底干净得单独出一张 36×36 的图标；先上 48 看实机效果再决定。
+
+**发布时**：
+
+```bash
+CHANGENOTE="v1.2.1：滤芯打印机贴图顶面提亮，左上角加一个反光点。" bash scripts/package.sh
+```
+
+**注意**：这一版**有源码改动**（`FilterPrinterMod.cs` 加 `iconKey`），DLL 会变。不新增任何能力（`Capabilities` 仍为空），按官方说明不需要玩家重新确认，只是本机的哈希记录会更新。
+
+## 10. v1.2.1：新增「全部污染物」组合滤芯（37 种）
+
+**是什么**：污染物页第一格，一个跨 9 种污染物的组合目标，不是某一种液体。打印耗电 **360**（= 单体 × 3；单体可在设置里改，组合跟着变）、物品价值 360、耐久 900（与单体相同）。只拦 `microbe / heavy_metal / organic_waste / mineral / chemical_contaminant / physical_contaminant / microplastic / plant_matter / debris` 九种；**水、药物前体（蘑菇糊）、原料药、化学品都不拦**。
+
+**为什么价格是三倍**：打印只耗电、不耗材料，单体 120。如果组合芯也 120，那 9 张单体卡立刻作废（同价覆盖 9 种）。定 360 = 单体的 3 倍：比买 9 张（1080）便宜——玩家买的是「不用先知道液体里有什么」的保险；又比单体贵，保证「知道成分就买单体」仍然划算。**耐久不翻倍**：吞吐这个维度不白送，一张芯还是 900。
+
+**代码改动**：
+
+- `RetentionTargets.cs`：新增 `AllContaminantsId = "contaminants_all"`；`Blocks()` 对它改成查 `ContaminantIds`；`BuildCategories()` 把它插在污染物页首位（走 `AddCategory` 会被 `LiquidDict` 过滤掉，所以单独构造该页）；`CartridgeTargetIds` 首位加入，物品 id 为 `fp_cartridge_contaminants_all`。
+- Balance.cs：AllContaminantsCostMultiplier = 3、AllContaminantsValue = 360，以及 PrintCost(target, singleCost) / ValueOf(target) 两个取值口。**用倍数而不是写死 360**：单体耗电可在模组设置里改（print_power），写死会让组合芯和设置脱节（见 §11）。
+- `Cartridges.cs`：价值改由 `Balance.ValueOf(target)` 决定；组合芯用专门说明 `cartridge.desc.all_contaminants`（模板那句「只截留{0}」会被读成「拦一个叫全部污染物的东西」）。
+- FilterPrinterMachine.cs：打印耗电改由 Balance.PrintCost(ReadSelected(machine), FilterPrinterMod.PrintPowerCost) 决定（**第二个参数是设置里那个已夹取的单体耗电**）；RefreshStatus 多接一个 machine，**切页签时状态行会跟着刷新**（否则选了组合芯还显示 120）。
+- `zh.csv` / `en.csv`：新增 `target.all_contaminants`、`cartridge.desc.all_contaminants`。
+- `README.txt` / `workshop_description.txt`：36 → 37，补组合芯与 360 耗电。
+
+**验证**：`dotnet build` 0 警告 0 错误；注册 38 个物品 id（37 滤芯 + 1 机器）；污染物页 10 格（组合芯 + 9 单体），左右两列各 5。
+
+**待实机确认**：组合芯拦不拦得干净（水与原料必须原样通过）、切页签后状态行的耗电数字是否跟着变、360 这个价格在店里是否合适。
+
+**发布**：与 §9 同一批，仍走 1.2.1：
+
+```bash
+CHANGENOTE="v1.2.1：贴图顶面提亮 + 左上反光点；人脉图标改用本模组贴图；新增「全部污染物」组合滤芯（37 种）。" bash scripts/package.sh
+```
+
+## 11. v1.2.1 修订：打印耗电设置失效的修复
+
+**问题**：§10 的第一版把两处耗电都改成 Balance.PrintCost(target)，而它在 Balance 里读的是常量 PrintPowerCost = 120，**不读模组设置**。结果玩家把「打印耗电」改成 0（免费）或 50 时，界面显示和实际扣电都还是 120，组合芯固定 360。设置项等于被静默关掉了。
+
+**修法**：组合芯改成「单体 × 3」，单体由调用方传入 FilterPrinterMod.PrintPowerCost（已夹取 0–100000）。设置 0 → 组合 0；设置 50 → 组合 150；默认 120 → 360，和 §10 的定价一致。
+
+**验证**：dotnet build 0 警告 0 错误；packaging/README.txt 与 workshop_description.txt 里「可在模组设置里改，0 表示免费」重新成立。
+
+**发布**：与 §9/§10 同一批，仍走 1.2.1。

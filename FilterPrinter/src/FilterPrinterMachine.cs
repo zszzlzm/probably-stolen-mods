@@ -16,6 +16,9 @@ namespace FilterPrinterMod
             output.mayInventoryAddItemFunc = (GameItem item, GameInventory _) => item != null && Cartridges.IsCartridge(item);
 
             GameItem machine = null;
+            // 提前声明：打印耗电随选中的目标变（「全部污染物」是 3 倍），
+            // 所以切页签时要能刷新状态行——回调里得先拿到这个引用。
+            MachineryText status = null;
             List<MachineryRadioButton> allButtons = new List<MachineryRadioButton>();
             List<string> allIds = new List<string>();
             MachineryTabs tabs = new MachineryTabs();
@@ -54,11 +57,12 @@ namespace FilterPrinterMod
                     string liquidId = category.Liquids[index];
                     SetSelected(machine, liquidId);
                     ApplySelection(allButtons, allIds, liquidId);
+                    RefreshStatus(machine, status, battery);
                 };
             }
 
             MachineryButton print = new MachineryButton(Text.Get("printer.btn.print"));
-            MachineryText status = MachineryText.Status(Text.Get("printer.status.label"), "");
+            status = MachineryText.Status(Text.Get("printer.status.label"), "");
             MachineryStack control = MachineryStack.Vertical(tabs, status, print);
             control.gap = 8;
             control.Validate();
@@ -86,18 +90,18 @@ namespace FilterPrinterMod
             machine.EnableTag("IMPORTANT_TAG");
             machine.SetGameItemType("MACHINE");
             MachineHelper.SetupBatterySlot(battery, machine);
-            battery.onSlotAddItemFunc += (GameItem _, GameInventory _, SlotMarker _) => RefreshStatus(status, battery);
-            battery.onSlotRemoveItemFunc += (GameItem _, GameInventory _, SlotMarker _) => RefreshStatus(status, battery);
+            battery.onSlotAddItemFunc += (GameItem _, GameInventory _, SlotMarker _) => RefreshStatus(machine, status, battery);
+            battery.onSlotRemoveItemFunc += (GameItem _, GameInventory _, SlotMarker _) => RefreshStatus(machine, status, battery);
 
             print.SetCallback(() => TryPrint(machine, output, battery, status));
             machine.onLoaded = (GameItem loaded) =>
             {
                 RepointSprite(loaded);
                 ApplySelection(allButtons, allIds, ReadSelected(loaded));
-                RefreshStatus(status, battery);
+                RefreshStatus(machine, status, battery);
             };
             ApplySelection(allButtons, allIds, ReadSelected(machine));
-            RefreshStatus(status, battery);
+            RefreshStatus(machine, status, battery);
 
             machine.contentWindow.Validate();
             machine.Validate();
@@ -216,7 +220,7 @@ namespace FilterPrinterMod
             return CurrentConverterHelper.ToCredits(energy, CurrentConverterHelper.GetRate(converter));
         }
 
-        private static void RefreshStatus(MachineryText status, GameSlotInventory battery)
+        private static void RefreshStatus(GameItem machine, MachineryText status, GameSlotInventory battery)
         {
             if (status == null)
             {
@@ -224,7 +228,7 @@ namespace FilterPrinterMod
             }
             string label = Text.Get("printer.status.label");
             GameItem cell = battery != null ? battery.childItem : null;
-            int cost = FilterPrinterMod.PrintPowerCost;
+            int cost = Balance.PrintCost(machine == null ? null : ReadSelected(machine), FilterPrinterMod.PrintPowerCost);
             if (cell == null)
             {
                 status.SetStatus(label, Text.Get("printer.status.empty", cost));
@@ -383,7 +387,8 @@ namespace FilterPrinterMod
             {
                 return;
             }
-            int cost = FilterPrinterMod.PrintPowerCost;
+            string target = ReadSelected(machine);
+            int cost = Balance.PrintCost(target, FilterPrinterMod.PrintPowerCost);
             if (output.childItem != null)
             {
                 GameItem stuck = output.childItem;
@@ -404,7 +409,7 @@ namespace FilterPrinterMod
             {
                 FilterPrinterMod.LogInfo("Print refused: the battery slot is empty");
                 Warn("printer.msg.no_battery", cost);
-                RefreshStatus(status, slot);
+                RefreshStatus(machine, status, slot);
                 return;
             }
             object[] args;
@@ -413,10 +418,9 @@ namespace FilterPrinterMod
             {
                 FilterPrinterMod.LogInfo("Print refused (" + problem + ") cost=" + cost + ", cell='" + cell.identifier + "', energy=" + EnergyOf(cell) + ", cash=" + CashOf());
                 Warn(problem, args);
-                RefreshStatus(status, slot);
+                RefreshStatus(machine, status, slot);
                 return;
             }
-            string target = ReadSelected(machine);
             GameItem cartridge = DirectoryMaster.Item(Cartridges.ItemId(target));
             if (cartridge == null)
             {
@@ -443,7 +447,7 @@ namespace FilterPrinterMod
                 FilterPrinterMod.LogInfo("Draw failed after pre-check: cost=" + cost + ", cell='" + cell.identifier + "', energy=" + EnergyOf(cell) + ", cash=" + CashOf() + "; no cartridge made");
                 GraphUtils.TryDestroyAll(new List<GameItem> { cartridge }, 1);
                 Warn("printer.msg.no_power_generic", cost);
-                RefreshStatus(status, slot);
+                RefreshStatus(machine, status, slot);
                 return;
             }
             bool placed;
@@ -475,7 +479,7 @@ namespace FilterPrinterMod
                 Refund(cell, energyBefore, cashBefore);
                 GraphUtils.TryDestroyAll(new List<GameItem> { cartridge }, 1);
                 Warn("printer.msg.output_full");
-                RefreshStatus(status, slot);
+                RefreshStatus(machine, status, slot);
                 return;
             }
             int energyAfter = EnergyOf(cell);
@@ -495,7 +499,7 @@ namespace FilterPrinterMod
             catch
             {
             }
-            RefreshStatus(status, slot);
+            RefreshStatus(machine, status, slot);
             AudioManager.Instance.Play3("module_insert");
         }
 

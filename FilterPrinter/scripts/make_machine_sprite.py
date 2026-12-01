@@ -26,9 +26,17 @@ The hatch is deliberately rectangular, not a tapered trough: a tapered opening w
 side walls reads as a carry handle at 48 px (the vanilla furnace does have a handle, and
 copying that shape onto what is actually an opening was the mistake to avoid).
 
-Colours (12, vanilla machines use 9-12) are sampled from ``items_tool2``: navy
-``#292234``, body ``#5f6868``, cream ``#d5d2b8``, teal ``#275654``/``#45918b``, lamps
-``#3d823f``/``#9f526d``/``#d5a54a``.
+Colours (15 as of 1.2.1, vanilla machines use 8-27) are sampled from ``items_tool2``:
+navy ``#292234``, body ``#5f6868``, cream ``#d5d2b8``, teal ``#275654``/``#45918b``,
+lamps ``#3d823f``/``#9f526d``/``#d5a54a``.
+
+**Top face (1.2.1).** The top plane is one flat tone, lifted from ``L`` (#88948A) to
+``n`` (#96A297) so it reads lighter than the front at game size; there is deliberately
+**no back-bright/front-dark ramp** - the plane has no room for one (the hatch takes
+rows 5..9 of the 7-row top), so a ramp only showed as a dirty stripe. The white speck at
+the top-left corner is a single specular pixel plus three one-step falloffs (see
+``specular()``). Colours went 12 -> 15; the vanilla page uses 8-27 per machine, so no
+palette budget is being broken.
 
 The sprite is 48x48 and the cabinet covers all nine grid-cell centres, so the game
 samples 3x3 cells (``GameItem.SetSpriteAndShapeFromMod`` reads the centre pixel of each
@@ -46,8 +54,11 @@ PALETTE = {
     "d": (0x36, 0x3F, 0x4A),  # deep shade / screen glass
     "D": (0x3F, 0x4A, 0x52),  # body shadow
     "B": (0x5F, 0x68, 0x68),  # body grey
-    "L": (0x88, 0x94, 0x8A),  # lit face (top surface, left bevel)
+    "L": (0x88, 0x94, 0x8A),  # lit face (left bevel, screen rim)
+    "n": (0x96, 0xA2, 0x97),  # 顶面主色（1.2.1：比 L 亮一档，整片提亮，不做后亮前暗）
     "w": (0xA8, 0xAE, 0xA5),  # highlight
+    "W": (0xEC, 0xF0, 0xE8),  # 反光点（全图最亮，只占 1–4 px）
+    "f": (0xC4, 0xCB, 0xC2),  # 反光衰减
     "C": (0xD5, 0xD2, 0xB8),  # cream cartridge
     "T": (0x27, 0x56, 0x54),  # teal shadow
     "t": (0x45, 0x91, 0x8B),  # teal lit
@@ -149,11 +160,12 @@ def top_face(g):
     """顶面：一整块朝上的平面，里面开一个装料井（远壁受光、近壁背光、井底最暗）。"""
     for y in range(2, TOP_END + 1):
         for x in range(W):
-            if g.get(x, y) == "B":
-                g.put(x, y, "L")
-    for x in range(6, 42):                     # 顶面最靠后的一行更亮
-        if g.get(x, 2) == "L":
-            g.put(x, 2, "w")
+            # B = 顶面本体，L = shell 画在两侧的倒角列；两者都要提亮，否则顶面左右各留 1 px
+            # 没提亮的暗边（1.2.1 第一次重跑就是这样，和确认过的图差 8 个像素）。
+            if g.get(x, y) in ("B", "L"):
+                g.put(x, y, "n")               # 1.2.1：整片提亮到 n，不做"后亮前暗"的渐变
+    # 原来这里有一行「顶面最靠后的一行更亮」（row 2 写 w）——描边一画就整行被 K 盖掉，
+    # 从 1.1.2 起就没生效过，1.2.1 删掉，免得再被当成"顶面已经有亮边"。
     g.hline(4, 43, 3, "D")                     # 顶盖接缝
 
     # 井：井底最暗（K），远壁受光（D），近沿一条亮边 —— 这样读作"洞"，不是提手
@@ -173,6 +185,20 @@ def top_face(g):
         g.put(x0 + 4, CAPS_ROW, "d")                   # 圆盖右上角
         g.hline(x0, x0 + 4, CAPS_ROW + 1, "C")         # 筒身
         g.hline(x0, x0 + 4, CAPS_ROW + 2, "T")         # 与井底交界
+
+
+def specular(g):
+    """顶面左上角一个反光点（1.2.1，玩家定）：1 px 白 + 三面一档衰减。
+
+    为什么只放一个、只放左上：原版机器的光从左上方来（左倒角亮、右倒角暗），
+    右上再补一个就成了"两角对称"的花纹，不像反光。位置 (4,4) 已经是顶面能放到的
+    最角上——再往上一格（y=3）是顶盖接缝，再往左一列（x=3 邻着 x=2）就是描边。
+    白点必须带衰减：四邻全是同色平灰时，单个白像素会读成坏点而不是高光。
+    """
+    g.put(4, 4, "W")
+    g.put(5, 4, "f")
+    g.put(3, 5, "f")
+    g.put(4, 5, "w")
 
 
 def front_face(g):
@@ -260,6 +286,7 @@ def build():
     g = Grid(W, H, ".")
     shell(g)
     top_face(g)
+    specular(g)
     front_face(g)
     return g
 

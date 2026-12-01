@@ -34,7 +34,11 @@ namespace FilterPrinterMod
             item.SetSpriteAndShape("Items/items_amenities", "water_filter");
             string targetName = RetentionTargets.DisplayName(target);
             item.name = Text.Get("cartridge.name", targetName);
-            item.shortDescription = Text.Get("cartridge.desc", targetName);
+            // 「全部污染物」是组合目标，用专门的说明：模板那句「只截留{0}，其余直接通过」
+            // 读起来像「只拦一个名字叫『全部污染物』的东西」，玩家会误会它拦不拦水。
+            item.shortDescription = string.Equals(target, RetentionTargets.AllContaminantsId)
+                ? Text.Get("cartridge.desc.all_contaminants")
+                : Text.Get("cartridge.desc", targetName);
             item.flavorText = Text.Get("cartridge.flavor");
             item.SetGameItemType("HOUSEHOLD_GOOD");
             item.SetGameItemType("FILTER");
@@ -50,7 +54,7 @@ namespace FilterPrinterMod
                 state.Enable().SetString(target);
             });
             DurabilityHelper.InitItemWithDurabilityPricingMode2(item, Durability, 0);
-            item.SetValue(Value);
+            item.SetValue(Balance.ValueOf(target));
             AudioHelper.InitPlasticContainer(item);
             GeneralHelper.SetItemOwned(item);
             item.onLoaded = (GameItem loaded) =>

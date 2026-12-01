@@ -126,7 +126,11 @@ namespace FilterPrinterMod
                     Text.Get("upgrade.subtitle"),
                     () => Text.Get("upgrade.title"),
                     () => Text.Get("upgrade.desc"),
-                    GrantPrinter);
+                    GrantPrinter,
+                    // 卡片图标：不传的话 `WildNetworkUI.ResolveIcon` 会先按 id 找原版图集、
+                    // 找不到再退到 `BUY_REFERAL`（通用推荐图），和「滤芯打印机」这台机器对不上。
+                    // 模组精灵图的键是 `<modId>:<文件名>`（`CustomUIManager.GetSprite` 解析）。
+                    iconKey: ModId + ":fp_printer");
                 upgradeRegistered = true;
                 log.Log("Network upgrade registered");
             }

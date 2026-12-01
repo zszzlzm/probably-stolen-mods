@@ -5,9 +5,9 @@
 [h2]它做什么[/h2]
 一台可以放在店里的打印机。在机器面板上选择这枚滤芯要拦截的物质，按下打印，滤芯就从输出槽出来了。
 
-[h2]可选的截留物质（36 种）[/h2]
+[h2]可选的截留物质（37 种）[/h2]
 [list]
-[*]污染物：微生物、重金属、有机废物、矿物质、化学污染物、物理污染物、微塑料、植物质、不溶性碎屑
+[*]污染物：全部污染物（一次拦 9 种）、微生物、重金属、有机废物、矿物质、化学污染物、物理污染物、微塑料、植物质、不溶性碎屑
 [*]食品成分：蛋白质、脂肪/油脂、淀粉、糖、果酿萃取液、水
 [*]药物前体：梦帽菇糊、咖啡豆糊、梦魇帽菇糊
 [*]原料药：梦帽菇萃取液、梦魇帽菇萃取液、咖啡因、芬太、赛纳普斯、奥克莫吸、山奈德、避孕激素、牲畜类固醇血清、牲畜免疫血清
@@ -17,7 +17,7 @@
 
 [h2]数值[/h2]
 [list]
-[*]打印一次：120 电（模组设置里可改，0 表示免费）
+[*]打印一次：120 电，「全部污染物」360 电（模组设置里可改，0 表示免费；改成 N 则组合芯为 3N）
 [*]电源：普通电池 / 可充电池 / 电流转换器（转换器需先点亮；夜间不扣现金，扣电服务费）
 [*]滤芯耐久：900
 [/list]
@@ -40,6 +40,6 @@
 --- English ---
 
 [h1]Filter Cartridge Printer[/h1]
-Adds a printer that grows a filter cartridge for exactly the substance you choose: heavy metals, microplastics, microbes, drugs, nutrients, acids, bases and more — 36 cartridge types for 120 power each, 900 durability.
+Adds a printer that grows a filter cartridge for exactly the substance you choose: heavy metals, microplastics, microbes, drugs, nutrients, acids, bases and more — 37 cartridge types: 120 power each, or 360 for the all-contaminants cartridge that covers all nine at once, 900 durability.
 The machine has its own cabinet sprite (cartridge rack, funnel screen, output slot), so it never gets confused with the vanilla 3D printer even when both are in the same store.
 Print cost, power sources and the machine UI are all handled by the official mod API; no capabilities declared.
