@@ -116,8 +116,8 @@ namespace CoffeeCraft
         /// <summary>一杯的基准浓度（B§4.3.1）。</summary>
         internal const float TargetConcentration = 0.26f;
 
-        /// <summary>浓度系数最低扣到多少。</summary>
-        internal const float ConcentrationFloor = 0.50f;
+        /// <summary>浓度系数最低扣到多少。2026-12-01 起取消兜底（0.1 ml 剂量不再白拿底价）。</summary>
+        internal const float ConcentrationFloor = 0f;
 
         /// <summary>每杯耗电（开始即扣，不退）。</summary>
         internal const int PowerBrew = 10;
