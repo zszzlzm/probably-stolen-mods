@@ -1,8 +1,9 @@
 <!-- doc: level=L2 code=M3 authority="M3 咖啡机实现前的就绪项、缺口、步骤、风险、验收映射" -->
 # M3 咖啡机 · 实现准备清单
 
-> **状态：准备阶段，未写任何实现代码。** 规格见 [B](SPEC_brewer.md)，数值见 [A](APPENDIX_A_balance.md) §5 / §7.3。
-> 2026-11-30 核对 `src/`、`mod/` 资源、本地化 CSV、手册 JSON 后整理。
+> **状态：已归档（M3 已落地）。** 本文是 M3 开工前的**盘点记录**——哪些就绪、缺什么、按什么顺序做。
+> 当时的「缺」现在都已做完，现值看 [B](SPEC_brewer.md)、[A](../../APPENDIX_A_balance.md) §5 / §7.3、[IMPLEMENTED](../../IMPLEMENTED.md)。
+> 2026-11-30 核对 `src/`、`mod/` 资源、本地化 CSV、手册 JSON 后整理；2026-12-01 归入 `docs/implemented/`。
 
 ## 0. 一句话结论
 

@@ -145,12 +145,14 @@ ID / 类型 / 格数 / 价值见 A§2.1，贴图见 D§1。
 |---|---|---|
 | [A · 数值与公式](APPENDIX_A_balance.md) | 液体常量、机器参数、时间轴、研磨对照表、品质算例、经济闭环、可调旋钮、单位口径 | ✅ 已写 |
 | B · 交互与面板规格 | 三台机器的槽位/控件清单、按钮状态机、错误提示条件、刷新频率 | 待写（现散在 R/G/B §7） |
-| [C · 文案与本地化](APPENDIX_C_localization.md) | 4 种液体 + 3 台机器 + 2 物品 + 手册正文 + 全部状态提示（中/英） | ✅ 已写（草稿 v1） |
+| [C · 文案与本地化](APPENDIX_C_localization.md) | 4 种液体 + 3 台机器 + 2 物品 + 手册正文 + 全部状态提示（中/英） | ✅ 已写（v18，214 键；逐轮明细在 [归档](docs/archive/CHANGELOG_localization.md)） |
 | [D · 美术与音效](APPENDIX_D_art_audio.md) | 每张贴图的格数/像素/调色板、面板指示灯规格、15 个音效的剪辑参数 | ✅ 已写 |
 | [E · 技术实现](APPENDIX_E_tech.md) | 关键事实、液体注册骨架、API 清单、时间驱动、存档、兼容性、Harmony 清单 | ✅ 已写 |
-| [F · 测试与验收](APPENDIX_F_testing.md) | 游戏内验收清单（19 条）+ M0 冒烟八步 + 调试手段；分阶段用例与边界待补 | 🟡 一半 |
+| [F · 测试与验收](APPENDIX_F_testing.md) | 游戏内验收清单（21 条）+ M0 冒烟八步 + 调试手段；分阶段用例与边界待补 | 🟡 一半 |
 | G · 兼容矩阵 | 与 Space Coffee / Coffee Delight / ChemX / RealtimeFurnace / 原版机器 的逐条共存说明 | 待写（现散在 E§5） |
-| [K · 决策台账](DECISIONS.md) | 67 条决定的编号、内容、理由、替代方案（原三份 SPEC 的 §9/§10） | ✅ 已写 |
+| [K · 决策台账](DECISIONS.md) | 106 条决定的编号、内容、理由、替代方案（原三份 SPEC 的 §9/§10） | ✅ 已写 |
+
+另有三个**不进附录表**的归档位置：已实现的四节原文在 [PI](docs/implemented/PLAN_implemented.md)，M3 开工前的盘点在 [M3_PREP](docs/implemented/M3_PREP.md)，被取代的方案在 [docs/archive/](docs/archive/)。
 
 ---
 
