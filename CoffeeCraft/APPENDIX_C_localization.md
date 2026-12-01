@@ -334,14 +334,16 @@
 |---|---|---|
 | `cc.manual.grade.1` | 成品分级 | Cup Grades |
 | `cc.manual.grade.2` | Q 满分 100，越高越值钱；送到对的区还能多卖 30 %。 | Q runs 0–100; higher pays more, and the right Level adds 30%. |
-| `cc.manual.grade.3` | 精品级 · Q 95–100 · 212–222 cr | Exceptional · Q 95–100 · 212–222 cr |
-| `cc.manual.grade.4` | 上品级 · Q 85–94 · 192–210 cr | Premium · Q 85–94 · 192–210 cr |
-| `cc.manual.grade.5` | 良品级 · Q 75–84 · 172–190 cr | Good · Q 75–84 · 172–190 cr |
-| `cc.manual.grade.6` | 合格级 · Q 60–74 · 142–170 cr | Fair · Q 60–74 · 142–170 cr |
-| `cc.manual.grade.7` | 次品级 · Q 40–59 · 102–140 cr | Poor · Q 40–59 · 102–140 cr |
-| `cc.manual.grade.8` | 废品级 · Q 0–39 · 22–100 cr | Ruined · Q 0–39 · 22–100 cr |
+| `cc.manual.grade.3` | 精品级 · Q 95–100 · 211–222 cr | Exceptional · Q 95–100 · 211–222 cr |
+| `cc.manual.grade.4` | 上品级 · Q 85–94 · 189–209 cr | Premium · Q 85–94 · 189–209 cr |
+| `cc.manual.grade.5` | 良品级 · Q 75–84 · 166–186 cr | Good · Q 75–84 · 166–186 cr |
+| `cc.manual.grade.6` | 合格级 · Q 60–74 · 133–164 cr | Fair · Q 60–74 · 133–164 cr |
+| `cc.manual.grade.7` | 次品级 · Q 40–59 · 89–131 cr | Poor · Q 40–59 · 89–131 cr |
+| `cc.manual.grade.8` | 废品级 · Q 0–39 · 0–87 cr | Ruined · Q 0–39 · 0–87 cr |
 
-> 六档区间由 A§7.3 的价格公式推出，首尾相接、无空隙；改 `PriceBase` / `PricePerQuality` 时这张表要跟着重算。
+> 六档区间由 A§5 的价格公式推出，**按标准杯折算**（萃出 18.5 ml → `2.22 × Q`），首尾相接、无空隙。
+> 改 `PricePerPulpMl` 时这张表要跟着重算；**同样分数的杯，浆少的卖得少**（价格按萃出量算，K-105），
+> 所以这张表读作「标准杯的参考价」，不是「拿到 Q 就值这么多」。
 
 **第 8 页 · 区域**
 
