@@ -21,8 +21,7 @@ namespace CoffeeCraft
     {
         internal const string KitId = "harness.coffee_craft.kit";
 
-        /// <summary>整套 700 —— 三台原价合计 2800 的四分之一（旧货 −75 %）。</summary>
-        internal const int KitCost = 700;
+        // 价格在 `Balance.KitCost`（A§7.4 / K-86）：三台原价合计 2800 的四分之一。
 
         private const string ManualBookId = "cc_manual";
 
@@ -40,7 +39,7 @@ namespace CoffeeCraft
                 ModHelper.AddNetworkUpgrade(
                     CoffeeCraftMod.ModId,
                     KitId,
-                    KitCost,
+                    Balance.KitCost,
                     Text.Get("cc.upgrade.kit.subtitle"),
                     () => Text.Get("cc.upgrade.kit.title"),
                     () => Text.Get("cc.upgrade.kit.desc"),
@@ -48,7 +47,7 @@ namespace CoffeeCraft
                     iconKey: CoffeeCraftMod.ModId + ":cc_roaster",
                     alreadyBought: () => Text.Get("cc.upgrade.bought"));
                 registered = true;
-                CoffeeCraftMod.Log.Log("network upgrade registered: " + KitId + " (" + KitCost + " cr)");
+                CoffeeCraftMod.Log.Log("network upgrade registered: " + KitId + " (" + Balance.KitCost + " cr)");
             }
             catch (Exception e)
             {

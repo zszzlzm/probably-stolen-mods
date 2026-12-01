@@ -190,5 +190,27 @@ namespace CoffeeCraft
 
         /// <summary>模块仓的化学模块上限（4×4 仓 ÷ 2×2 一个 = 4，A§7.4）。</summary>
         internal const int ModuleSlots = 4;
+
+        /// <summary>
+        /// 网络升级「咖啡工艺套件」的价格（A§7.4、K-86）：三台原价 900 + 700 + 1200 = 2800 的四分之一，
+        /// 对应三台全打「破旧」特性。**只在这里写一次**，`Upgrade.cs` 引用它。
+        /// </summary>
+        internal const int KitCost = 700;
+
+        // ── A§7.5 起始专精「咖啡师」 ──────────────────────────────────
+        /// <summary>开局扣的现金（A§7.5）：原版水培农夫 −150、枪匠 −450，我们取中间。</summary>
+        internal const int ScenarioCashPenalty = 250;
+
+        /// <summary>开局周租上浮（A§7.5）：和水培农夫同档（原版基租 200 → 240）。</summary>
+        internal const int ScenarioRentPenalty = 40;
+
+        /// <summary>每台机器预装电量（A§7.5）：烘焙 12/炉、研磨 8/次、萃取 10/杯，够头一天跑一轮。</summary>
+        internal const int ScenarioPowerPerMachine = 100;
+
+        /// <summary>起手生豆颗数（A§7.5）：一颗 80 g 出 25.84 ml 糊，约 8 杯；同时每颗都能当种子。</summary>
+        internal const int ScenarioBeans = 6;
+
+        /// <summary>起手饮用水瓶数（A§7.5）：一杯 90 ml，两瓶够开张。</summary>
+        internal const int ScenarioWaters = 2;
     }
 }

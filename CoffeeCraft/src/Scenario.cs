@@ -36,21 +36,10 @@ namespace CoffeeCraft
         /// <summary>原版水培指南。</summary>
         private const string HydroponicGuideId = "hydroponic_guide";
 
-        // ── 起手数值（A§7.5）──────────────────────────────────────────
-        /// <summary>起步少拿的现金：水培农场主 −150、枪械匠 −450，我们取中间（整条产线四件设备）。</summary>
-        private const int CashPenalty = 250;
-
-        /// <summary>每周租金上浮：和水培农场主 / 养鱼场主同一档（原版基租 200）。</summary>
-        private const int RentPenalty = 40;
-
-        /// <summary>每台机器预装多少电：烘焙 12/炉、研磨 8/次、萃取 10/杯，100 够头一天跑一轮。</summary>
-        private const int PowerPerMachine = 100;
-
-        /// <summary>起手豆子：一颗 80 g 出 25.84 ml 糊（`SetCoffeeBeanComposition` 传的就是 80，A§1），6 颗全做咖啡约 8 杯（A§6：一颗 1.40 件）；每颗同时都能当种子。</summary>
-        private const int Beans = 6;
-
-        /// <summary>起手饮用水：一杯 90 ml，两瓶够开张（瓶子本身也是咖啡机的水箱容器）。</summary>
-        private const int WaterBottles = 2;
+        // ── 起手数值 ──────────────────────────────────────────────────
+        // 全部来自 `Balance`（A§7.5 是唯一权威，Balance 是唯一常量表）：
+        // `ScenarioCashPenalty` / `ScenarioRentPenalty` / `ScenarioPowerPerMachine` /
+        // `ScenarioBeans` / `ScenarioWaters`。别在这里写裸数字。
 
         private static bool registered;
 
@@ -117,8 +106,8 @@ namespace CoffeeCraft
                 return;
             }
 
-            store.playerCash -= CashPenalty;
-            store.startingRent += RentPenalty;
+            store.playerCash -= Balance.ScenarioCashPenalty;
+            store.startingRent += Balance.ScenarioRentPenalty;
             store.rentValue = store.startingRent;
 
             // 三台机器 + 原版搅拌机 + 原版水培机：全是旧货，和三台上架同一套「破旧」说法（K-86）。
@@ -131,8 +120,8 @@ namespace CoffeeCraft
             GiveNutrients();
 
             GiveBook();
-            GiveStock("coffee_bean", Beans);
-            GiveStock("bottled_water", WaterBottles);
+            GiveStock("coffee_bean", Balance.ScenarioBeans);
+            GiveStock("bottled_water", Balance.ScenarioWaters);
 
             CoffeeCraftMod.Log.Log("scenario '" + Id + "' started: cash " + store.playerCash
                 + ", rent " + store.rentValue);
@@ -156,7 +145,7 @@ namespace CoffeeCraft
             ItemFeatureHelper.SetShabby(hydro);
             ModHelper.SetItemOwnerShip(hydro, true);
 
-            GameItem credit = PreBuiltItemHelper.EnergyCredit(PowerPerMachine);
+            GameItem credit = PreBuiltItemHelper.EnergyCredit(Balance.ScenarioPowerPerMachine);
             if (credit != null)
             {
                 GraphUtils.TryAcceptAll(hydro, credit);
@@ -213,7 +202,7 @@ namespace CoffeeCraft
             ModHelper.SetItemOwnerShip(machine, true);
 
             // 预装电：烘焙机 / 研磨机 / 咖啡机 / 搅拌机的 0 号槽都是电池槽（`MachineHelper.SetupBatterySlot`）。
-            GameItem credit = PreBuiltItemHelper.EnergyCredit(PowerPerMachine);
+            GameItem credit = PreBuiltItemHelper.EnergyCredit(Balance.ScenarioPowerPerMachine);
             if (credit != null)
             {
                 GraphUtils.TryAcceptAll(machine, credit);
