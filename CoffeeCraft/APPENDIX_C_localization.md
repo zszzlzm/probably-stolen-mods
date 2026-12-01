@@ -72,7 +72,7 @@
 | 手册 | `cc.manual.about.1` | 41 |
 | 弹窗 | `cc.dialog.dirty_water.body` | 2 |
 | 上架（套装） | `cc.upgrade.bought` | 4 |
-| 起始专精 | `cc.scenario.barista.desc` | 6 |
+| 起始专精 | `cc.scenario.barista.desc` | 8 |
 | 机器能力行 | `cc.tooltip.machine.brew_cap` | 5 |
 | 按钮说明 | `cc.tooltip.brewer.no_power` | 9 |
 | 面板·烘焙 | `cc.panel.roaster.bottle` | 13 |
@@ -83,7 +83,7 @@
 | 状态·烘焙 | `cc.status.roaster.already_burnt` | 6 |
 | 状态·研磨 | `cc.status.grinder.done` | 11 |
 | 状态·萃取 | `cc.status.brewer.batch` | 18 |
-| **合计** | | **220** |
+| **合计** | | **222** |
 <!-- count:end -->
 
 > 这张表**由 `scripts/count_strings.py` 生成**，不要手改：`python scripts/count_strings.py --write` 重写，
@@ -413,7 +413,7 @@
 |---|---|---|
 | `cc.upgrade.kit.title` | 咖啡工艺套件 | Coffee Craft Kit |
 | `cc.upgrade.kit.subtitle` | 咖啡设备 | Coffee Equipment |
-| `cc.upgrade.kit.desc` | 王尔德会替你盘下一家倒闭咖啡馆的整套设备，直接送到店里：烘焙机、研磨机、咖啡机各一台，外加一本工艺手册。机器都是旧货，成色不佳，但运转正常。 | Wilde buys out a closed cafe and has the setup delivered: a roaster, a grinder, an espresso machine and a process manual. All second-hand, but they still turn. |
+| `cc.upgrade.kit.desc` | 王尔德会替你盘下一家倒闭咖啡馆的整套设备，直接送到店里：烘焙机、研磨机、咖啡机各一台，外加一本工艺手册。机器都是破旧的，但运转正常。 | Wilde buys out a closed cafe and has the setup delivered: a roaster, a grinder, an espresso machine and a process manual. All shabby, but they still turn. |
 | `cc.upgrade.bought` | 已解锁 | Unlocked |
 
 - `cc.upgrade.bought` 走 `AddNetworkUpgrade` 的 `alreadyBought`。
@@ -514,21 +514,26 @@
   所以「已转移 12.3 ml」不会被随后的槽位刷新顶掉，直到玩家换了瓶子。
 - 移走调试机时把这 17 条连同 CSV 一起删，`check_strings.py` 会同时报出来，不会漏。
 
-### 3.12 起始专精「咖啡师」（6）
+### 3.12 起始专精「咖啡师」（8）
 
-新游戏专精卡片上的文字（`Scenario.cs`，K-108）。**三条清单最多三条**——原版卡片就是三行，多了会顶出去。
+新游戏专精卡片上的文字（`Scenario.cs`，K-108）。**清单行数照原版**：原版 3–6 行，我们 5 行；
+**长度也照原版**——中文 6–20 字、英文 23–52 字符（实测自游戏本地化表），超了会被 `AutoSize` 缩字号。
 
 | 键 | zh | en |
 |---|---|---|
 | `cc.scenario.barista.name` | 咖啡师 | Barista |
 | `cc.scenario.barista.desc` | 在跟随导师训练期间，你对咖啡展现出了浓厚的兴趣。你学会了如何烘焙、研磨、萃取。凭借你的专业技能，你能为下层区提供咖啡，从中稳定赚钱。 | During your training with The Mentor, coffee caught your interest. You learned to roast, grind and brew it — skills that let you supply the Lower Levels and earn a steady income. |
-| `cc.scenario.barista.gear1` | 咖啡烘焙机、研磨机、咖啡机，外加原版搅拌机（旧货，各带 100 电） | Coffee roaster, grinder and brewer, plus the vanilla blender (second-hand, 100 power each) |
-| `cc.scenario.barista.gear2` | 水培机（水槽已灌水）、水培指南、一盒营养片 | Hydroponic system (water tank filled), hydroponics guide, a box of nutrient tablets |
-| `cc.scenario.barista.gear3` | 咖啡工艺手册、6 颗生豆、2 瓶饮用水 | Coffee Craft manual, 6 green beans, 2 bottles of drinking water |
+| `cc.scenario.barista.gear1` | 三台咖啡设备与原版搅拌机 | Coffee equipment and the vanilla blender |
+| `cc.scenario.barista.gear2` | 水培系统、水培指南与营养片 | Hydroponic system, guide and nutrient tablets |
+| `cc.scenario.barista.gear3` | 咖啡工艺手册 | Coffee Craft manual |
+| `cc.scenario.barista.gear4` | 生豆 6 颗、饮用水 2 瓶 | 6 green beans, 2 bottles of water |
+| `cc.scenario.barista.gear5` | 初始资金更少、房租更高 | Less starting cash, higher rent |
 | `cc.scenario.barista.tag` | 进阶开局 | Advanced start |
 
-- 标签用 `TagTone.Warning`（橙色），和原版枪匠 / 水培农夫同档。
-- 三条清单是**卡片上的文字**，实际发物在 `Scenario.OnStart`；改一边必须改两边，否则玩家看到的和拿到的不一样。
+- 标签用 `TagTone.Warning`（橙色），和原版枪匠 / 水培农夫同档；「进阶开局」就是原版 `advanced_start` 的译法。
+- 最后一行是**代价行**，照原版写法（原版水培农夫 / 私酒贩子都有「初始房租更高」这一行）。
+- 清单是**卡片上的文字**，实际发物在 `Scenario.OnStart`；改一边必须改两边，否则玩家看到的和拿到的不一样。
+- 机器破旧这件事不写进清单（原版也不写），tooltip 上会显示条件名「破旧」。
 
 ## 4. 长度与排版
 

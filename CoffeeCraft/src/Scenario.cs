@@ -5,7 +5,7 @@ namespace CoffeeCraft
     /// <summary>
     /// 起始专精「咖啡师」（新游戏 → 专精图标栏，2026-12-01 玩家定：对标原版专精）。
     ///
-    /// **一条定义，四件事**：标题 / 正文 / 三条「初始拥有」/ `onStart`。界面自己会画，
+    /// **一条定义，四件事**：标题 / 正文 / 五条「初始拥有」/ `onStart`。界面自己会画，
     /// 我们只管把 `StartingScenario` 注册进去（`ModHelper.AddStartingScenario`）。
     ///
     /// 三条容易漏的：
@@ -62,6 +62,8 @@ namespace CoffeeCraft
                         () => Text.Get("cc.scenario.barista.gear1"),
                         () => Text.Get("cc.scenario.barista.gear2"),
                         () => Text.Get("cc.scenario.barista.gear3"),
+                        () => Text.Get("cc.scenario.barista.gear4"),
+                        () => Text.Get("cc.scenario.barista.gear5"),
                     },
                     onStart: OnStart,
                     iconKey: IconKey,
