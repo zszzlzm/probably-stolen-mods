@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -1114,9 +1114,9 @@ namespace CoffeeCraft
 
             internal float DoseMin()
             {
-                int roast = RoastLevel();
-                float one = roast < 0 ? Balance.UngroundDoseMl : Balance.OptimalDoseMlByRoast[roast];
-                return Math.Min(one, DoseMax());
+                // 2026-12-01：剂量自由，下限就是 0.1 ml（不再要求「至少一份」）。
+                // 注意：不足一份时价格暂时仍按 Q 算（0.1 ml 也能卖近百），价格重构时一起收。
+                return Math.Min(Balance.DoseFloorMl, DoseMax());
             }
 
             internal float DoseMax()

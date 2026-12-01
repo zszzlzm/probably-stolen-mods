@@ -78,14 +78,17 @@ namespace CoffeeCraft
         /// <summary>每杯耗时（B§3.2）。</summary>
         internal const float BrewSeconds = 2.5f;
 
-        /// <summary>绝对下限：低于它连半瓶都不算（B§4.2）。</summary>
-        internal const float BrewMinPulpMl = 8f;
+        /// <summary>瓶里至少要这么多浆才肯开工（B§4.2）。2026-12-01 起剂量自由，绝对下限只剩它。</summary>
+        internal const float BrewMinPulpMl = 0.1f;
 
         /// <summary>单杯浆量上限（= GrindMaxMl）。</summary>
         internal const float BrewMaxPulpMl = 55f;
 
         /// <summary>剂量滑条步长（B§4.2）。</summary>
-        internal const float DoseStepMl = 0.5f;
+        internal const float DoseStepMl = 0.1f;
+
+        /// <summary>剂量滑条下限（2026-12-01 玩家定：自由调整，最低 0.1 ml）。</summary>
+        internal const float DoseFloorMl = 0.1f;
 
         /// <summary>连续萃取的杯间间隔（B§3.8）。</summary>
         internal const float BrewGapSeconds = 0.6f;
