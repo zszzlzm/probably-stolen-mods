@@ -36,6 +36,7 @@ RULES = [
     ('手册',             lambda k: k.startswith('cc.manual.')),
     ('弹窗',             lambda k: k.startswith('cc.dialog.')),
     ('上架（套装）',     lambda k: k.startswith('cc.upgrade.')),
+    ('起始专精',         lambda k: k.startswith('cc.scenario.')),
     ('机器能力行',       lambda k: k.startswith('cc.tooltip.machine.')),
     ('按钮说明',         lambda k: k.startswith('cc.tooltip.')),
     ('面板·烘焙',        lambda k: k.startswith('cc.panel.roaster.')),

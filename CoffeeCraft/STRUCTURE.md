@@ -21,7 +21,7 @@
 | `tmp/` | **草稿区**：报告、一次性探针、账本的中间产物；可随时清空 | 任何还要用的东西 | 忽略 |
 | `build/` `obj/` | dotnet 产物 | 手写文件 | 忽略 |
 
-根目录只放：`README.md`、`STRUCTURE.md`、`PLAN.md`、`IMPLEMENTED.md`、`DECISIONS.md`、五份 `APPENDIX_*.md`、`SPRITE_PIPELINE.md`、`MANUAL_ART_BRIEF.md`、`MANUAL_TEXT.md`、`CoffeeCraft.csproj`。
+根目录只放：`README.md`、`STRUCTURE.md`、`PLAN.md`、`IMPLEMENTED.md`、`DECISIONS.md`、五份 `APPENDIX_*.md`、`SPRITE_PIPELINE.md`、两份美术需求单（`MANUAL_ART_BRIEF.md`、`SCENARIO_ICON_BRIEF.md`）、`MANUAL_TEXT.md`、`CoffeeCraft.csproj`。
 
 ## 2. 根目录 md 的两种身份
 

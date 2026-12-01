@@ -37,6 +37,7 @@ DOCS = [
     ('L2', 'PI', 'docs/implemented/PLAN_implemented.md'),
     ('L2', 'S', 'SPRITE_PIPELINE.md'),
     ('L2', 'M', 'MANUAL_ART_BRIEF.md'),
+    ('L2', 'N', 'SCENARIO_ICON_BRIEF.md'),
     ('L3', 'A', 'APPENDIX_A_balance.md'),
     ('L3', 'C', 'APPENDIX_C_localization.md'),
     ('L3', 'D', 'APPENDIX_D_art_audio.md'),

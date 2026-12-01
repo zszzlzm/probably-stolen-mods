@@ -40,6 +40,8 @@ namespace CoffeeCraft
                 ModHook.OnNewGameStarted += OnNewGameStarted;
             }
             MachineTooltips.Hook();
+            // 起始专精：必须在加载时就注册，新游戏界面的图标栏读完就固定了（Scenario 类头注释）。
+            Scenario.Ensure();
             Log.Log("Enabled: vanilla coffee beans use the green (unroasted) sprite; coffee pulp exists as 4 liquids");
         }
 
@@ -56,6 +58,7 @@ namespace CoffeeCraft
                 ModHook.OnNewGameStarted -= OnNewGameStarted;
             }
             Upgrade.Remove();
+            Scenario.Remove();
             ModHelper.RemoveDebugFunctions(ModId);
             debugRegistered = false;
         }

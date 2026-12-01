@@ -72,6 +72,7 @@
 | 手册 | `cc.manual.about.1` | 41 |
 | 弹窗 | `cc.dialog.dirty_water.body` | 2 |
 | 上架（套装） | `cc.upgrade.bought` | 4 |
+| 起始专精 | `cc.scenario.barista.desc` | 6 |
 | 机器能力行 | `cc.tooltip.machine.brew_cap` | 5 |
 | 按钮说明 | `cc.tooltip.brewer.no_power` | 9 |
 | 面板·烘焙 | `cc.panel.roaster.bottle` | 13 |
@@ -82,7 +83,7 @@
 | 状态·烘焙 | `cc.status.roaster.already_burnt` | 6 |
 | 状态·研磨 | `cc.status.grinder.done` | 11 |
 | 状态·萃取 | `cc.status.brewer.batch` | 18 |
-| **合计** | | **214** |
+| **合计** | | **220** |
 <!-- count:end -->
 
 > 这张表**由 `scripts/count_strings.py` 生成**，不要手改：`python scripts/count_strings.py --write` 重写，
@@ -512,6 +513,22 @@
 - 状态行只有一条，优先级：**动作结果 > 当前卡点 > 待机**（`ProbeMachine` 里那个 `message` 字段）。
   所以「已转移 12.3 ml」不会被随后的槽位刷新顶掉，直到玩家换了瓶子。
 - 移走调试机时把这 17 条连同 CSV 一起删，`check_strings.py` 会同时报出来，不会漏。
+
+### 3.12 起始专精「咖啡师」（6）
+
+新游戏专精卡片上的文字（`Scenario.cs`，K-108）。**三条清单最多三条**——原版卡片就是三行，多了会顶出去。
+
+| 键 | zh | en |
+|---|---|---|
+| `cc.scenario.barista.name` | 咖啡师 | Barista |
+| `cc.scenario.barista.desc` | 你在咖啡馆打过工，带走了整套旧设备：烘焙、研磨、萃取，还有一台水培架和一批生豆。豆子能种，也能直接下锅。 | You worked at a café and left with the old gear: roaster, grinder, brewer, plus a hydroponic rack and a batch of green beans. Grow them, or roast what you have. |
+| `cc.scenario.barista.gear1` | 咖啡烘焙机、研磨机、咖啡机，外加原版搅拌机（旧货，各带 100 电） | Coffee roaster, grinder and brewer, plus the vanilla blender (second-hand, 100 power each) |
+| `cc.scenario.barista.gear2` | 水培机（水槽已灌水）、水培指南、一盒营养片 | Hydroponic system (water tank filled), hydroponics guide, a box of nutrient tablets |
+| `cc.scenario.barista.gear3` | 咖啡工艺手册、6 颗生豆、2 瓶饮用水 | Coffee Craft manual, 6 green beans, 2 bottles of drinking water |
+| `cc.scenario.barista.tag` | 进阶开局 | Advanced start |
+
+- 标签用 `TagTone.Warning`（橙色），和原版枪匠 / 水培农夫同档。
+- 三条清单是**卡片上的文字**，实际发物在 `Scenario.OnStart`；改一边必须改两边，否则玩家看到的和拿到的不一样。
 
 ## 4. 长度与排版
 
