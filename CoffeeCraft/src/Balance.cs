@@ -119,8 +119,10 @@ namespace CoffeeCraft
         internal const float WaterPurityZero = 0.96f;
 
         /// <summary>
-        /// 一杯的基准浓度（B§4.3.1）：= 18.5 ml 浆 + 100 ml 水 那一杯的浓度。
-        /// 水改成 5 倍规则后必须从 0.26 降下来，否则标准杯的浓度系数只有 0.50（价掉一半）。改配方要重算。
+        /// 一杯的基准浓度（B§4.3.1）：`18.5 ÷ (41.1 + 100) = 0.1311`。
+        /// **分母 41.1 是杯里继承的全部悬浮液**（浆 18.5 只占 45 %，其余是脂肪/蛋白/咖啡因/杂质/水），
+        /// 加水 100 之后总液量 141.1 ml —— 不是 18.5 + 100。
+        /// 水改成 5 倍规则后必须从 0.26 降下来，否则标准杯的浓度系数只剩 0.50（价掉一半）。改配方要重算。
         /// </summary>
         internal const float TargetConcentration = 0.1311f;
 
@@ -145,7 +147,7 @@ namespace CoffeeCraft
         internal const float WeightWater = 30f;
 
         /// <summary>
-        /// 价格 = round(c · Q / 100)，`c = 本次生成的植物质 × 12.666 + 杯里的咖啡因 × 5.39`（A§5、K-106）。
+        /// 价格 = round(m · Q / 100)，`m = 本次生成的植物质 × 12.666 + 杯里的咖啡因 × 5.39`（A§5、K-106）。
         /// 一份 18.5 ml 萃出 = 16.19 植物质（205.0）+ 3.15 咖啡因（17.0）= 222。
         /// </summary>
         internal const float PricePerPlantMatterMl = 12.666f;

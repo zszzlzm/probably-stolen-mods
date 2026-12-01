@@ -78,12 +78,12 @@
 |---|---|---|---|
 | title | `cc.manual.grade.1` | 成品分级 | Cup Grades |
 | body | `cc.manual.grade.2` | Q 满分 100，越高越值钱；送到对的区还能多卖 30 %。 | Q runs 0–100; higher pays more, and the right Level adds 30%. |
-| body | `cc.manual.grade.3` | 精品级 · Q 95–100 · 212–222 cr | Exceptional · Q 95–100 · 212–222 cr |
-| body | `cc.manual.grade.4` | 上品级 · Q 85–94 · 192–210 cr | Premium · Q 85–94 · 192–210 cr |
-| body | `cc.manual.grade.5` | 良品级 · Q 75–84 · 172–190 cr | Good · Q 75–84 · 172–190 cr |
-| body | `cc.manual.grade.6` | 合格级 · Q 60–74 · 142–170 cr | Fair · Q 60–74 · 142–170 cr |
-| body | `cc.manual.grade.7` | 次品级 · Q 40–59 · 102–140 cr | Poor · Q 40–59 · 102–140 cr |
-| body | `cc.manual.grade.8` | 废品级 · Q 0–39 · 22–100 cr | Ruined · Q 0–39 · 22–100 cr |
+| body | `cc.manual.grade.3` | 精品级 · Q 95–100 · 211–222 cr | Exceptional · Q 95–100 · 211–222 cr |
+| body | `cc.manual.grade.4` | 上品级 · Q 85–94 · 189–209 cr | Premium · Q 85–94 · 189–209 cr |
+| body | `cc.manual.grade.5` | 良品级 · Q 75–84 · 166–186 cr | Good · Q 75–84 · 166–186 cr |
+| body | `cc.manual.grade.6` | 合格级 · Q 60–74 · 133–164 cr | Fair · Q 60–74 · 133–164 cr |
+| body | `cc.manual.grade.7` | 次品级 · Q 40–59 · 89–131 cr | Poor · Q 40–59 · 89–131 cr |
+| body | `cc.manual.grade.8` | 废品级 · Q 0–39 · 0–87 cr | Ruined · Q 0–39 · 0–87 cr |
 
 ---
 
