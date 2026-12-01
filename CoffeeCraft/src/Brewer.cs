@@ -836,19 +836,20 @@ namespace CoffeeCraft
                 }
 
                 cupsMade++;
-                audio.PlayDone();
+                bool continuing = continuous && !stopping && CanStartNext();
+                // 连续萃取不点结束就不会停，所以杯间不叮：只在整批结束（或料没了）时响一次（K-101）。
+                if (!continuing)
+                {
+                    audio.PlayDone();
+                }
                 message = Text.Get("cc.status.brewer.done",
                     Text.Decimal1(cupQuality), cupPrice);
                 messageWarn = false;
 
-                if (continuous && !stopping && CanStartNext())
+                if (continuing)
                 {
                     gapLeft = Balance.BrewGapSeconds;
-                    // 连续模式不停：杯间那 0.6 s 泵声继续转，听感才是「一直萃取」。
-                    if (!continuous)
-                    {
-                        audio.Stop();
-                    }
+                    // 连续模式不停：杯间那 0.6 s 泵声继续转，听感才是「一直萃取」（K-101）。
                     progress.SetValue(0f);
                     SetLine(Text.Get("cc.status.brewer.cups", cupsMade), false);
                     Refresh();

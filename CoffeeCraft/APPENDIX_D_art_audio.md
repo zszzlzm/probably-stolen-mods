@@ -349,7 +349,7 @@ R§7 的阶段文字行不是装饰，是这套灯的补偿项。
 | 萃取 | 起转 | `brewer_start` | 0.65 | 按下即放 |
 | 萃取 | 底噪·普通 | `brewer_run` | 0.60 | +0.27 s `loop = true`，一杯一整圈 |
 | 萃取 | 底噪·连续 | `brewer_loop` | 0.60 | +0.27 s `loop = true`，**杯间不停**（每杯不重放起转） |
-| 萃取 | 出杯 | `grinder_done` | 0.60 | `t = BrewSeconds`（连续模式每杯一次） |
+| 萃取 | 出杯 | `grinder_done` | 0.60 | `t = BrewSeconds`；**连续模式杯间不叮**，只在整批结束时响一次（K-101） |
 | 萃取 | 干烧 | `brewer_empty` | 0.55 | 料/水不对时按萃取 |
 
 - 烘焙的爆音**自建 3 个 `AudioSource` 轮转**（`ModHelper.PlaySound` 只有一个共享源，0.3 s 的爆音配 0.25 s 间隔会互相打断）。
