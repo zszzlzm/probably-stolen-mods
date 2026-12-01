@@ -1082,9 +1082,13 @@ namespace CoffeeCraft
                 waterQuality.SetStatus(Text.Get("cc.panel.brewer.water"),
                     Mathf.RoundToInt(purity * 100f) + " %");
 
+                // 这一杯实际能萃出的量：剂量和水两头夹，和开工时同一条式子
+                // （Brew 里是 min(actualPulp, 水量 / WaterPerPulp)）。
+                // 2026-12-01：原来这里只夹了瓶内浆量，没夹 doseMl，所以拨剂量时
+                // 剂量分 s2 与整行预估一动不动。
                 float extracted = Balance.WaterPerPulp <= 0f
                     ? 0f
-                    : Mathf.Min(Liquids.Ml(Liquids.PulpAmount(pulp)), waterNow / Balance.WaterPerPulp);
+                    : Mathf.Min(doseMl, waterNow / Balance.WaterPerPulp);
                 extractText.SetStatus(Text.Get("cc.panel.brewer.extract"),
                     Text.Decimal1(extracted) + " / " + Text.Decimal1(doseMl) + " ml");
 
