@@ -115,15 +115,13 @@ namespace CoffeeCraft
 
         // ── 评分（A§5）──────────────────────────────────────────────
 
+        // 评分与价格的实现在 `Price.cs`（纯函数）：`tools/PriceTable` 会原样编译那一份，
+        // 文档里的算例因此和游戏用同一个算式。这里只留入口，调用点不变。
+
         /// <summary>`s1 = clamp(1 − |g − g*| / 6, 0, 1)`；没磨过或焦浆固定 0（B§4.2）。</summary>
         internal static float GrindScore(int roast, int grind, bool grounded)
         {
-            if (!grounded || roast < 0 || roast > 2 || grind <= 0)
-            {
-                return 0f;
-            }
-            float best = Balance.OptimalGrindByRoast[roast];
-            return Clamp01(1f - Math.Abs(grind - best) / Balance.GrindTolerance);
+            return Price.GrindScore(roast, grind, grounded);
         }
 
         /// <summary>
@@ -132,50 +130,25 @@ namespace CoffeeCraft
         /// </summary>
         internal static float DoseScore(int roast, float extractedMl, bool grounded)
         {
-            if (!grounded || roast < 0 || roast > 2)
-            {
-                return 0f;
-            }
-            float best = Balance.OptimalDoseMlByRoast[roast];
-            return 1f - Math.Abs(extractedMl - best) / Balance.DoseToleranceMl;
+            return Price.DoseScore(roast, extractedMl, grounded);
         }
 
         /// <summary>`s3`：96 % 是零点，80 % 是 −1（B§5.5）。入参 0–1。</summary>
         internal static float WaterScore(float purity01)
         {
-            if (purity01 >= Balance.WaterPurityZero)
-            {
-                return (purity01 - Balance.WaterPurityZero) / (1f - Balance.WaterPurityZero);
-            }
-            return (purity01 - Balance.WaterPurityZero) / Balance.WaterPurityZero;
+            return Price.WaterScore(purity01);
         }
 
         /// <summary>浓度系数：`clamp(浓度 / 0.26, 0.5, 1)`（B§4.3.1）。</summary>
         internal static float ConcentrationFactor(float pulpMl, float cupTotalMl)
         {
-            if (cupTotalMl <= 0f)
-            {
-                return Balance.ConcentrationFloor;
-            }
-            float conc = pulpMl / cupTotalMl;
-            float factor = conc / Balance.TargetConcentration;
-            if (factor < Balance.ConcentrationFloor)
-            {
-                return Balance.ConcentrationFloor;
-            }
-            return factor > 1f ? 1f : factor;
+            return Price.ConcentrationFactor(pulpMl, cupTotalMl);
         }
 
         /// <summary>`Q = (45·s1 + 25·s2 + 30·s3) · 浓度系数`，钳到 [0, 100]。</summary>
         internal static float Quality(float s1, float s2, float s3, float concentrationFactor)
         {
-            float q = (Balance.WeightGrind * s1 + Balance.WeightDose * s2 + Balance.WeightWater * s3)
-                * concentrationFactor;
-            if (q < 0f)
-            {
-                return 0f;
-            }
-            return q > 100f ? 100f : q;
+            return Price.Quality(s1, s2, s3, concentrationFactor);
         }
 
         /// <summary>
@@ -185,10 +158,7 @@ namespace CoffeeCraft
         /// </summary>
         internal static int PriceOf(float extractedMl, float caffeineMl, float quality)
         {
-            float plantMatterMl = (1f - Balance.ExtractCaffeineYield) * extractedMl;
-            float materials = Balance.PricePerPlantMatterMl * plantMatterMl
-                + Balance.PricePerCaffeineMl * caffeineMl;
-            return (int)Math.Round(materials * quality / 100f);
+            return Price.Of(extractedMl, caffeineMl, quality);
         }
 
         /// <summary>区域修正（B§4.4）：浅上层 +30 / 深下层 +30 / 焦 −50 / 其余 0。</summary>
@@ -209,15 +179,6 @@ namespace CoffeeCraft
                 return upper ? Balance.RegionDownPercent : (lower ? Balance.RegionUpPercent : 0);
             }
             return 0;
-        }
-
-        private static float Clamp01(float value)
-        {
-            if (value < 0f)
-            {
-                return 0f;
-            }
-            return value > 1f ? 1f : value;
         }
     }
 

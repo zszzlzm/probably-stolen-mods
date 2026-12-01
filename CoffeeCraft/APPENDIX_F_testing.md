@@ -1,4 +1,5 @@
 <!-- doc: level=L3 code=F authority="测试用例与验收期望值" -->
+<!-- 数字账: scripts/verify_prices.py -->
 # 附录 F · 测试与验收
 
 > **L3 ·「多少 / 为什么」** — 这一份写「怎么验证做对了」。期望值是从 A 抄来的，**冲突时以 A 为准**。

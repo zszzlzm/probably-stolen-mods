@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 文档算例的**唯一测量实现**：原样编译 src/Balance.cs + src/Price.cs（同一份源码，不重写公式）。
+       scripts/verify_prices.py 把用例从文档表格读出来，喂给这个程序，再比对结果。
+       不引用游戏的 Managed 程序集，也不碰 Unity。 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>PriceTable</AssemblyName>
+    <RootNamespace>CoffeeCraft.Tools</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Balance.cs" />
+    <Compile Include="../../src/Price.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

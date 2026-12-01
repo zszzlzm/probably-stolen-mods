@@ -1,20 +1,23 @@
 # -*- coding: utf-8 -*-
 """文档守卫：渐进式披露的机器执行部分。
 
-五条规则：
+六条规则：
   R1 数值只出现在权威文件（A / D）——别处只能写符号或指针
   R2 代码行号（`Foo.cs:123`）只允许 A / D / E
   R3 每个 `X§N` / `K-N` 必须真的存在
   R4 每份文档有 banner，且层级/代号与登记一致
   R5 每份文档只有一个 H1
+  R6 文档头部声明的数字账（`<!-- 数字账: scripts/xxx.py -->`）必须真的跑过、退出码 0
 
 默认 WARN 也算失败；加 --lenient 只看 ERROR（清债时用）。
+R6 会调 dotnet 编译 tools/PriceTable，第一次约 20 s；加 --no-ledger 跳过。
 
-    python scripts\\check_docs.py [--lenient]
+    python scripts\\check_docs.py [--lenient] [--no-ledger]
 """
 import io
 import os
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -190,6 +193,50 @@ def check(docs, allow_pending):
     return errors, warns
 
 
+# R6：文档声明的数字账必须真跑（同一份账本只跑一次）
+
+LEDGER = re.compile(r'<!--\s*数字账:\s*([^\s>]+\.py)\s*-->')
+
+
+def run_ledger(path):
+    """跑一遍账本；返回 (ok, 卡在哪一条)。"""
+    try:
+        done = subprocess.run([sys.executable, path], cwd=HERE, capture_output=True,
+                              text=True, encoding='utf-8', errors='replace', timeout=600)
+    except subprocess.TimeoutExpired:
+        return False, '超时（600 s）'
+    if done.returncode == 0:
+        return True, ''
+    bad = [line.strip() for line in (done.stdout or '').splitlines()
+           if line.startswith('[MISMATCH]')]
+    if bad:
+        return False, bad[0]
+    tail = (done.stderr or done.stdout or '').strip().splitlines()
+    return False, (tail[-1] if tail else '退出码 %d' % done.returncode)
+
+
+def check_ledgers(docs):
+    """每份账本只跑一次、只报一条（声明它的文档可以有多个）。"""
+    errors = []
+    first = {}
+    for _, d in docs.items():
+        for i, line in enumerate(d.lines, 1):
+            m = LEDGER.search(line)
+            if not m:
+                continue
+            rel = m.group(1).replace('\\', '/')
+            first.setdefault(rel, (d.name, i))
+    for rel, (name, line) in first.items():
+        path = os.path.normpath(os.path.join(HERE, rel))
+        if not os.path.exists(path):
+            errors.append((name, line, 'R6', '数字账不存在：%s' % rel))
+            continue
+        ok, detail = run_ledger(path)
+        if not ok:
+            errors.append((name, line, 'R6', '数字账没通过（%s）：%s' % (rel, detail)))
+    return errors
+
+
 def main():
     strict = '--lenient' not in sys.argv
     errors = []
@@ -197,6 +244,8 @@ def main():
     allow_pending = set(PENDING.keys())
     errors2, warns = check(docs, allow_pending)
     errors += errors2
+    if '--no-ledger' not in sys.argv:
+        errors += check_ledgers(docs)
 
     report = []
     for tag, items in (('ERROR', errors), ('WARN', warns)):
