@@ -43,7 +43,7 @@
 |---|---|---|---|
 | title | `cc.manual.process.8` | 咖啡机 · 决定咖啡的杯量 | Espresso machine · sets the cup size |
 | body | `cc.manual.process.9a` | 装能量电池，原料槽放装有烘焙过并且研磨过的咖啡豆的瓶子、水箱放入装着不低于 80 % 纯度水的瓶子，水的纯度低于 80 % 咖啡机无法工作。 | Energy cell in; ground coffee in the input slot, water of at least 80% purity in the tank. Below 80% the machine will not run. |
-| body | `cc.manual.process.9b` | 1 个化学模块解锁水量调整功能，2 个解锁连续萃取功能。 | 1 chem module unlocks the water setting, 2 unlock continuous brewing. |
+| body | `cc.manual.process.9b` | 化学模块分四级解锁：1 个解锁剂量调节，2 个解锁水量，3 个解锁面板信息，4 个解锁连续萃取。 | Chem modules unlock in four steps: 1 for dose, 2 for water, 3 for panel readouts, 4 for continuous brewing. |
 | body | `cc.manual.process.10` | 调整剂量与水量到你想要的之后按「萃取」按钮，成品进入输出槽位。 | Set dose and water, press Brew; the cup drops into the output slot. |
 
 ---

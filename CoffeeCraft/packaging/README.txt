@@ -1,4 +1,4 @@
-咖啡工艺  v1.0.1
+咖啡工艺  v1.0.2
 ============================================================
 
 【关于这个模组】
@@ -22,7 +22,7 @@
 1. 把压缩包里的整个 CoffeeCraft-v1.0.0 文件夹放进：
        <游戏目录>/Mods/
    （Steam 版一般是 ...\steamapps\common\Probably Stolen\Mods\，
-     放好后路径形如 Mods\CoffeeCraft-v1.0.1\manifest.xml）
+     放好后路径形如 Mods\CoffeeCraft-v1.0.2\manifest.xml）
 2. 启动游戏，打开「模组」菜单，找到「咖啡工艺」，点「审核并启用」
 3. 启用后可能需要重启游戏一次
 
@@ -38,6 +38,7 @@
 %LOCALAPPDATA%Low\Questing Goose Studio\Probably Stolen\Player.log）
 
 【更新日志】
+v1.0.2  手册第 4 页的化学模块说明改成四级（1 剂量 / 2 水量 / 3 面板信息 / 4 连续）
 v1.0.1  工坊封面按项目统一版式返工（字号与四色）；游戏内内容与 1.0.0 相同
 v1.0.0  首次发布：烘焙 / 研磨 / 萃取三台机器 + 咖啡师起始专精 + 九页手册
 
