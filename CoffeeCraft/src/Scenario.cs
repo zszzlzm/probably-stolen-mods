@@ -36,6 +36,12 @@ namespace CoffeeCraft
         /// <summary>原版水培指南。</summary>
         private const string HydroponicGuideId = "hydroponic_guide";
 
+        /// <summary>
+        /// 开局饮用水瓶：原版 `bottled_water` 只是 750 ml 的**空容器**
+        /// （`FoodItemDirectory.BottledWater` 只 `InitLiquidContainerItem(750)`），必须自己灌满（K-109）。
+        /// </summary>
+        private const string BottledWaterId = "bottled_water";
+
         // ── 起手数值 ──────────────────────────────────────────────────
         // 全部来自 `Balance`（A§7.5 是唯一权威，Balance 是唯一常量表）：
         // `ScenarioCashPenalty` / `ScenarioRentPenalty` / `ScenarioPowerPerMachine` /
@@ -123,7 +129,7 @@ namespace CoffeeCraft
 
             GiveBook();
             GiveStock("coffee_bean", Balance.ScenarioBeans);
-            GiveStock("bottled_water", Balance.ScenarioWaters);
+            GiveWater();
 
             CoffeeCraftMod.Log.Log("scenario '" + Id + "' started: cash " + store.playerCash
                 + ", rent " + store.rentValue);
@@ -237,6 +243,28 @@ namespace CoffeeCraft
                     return;
                 }
                 GraphUtils.EmporiumTryAdd(ModHelper.SetItemOwnerShip(item, true));
+            }
+        }
+
+        /// <summary>
+        /// 开局饮用水：一只空瓶在开局是**接不到水**的——`bottled_water` 只建 750 ml 容量
+        /// （`FoodItemDirectory.BottledWater`），而水龙头要 `RUSTWATER_TAP` / `GUTTERFLOW_TAP`
+        /// 解锁才出水（`EmporiumEntry.LoadFaucetUpdate`），前者 350，正好等于开局剩余现金。
+        /// 所以这里灌满**基础水**（98–99 %，`WaterHelper.FillWithBaseWater`），
+        /// 和原版水培农夫给的两袋 `water_ration_small` 同档（K-109）。
+        /// </summary>
+        private static void GiveWater()
+        {
+            for (int i = 0; i < Balance.ScenarioWaters; i++)
+            {
+                GameItem bottle = ModHelper.SpawnItem(BottledWaterId);
+                if (bottle == null)
+                {
+                    CoffeeCraftMod.Log.Error("scenario: could not create " + BottledWaterId);
+                    return;
+                }
+                WaterHelper.FillWithBaseWater(bottle);
+                GraphUtils.EmporiumTryAdd(ModHelper.SetItemOwnerShip(bottle, true));
             }
         }
     }

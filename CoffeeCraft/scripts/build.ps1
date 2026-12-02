@@ -17,5 +17,7 @@ New-Item -ItemType Directory -Force $dest | Out-Null
 Copy-Item (Join-Path $root "build\CoffeeCraftMod.dll") $dest -Force
 Copy-Item (Join-Path $root "mod\*") $dest -Recurse -Force
 Write-Host ("deployed -> {0}  (probe={1})" -f $dest, (-not $NoProbe))
+# tools/ 在仓库根，不在模组目录下（2026-12-02 修：原提示写 tools/trust_local.py 是相对当前目录，照着跑会报找不到文件）
+$trust = Join-Path (Split-Path -Parent $root) "tools\trust_local.py"
 Write-Host "改完 DLL 后进游戏若提示未审核，先关游戏再跑："
-Write-Host "  python tools/trust_local.py --folder '$dest' --id harness.coffee-craft --dll CoffeeCraftMod.dll"
+Write-Host "  python `"$trust`" --folder `"$dest`" --id harness.coffee-craft --dll CoffeeCraftMod.dll"

@@ -61,12 +61,11 @@ namespace CoffeeCraft
             MachineryText volumes = new MachineryText();
             MachineryText status = MachineryText.Status(
                 Text.Get("cc.panel.probe.status"), Text.Get("cc.status.probe.idle"));
-            MachineryText modules = new MachineryText();
             MachineryText caption = new MachineryText(Text.Get("cc.panel.probe.progress"));
             MachineryProgressBar progress = new MachineryProgressBar(0f);
             MachineryButton transfer = new MachineryButton(Text.Get("cc.panel.probe.transfer"));
 
-            MachineryStack control = MachineryStack.Vertical(volumes, modules, status, caption, progress, transfer);
+            MachineryStack control = MachineryStack.Vertical(volumes, status, caption, progress, transfer);
             control.gap = 6;
             control.Validate();
 
@@ -96,7 +95,7 @@ namespace CoffeeCraft
             MachineHelper.SetupBatterySlot(battery, machine);
             AudioHelper.InitSmallMachine(machine);
 
-            ProbeRun run = new ProbeRun(bay, left, right, battery, volumes, modules, status, progress, transfer);
+            ProbeRun run = new ProbeRun(bay, left, right, battery, volumes, status, progress, transfer);
             runs[machine] = run;
             Modules.Setup(bay, machine, run.Refresh);
             left.onSlotAddItemEndFunc += (item, inventory, slot) => run.OnSlotChanged();
@@ -138,7 +137,6 @@ namespace CoffeeCraft
             private readonly GameSlotInventory right;
             private readonly GameSlotInventory battery;
             private readonly MachineryText volumes;
-            private readonly MachineryText modules;
             private readonly MachineryText status;
             private readonly MachineryProgressBar progress;
             private readonly MachineryButton button;
@@ -159,7 +157,7 @@ namespace CoffeeCraft
             internal bool RightLocked => right != null && (right.IsInsertLocked() || right.IsRemoveLocked());
 
             internal ProbeRun(GameGridInventory bay, GameSlotInventory left, GameSlotInventory right,
-                GameSlotInventory battery, MachineryText volumes, MachineryText modules, MachineryText status,
+                GameSlotInventory battery, MachineryText volumes, MachineryText status,
                 MachineryProgressBar progress, MachineryButton button)
             {
                 this.bay = bay;
@@ -167,7 +165,6 @@ namespace CoffeeCraft
                 this.right = right;
                 this.battery = battery;
                 this.volumes = volumes;
-                this.modules = modules;
                 this.status = status;
                 this.progress = progress;
                 this.button = button;
@@ -198,11 +195,6 @@ namespace CoffeeCraft
             /// </summary>
             internal void Refresh()
             {
-                if (modules != null)
-                {
-                    modules.SetText(Text.Get("cc.panel.modules",
-                        Modules.CountIn(bay), Balance.ModuleSlots));
-                }
                 if (volumes != null)
                 {
                     volumes.SetText(Text.Get("cc.panel.probe.volumes",

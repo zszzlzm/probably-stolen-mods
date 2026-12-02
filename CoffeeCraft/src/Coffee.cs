@@ -67,8 +67,17 @@ namespace CoffeeCraft
             }
         }
 
-        /// <summary>造一件成品。成分全部继承自浆瓶 + 机器加的水（B§4.3）。</summary>
-        internal static GameItem Create(Cup cup, int roast, float quality, int price)
+        /// <summary>
+        /// 成品的基础件：工厂和读档共用。
+        ///
+        /// **必须登记进物品目录**（`CoffeeCraftMod.OnItemDirectoryInit`）：`SaveManager.DecodeNodesInternal`
+        /// 读档只用 `SetSprite(atlas, path)` 还原贴图，**不还原 `useSpriteFromMod`**；没登记的 id 会走
+        /// `DirectoryMaster.Item` 的兜底 `CreateEmptyItem("Items/itematlas", "unknown")`，那个 item 的
+        /// `useSpriteFromMod = false`，于是按原版图集去 `harness.coffee-craft` 里找图 → null，
+        /// 读档后成品贴图整块空白（2026-12-02 实机）。登记之后读档先跑这个工厂（mod 贴图设好），
+        /// 再由 `SetSprite` 覆盖路径，`onLoaded` 再补一次（和 `BeanRecolor` 同一招）。
+        /// </summary>
+        internal static GameItem CreateBase()
         {
             GameItem item = ItemDirectory.CreateEmptyItem(ItemId)
                 .SetSpriteAndShapeFromMod(CoffeeCraftMod.ModId, Sprite);
@@ -80,6 +89,20 @@ namespace CoffeeCraft
             item.SetGameItemType("FOOD");
 
             ChemicalHelper.InitChemItem(item, isBlendable: true, isSoluble: true);
+            FoodItemHelper.InitFoodItem(item, Balance.BrewCalories, isCanned: false);
+
+            // 拥有标记：工厂从 `ItemDirectory.CreateEmptyItem` 起步，拿不到 `DirectoryMaster.Item`
+            // 默认给的那条 `IS_OWNED_TAG`，不补的话工具提示第一行会挂红字「（未拥有）」，
+            // 玩家会以为这杯不是自己的（还原蕨踩过同一个坑，见其 RETROSPECTIVE §3.1）。
+            item.onLoaded += OnLoaded;
+            return item;
+        }
+
+        /// <summary>造一件成品。成分全部继承自浆瓶 + 机器加的水（B§4.3）。</summary>
+        internal static GameItem Create(Cup cup, int roast, float quality, int price)
+        {
+            GameItem item = CreateBase();
+
             if (cup != null)
             {
                 for (int i = 0; i < cup.Ids.Count; i++)
@@ -87,17 +110,12 @@ namespace CoffeeCraft
                     ChemicalHelper.AddChemContentUL(item, cup.Ids[i], cup.Units[i]);
                 }
             }
-            FoodItemHelper.InitFoodItem(item, Balance.BrewCalories, isCanned: false);
 
             item.unitValue = price;
             Tags.SetInt(item, Tags.Quality, (int)Math.Round(quality));
             Tags.SetInt(item, Tags.Roast, roast);
 
-            // 拥有标记：工厂从 `ItemDirectory.CreateEmptyItem` 起步，拿不到 `DirectoryMaster.Item`
-            // 默认给的那条 `IS_OWNED_TAG`，不补的话工具提示第一行会挂红字「（未拥有）」，
-            // 玩家会以为这杯不是自己的（还原蕨踩过同一个坑，见其 RETROSPECTIVE §3.1）。
-            // `onLoaded` 再补一次，顺手修好本次修复之前做出来的旧档成品。
-            item.onLoaded += MarkOwned;
+            // 拥有标记（读档时由 `OnLoaded` 再补一次）。
             MarkOwned(item);
             CoffeeCraftMod.Log.Log("coffee: roast=" + roast + " Q=" + Text.Decimal1(quality)
                 + " value=" + price + " ml=" + Text.Decimal1(Liquids.Ml(cup == null ? 0 : cup.TotalUnits())));
@@ -111,6 +129,21 @@ namespace CoffeeCraft
             {
                 GeneralHelper.SetItemOwned(item);
             }
+        }
+
+        /// <summary>
+        /// 读档补丁：贴图 + 拥有标记。存档只存了 `spriteAtlasPath` / `spritePath` 两个字符串，
+        /// `useSpriteFromMod` 不在存档里（`SaveManager.DecodeNodesInternal` 用 `SetSprite` 还原），
+        /// 所以这里用 `SetSpriteAndShapeFromMod` 重新设一次；形状也从贴图重算（同 `BeanRecolor`）。
+        /// </summary>
+        private static void OnLoaded(GameItem item)
+        {
+            if (item == null)
+            {
+                return;
+            }
+            item.SetSpriteAndShapeFromMod(CoffeeCraftMod.ModId, Sprite);
+            MarkOwned(item);
         }
 
         // ── 评分（A§5）──────────────────────────────────────────────

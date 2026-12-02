@@ -90,11 +90,35 @@ namespace CoffeeCraft
             builder.AddLine(Text.Get("cc.tooltip.machine.power_brew", Balance.PowerBrew), true, Red);
             builder.AddLine(Text.Get("cc.tooltip.machine.brew_cap",
                 Balance.WaterMinMl, Balance.WaterMaxMl), true, Red);
+            // 四级门槛（K-119）：和磨豆机同一个写法，插满 4 个不显示红字。
+            string next = NextBrewerUpgrade(modules);
+            if (next != null)
+            {
+                builder.AddLine(next, true, Red);
+            }
+        }
+
+        /// <summary>咖啡机当前模块数之后的下一个门槛；已插满返回 <c>null</c>。</summary>
+        private static string NextBrewerUpgrade(int modules)
+        {
+            if (modules < Balance.BrewDoseModules)
+            {
+                return Text.Get("cc.tooltip.brewer.next_dose", Balance.BrewDoseModules);
+            }
+            if (modules < Balance.BrewWaterModules)
+            {
+                return Text.Get("cc.tooltip.brewer.next_water", Balance.BrewWaterModules);
+            }
+            if (modules < Balance.BrewInfoModules)
+            {
+                return Text.Get("cc.tooltip.brewer.next_info", Balance.BrewInfoModules);
+            }
             if (modules < Balance.BrewContinuousModules)
             {
-                builder.AddLine(Text.Get("cc.tooltip.need_module",
-                    Balance.BrewContinuousModules), true, Red);
+                return Text.Get("cc.tooltip.brewer.next_continuous",
+                    Balance.BrewContinuousModules);
             }
+            return null;
         }
 
         private static void AddGrinder(RichTextBuilder builder, GameItem machine)
@@ -103,11 +127,36 @@ namespace CoffeeCraft
             builder.AddLine(Text.Get("cc.tooltip.machine.power_grind", Balance.PowerGrind), true, Red);
             builder.AddLine(Text.Get("cc.tooltip.machine.grind_max",
                 Text.Decimal1(Balance.GrindMaxMl)), true, Red);
+            // 四级门槛（K-118）：红字只提示「下一个还差什么」，插满 4 个就不显示。
+            // 和原版搅拌机一样——能力行本身就是「没插满一眼看得出来」。
+            string next = NextGrinderUpgrade(modules);
+            if (next != null)
+            {
+                builder.AddLine(next, true, Red);
+            }
+        }
+
+        /// <summary>当前模块数之后的下一个门槛；已插满返回 <c>null</c>（不显示红字）。</summary>
+        private static string NextGrinderUpgrade(int modules)
+        {
+            if (modules < Balance.GrindLevelModules)
+            {
+                return Text.Get("cc.tooltip.grinder.next_level", Balance.GrindLevelModules);
+            }
+            if (modules < Balance.GrindInfoModules)
+            {
+                return Text.Get("cc.tooltip.grinder.next_info", Balance.GrindInfoModules);
+            }
+            if (modules < Balance.GrindDoseModules)
+            {
+                return Text.Get("cc.tooltip.grinder.next_dose", Balance.GrindDoseModules);
+            }
             if (modules < Balance.GrindContinuousModules)
             {
-                builder.AddLine(Text.Get("cc.tooltip.grinder.need_module",
-                    Balance.GrindContinuousModules), true, Red);
+                return Text.Get("cc.tooltip.grinder.next_continuous",
+                    Balance.GrindContinuousModules);
             }
+            return null;
         }
     }
 }

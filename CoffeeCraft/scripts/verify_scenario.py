@@ -60,6 +60,21 @@ def a75_rows(text):
     return out
 
 
+def a75_block(text):
+    """A§7.5 整段原文（用来做表格之外的文字断言）"""
+    out = []
+    inside = False
+    for line in text.splitlines():
+        if re.match(r'^###\s*7\.5', line):
+            inside = True
+            continue
+        if inside and re.match(r'^#{2,3}\s', line):
+            break
+        if inside:
+            out.append(line)
+    return u'\n'.join(out)
+
+
 def main():
     text = read(A)
     rows = a75_rows(text)
@@ -94,6 +109,20 @@ def main():
     claim(u'Upgrade.cs 不再自带 KitCost 字面量',
           not re.search(r'const int KitCost\s*=', read(UPGRADE)),
           u'Upgrade.cs 里还有 const int KitCost')
+
+    # 2026-12-02：开局两瓶水必须是灌满的基础水（K-109），不能退回空瓶
+    block = a75_block(text)
+    water_line = next((l for l in block.splitlines()
+                       if l.startswith('|') and u'饮用水' in l), u'')
+    claim(u'A§7.5「饮用水」写明基础水 / 750 ml',
+          u'基础水' in water_line and u'750' in water_line,
+          water_line.strip() or u'没找到饮用水那行')
+    claim(u'Scenario.cs 灌的是基础水（FillWithBaseWater）',
+          'WaterHelper.FillWithBaseWater' in scenario_src,
+          u'Scenario.cs 里没有 FillWithBaseWater')
+    claim(u'Scenario.cs 不再用 GiveStock 发空瓶',
+          'GiveStock("bottled_water"' not in scenario_src,
+          u'Scenario.cs 还留着 GiveStock("bottled_water", …)')
 
     bad = 0
     for name, ok, detail in RESULT:

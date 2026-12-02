@@ -82,15 +82,17 @@ if (Test-GameRunning) {
     & (Join-Path $root 'scripts\build.ps1')
     if ($LASTEXITCODE -ne 0) { Write-Host "FAIL: build/deploy exited $LASTEXITCODE"; exit 2 }
 
-    # 每次重编都会换哈希，不重签就会在游戏里变回「未审核（已禁用）」
+    # 改代码 / 改 mod 目录里任何文件才会换哈希；同源重编不换（照签一并无坏处）
     $py = Find-Python
+    # tools/ 在仓库根（$root 的上一级），不在模组目录下
+    $trust = Join-Path (Split-Path -Parent $root) 'tools\trust_local.py'
     if (-not $py) {
         Write-Host "FAIL: no python3 found, cannot re-trust the mod."
         Write-Host "      set `$env:COFFEECRAFT_PYTHON, or run manually:"
-        Write-Host "      python tools/trust_local.py --folder `"$modDir`" --id $modId --dll CoffeeCraftMod.dll"
+        Write-Host "      python `"$trust`" --folder `"$modDir`" --id $modId --dll CoffeeCraftMod.dll"
         exit 2
     }
-    & $py (Join-Path $root '..\tools\trust_local.py') --folder $modDir --id $modId --dll CoffeeCraftMod.dll
+    & $py $trust --folder $modDir --id $modId --dll CoffeeCraftMod.dll
     if ($LASTEXITCODE -ne 0) { Write-Host "FAIL: trust_local.py exited $LASTEXITCODE"; exit 2 }
 
     if (-not $NoLaunch) {

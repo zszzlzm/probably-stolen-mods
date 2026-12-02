@@ -55,8 +55,17 @@ namespace CoffeeCraft
         internal const float DoseDefaultSeconds = 8f;
         internal const int PowerGrind = 8;
 
+        /// <summary>解锁「研磨度调节」需要的化学模块数（A§2.3，2026-12-02 四级梯度）。</summary>
+        internal const int GrindLevelModules = 1;
+
+        /// <summary>解锁「面板读数」需要的化学模块数：料占比 / 余量 / 可装 / 剂量行里的「含料 ml」。</summary>
+        internal const int GrindInfoModules = 2;
+
+        /// <summary>解锁「时间调节」需要的化学模块数。不够时固定 <c>DoseDefaultSeconds</c>。</summary>
+        internal const int GrindDoseModules = 3;
+
         /// <summary>解锁「连续研磨」需要的化学模块数（A§2.3）。</summary>
-        internal const int GrindContinuousModules = 1;
+        internal const int GrindContinuousModules = 4;
 
         /// <summary>空转时长（G§3.4）：料不对时机器真转这么久，再停。</summary>
         internal const float GrindEmptySeconds = 1.5f;
@@ -69,11 +78,17 @@ namespace CoffeeCraft
         internal const float GrindPitchMin = 0.85f;
 
         // ── A§7.3 萃取 ────────────────────────────────────────────────
-        /// <summary>解锁水量滑条需要的化学模块数（A§2.3）。</summary>
-        internal const int BrewWaterModules = 1;
+        /// <summary>解锁剂量调节需要的化学模块数（2026-12-02 四级梯度，A§2.3）。</summary>
+        internal const int BrewDoseModules = 1;
+
+        /// <summary>解锁水量调节需要的化学模块数（A§2.3）。不够时固定 <c>WaterDefaultMl</c>。</summary>
+        internal const int BrewWaterModules = 2;
+
+        /// <summary>解锁「面板信息（预估 Q / 价）」需要的化学模块数（A§2.3）。</summary>
+        internal const int BrewInfoModules = 3;
 
         /// <summary>解锁连续萃取需要的化学模块数（A§2.3）。</summary>
-        internal const int BrewContinuousModules = 2;
+        internal const int BrewContinuousModules = 4;
 
         /// <summary>每杯耗时（B§3.2）。</summary>
         internal const float BrewSeconds = 2.5f;
@@ -210,7 +225,7 @@ namespace CoffeeCraft
         /// <summary>起手生豆颗数（A§7.5）：一颗 80 g 出 25.84 ml 糊，约 8 杯；同时每颗都能当种子。</summary>
         internal const int ScenarioBeans = 6;
 
-        /// <summary>起手饮用水瓶数（A§7.5）：一杯 90 ml，两瓶够开张。</summary>
+        /// <summary>起手饮用水瓶数（A§7.5）：一杯 90 ml；每瓶 750 ml 基础水（98–99 %，K-109）。</summary>
         internal const int ScenarioWaters = 2;
     }
 }

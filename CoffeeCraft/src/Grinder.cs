@@ -62,7 +62,6 @@ namespace CoffeeCraft
             SetupContainerSlot(target);
 
             // ── 控件（G§7.2 的顺序）─────────────────────────────────────
-            MachineryText modulesText = Lower(new MachineryText());
             MachineryText grindCaption = Lower(new MachineryText(Text.Get("cc.panel.grinder.grind")));
             MachinerySlider grindSlider = new MachinerySlider(Balance.GrindDefaultLevel);
             MachineryText grindValue = Lower(new MachineryText());
@@ -91,7 +90,7 @@ namespace CoffeeCraft
             continuousRow.Validate();
 
             MachineryStack control = MachineryStack.Vertical(
-                modulesText, grindCaption, grindSlider, grindValue,
+                grindCaption, grindSlider, grindValue,
                 doseText, doseButtons,
                 concText, leftText, roomText,
                 progressCaption, progress,
@@ -125,7 +124,7 @@ namespace CoffeeCraft
             AudioHelper.InitSmallMachine(machine);
 
             GrindRun run = new GrindRun(machine, bay, source, target, battery,
-                modulesText, grindSlider, grindValue, doseText,
+                grindSlider, grindValue, doseText,
                 new[] { minusBig, minusSmall, plusSmall, plusBig },
                 concText, leftText, roomText, lineText, progress, grindButton,
                 continuousButton, continuousLamp);
@@ -222,7 +221,6 @@ namespace CoffeeCraft
             private readonly GameSlotInventory target;
             private readonly GameSlotInventory battery;
 
-            private readonly MachineryText modulesText;
             private readonly MachinerySlider grindSlider;
             private readonly MachineryText grindValue;
             private readonly MachineryText doseText;
@@ -242,6 +240,9 @@ namespace CoffeeCraft
             private int grind = Balance.GrindDefaultLevel;
             private float doseSeconds = Balance.DoseDefaultSeconds;
             private bool continuous;
+
+            /// <summary>面板读数是否解锁（≥ <c>GrindInfoModules</c> 个化学模块）。由 <c>Refresh</c> 写。</summary>
+            private bool infoUnlocked;
 
             private bool running;
             private bool idleOnly;
@@ -274,7 +275,7 @@ namespace CoffeeCraft
 
             internal GrindRun(GameItem machine, GameGridInventory bay, GameSlotInventory source,
                 GameSlotInventory target, GameSlotInventory battery,
-                MachineryText modulesText, MachinerySlider grindSlider, MachineryText grindValue,
+                MachinerySlider grindSlider, MachineryText grindValue,
                 MachineryText doseText, MachineryButton[] doseButtons,
                 MachineryText concText, MachineryText leftText, MachineryText roomText,
                 MachineryText lineText, MachineryProgressBar progress, MachineryButton grindButton,
@@ -285,7 +286,6 @@ namespace CoffeeCraft
                 this.source = source;
                 this.target = target;
                 this.battery = battery;
-                this.modulesText = modulesText;
                 this.grindSlider = grindSlider;
                 this.grindValue = grindValue;
                 this.doseText = doseText;
@@ -404,7 +404,20 @@ namespace CoffeeCraft
             internal void Refresh()
             {
                 int modules = Modules.CountIn(bay);
+                // 四级梯度（2026-12-02 玩家定，A§2.3）：1 研磨度 / 2 读数 / 3 时间 / 4 连续。
+                // 0 个模块机器照样能磨：档位固定在默认值、时间固定 8 s、读数只显示「—」。
+                bool levelUnlocked = modules >= Balance.GrindLevelModules;
+                infoUnlocked = modules >= Balance.GrindInfoModules;
+                bool doseUnlocked = modules >= Balance.GrindDoseModules;
                 bool unlocked = modules >= Balance.GrindContinuousModules;
+                if (!levelUnlocked)
+                {
+                    grind = Balance.GrindDefaultLevel;
+                }
+                if (!doseUnlocked)
+                {
+                    doseSeconds = Balance.DoseDefaultSeconds;
+                }
                 if (!unlocked && continuous)
                 {
                     // 模块拔掉（要抽取器）之后开关自动回落（G§4.6）。
@@ -412,17 +425,16 @@ namespace CoffeeCraft
                     Tags.SetInt(machine, Tags.ContinuousGrind, 0);
                 }
 
-                modulesText.SetText(Text.Get("cc.panel.modules", modules, Balance.ModuleSlots));
 
                 grindSlider.SetRange(1f, Balance.GrindLevels, 1f);
                 grindSlider.SetInt(grind);
-                grindSlider.SetDisabled(running);
+                grindSlider.SetDisabled(running || !levelUnlocked);
                 grindValue.SetText(Text.Get("cc.panel.grinder.grind_value",
                     grind, Text.Get("cc.panel.grinder.grind_" + grind)));
 
                 for (int i = 0; i < doseButtons.Length; i++)
                 {
-                    doseButtons[i].SetDisabled(running || continuous);
+                    doseButtons[i].SetDisabled(running || continuous || !doseUnlocked);
                 }
                 SetDoseReading();
 
@@ -487,10 +499,14 @@ namespace CoffeeCraft
                 }
                 float pulp = plan * CurrentShare();
 
-                string text = Text.Get("cc.panel.grinder.dose_value",
-                    Text.Decimal2(continuous ? 0f : doseSeconds),
-                    Text.Decimal1(plan),
-                    Text.Decimal1(pulp));
+                string text = infoUnlocked
+                    ? Text.Get("cc.panel.grinder.dose_value",
+                        Text.Decimal2(continuous ? 0f : doseSeconds),
+                        Text.Decimal1(plan),
+                        Text.Decimal1(pulp))
+                    : Text.Get("cc.panel.grinder.dose_value_simple",
+                        Text.Decimal2(continuous ? 0f : doseSeconds),
+                        Text.Decimal1(plan));
                 if (text == lastDose)
                 {
                     return;
@@ -499,9 +515,16 @@ namespace CoffeeCraft
                 doseText.SetText(text);
             }
 
-            /// <summary>浆占比 / 余浆 / 可装三个读数（G§7.2）。</summary>
+            /// <summary>浆占比 / 余浆 / 可装三个读数（G§7.2）。未解锁时只写「—」，不动布局。</summary>
             private void UpdateReadings()
             {
+                if (!infoUnlocked)
+                {
+                    concText.SetStatus(Text.Get("cc.panel.grinder.conc"), "—");
+                    leftText.SetStatus(Text.Get("cc.panel.grinder.left"), "—");
+                    roomText.SetStatus(Text.Get("cc.panel.grinder.room"), "—");
+                    return;
+                }
                 GameItem left = source.childItem;
                 GameItem right = target.childItem;
                 float shareNow = CurrentShare();

@@ -86,15 +86,18 @@ namespace CoffeeCraft
             {
                 return;
             }
-            GameItem module1 = Owned(ModuleId);
-            GameItem module2 = Owned(ModuleId);
-            bool bay1 = module1 != null && Accept(machine, Modules.BayIndex, module1);
-            bool bay2 = module2 != null && Accept(machine, Modules.BayIndex, module2);
+            // 四级门槛（K-119）：插满，让剂量 / 水量 / 预估 / 连续全部解锁。
+            bool bayModules = true;
+            for (int i = 0; i < Balance.ModuleSlots && bayModules; i++)
+            {
+                GameItem module = Owned(ModuleId);
+                bayModules = module != null && Accept(machine, Modules.BayIndex, module);
+            }
             Ok("place", "battery=" + Flag(Accept(machine, 0, cell))
                 + " pulp=" + Flag(Accept(machine, 2, pulp))
                 + " water=" + Flag(Accept(machine, 3, water))
-                + " modules=" + Flag(bay1 && bay2));
-            Ok("modules", "count=" + Modules.Count(machine) + " (expected 2)");
+                + " modules=" + Flag(bayModules));
+            Ok("modules", "count=" + Modules.Count(machine) + " (expected " + Balance.ModuleSlots + ")");
 
             pulpSlot = MachineHelper.GetBodyStorage(machine, 2) as GameSlotInventory;
             waterSlot = MachineHelper.GetBodyStorage(machine, 3) as GameSlotInventory;

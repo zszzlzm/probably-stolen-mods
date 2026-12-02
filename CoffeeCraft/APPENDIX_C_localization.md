@@ -74,16 +74,16 @@
 | 上架（套装） | `cc.upgrade.bought` | 4 |
 | 起始专精 | `cc.scenario.barista.desc` | 8 |
 | 机器能力行 | `cc.tooltip.machine.brew_cap` | 5 |
-| 按钮说明 | `cc.tooltip.brewer.no_power` | 9 |
+| 按钮说明 | `cc.tooltip.brewer.next_continuous` | 17 |
 | 面板·烘焙 | `cc.panel.roaster.bottle` | 13 |
-| 面板·研磨 | `cc.panel.grinder.conc` | 24 |
-| 面板·萃取 | `cc.panel.brewer.all` | 31 |
+| 面板·研磨 | `cc.panel.grinder.conc` | 25 |
+| 面板·萃取 | `cc.panel.brewer.brew` | 26 |
 | 调试机 | `cc.brewer.selftest` | 21 |
-| 面板·通用 | `cc.panel.module` | 3 |
+| 面板·通用 | `cc.panel.module` | 2 |
 | 状态·烘焙 | `cc.status.roaster.already_burnt` | 6 |
 | 状态·研磨 | `cc.status.grinder.done` | 11 |
-| 状态·萃取 | `cc.status.brewer.batch` | 18 |
-| **合计** | | **222** |
+| 状态·萃取 | `cc.status.brewer.cups` | 17 |
+| **合计** | | **224** |
 <!-- count:end -->
 
 > 这张表**由 `scripts/count_strings.py` 生成**，不要手改：`python scripts/count_strings.py --write` 重写，
@@ -164,7 +164,7 @@
   （`PaperItemData` 只有 `name` / `description`，原版 `ChemistryGuide()` 同样只设这两个）。
   所以原本分开写的 flavor 已并入 desc（2026-11-30），不再保留单独的风味键。
 
-### 3.4 面板字段（58）
+### 3.4 面板字段（53）
 
 **烘焙机（12）**
 
@@ -197,6 +197,7 @@
 | `cc.panel.grinder.grind_1` … `_10` | 粉末级 / 面粉级 / 极细 / 很细 / 细 / 中细 / 中 / 中粗 / 粗 / 极粗 | Powder / Superfine / Extra fine / Very fine / Fine / Medium fine / Medium / Medium coarse / Coarse / Extra coarse |
 | `cc.panel.grinder.dose` | 剂量 | Dose |
 | `cc.panel.grinder.dose_value` | {0} s → {1} ml（含料 {2} ml） | {0} s → {1} ml ({2} ml coffee) |
+| `cc.panel.grinder.dose_value_simple` | {0} s → {1} ml | {0} s → {1} ml |
 | `cc.panel.grinder.conc` | 料占比 | Coffee share |
 | `cc.panel.grinder.conc_value` | {0} % | {0}% |
 | `cc.panel.grinder.left` | 余量 | Left |
@@ -223,36 +224,30 @@
 | `cc.panel.brewer.dose` | 剂量 | Dose |
 | `cc.panel.brewer.dose_value` | {0} ml · {1} | {0} ml · {1} |
 | `cc.panel.brewer.dose_hint` | 每杯 | per cup |
-| `cc.panel.brewer.one` | 一份 | One dose |
-| `cc.panel.brewer.all` | 整瓶 | Whole bottle |
 | `cc.panel.brewer.cup` | 成品 | Cup |
 | `cc.panel.brewer.output` | 输出 | Output |
 | `cc.panel.brewer.progress` | 进度 | Progress |
 | `cc.panel.brewer.water` | 水质 | Water purity |
 | `cc.panel.brewer.water_slot` | 水箱 | Water |
 | `cc.panel.brewer.water_amount` | 水量 | Water amount |
-| `cc.panel.brewer.water_value` | {0} ml · 推荐 {1} | {0} ml · rec. {1} |
+| `cc.panel.brewer.water_value` | {0} ml · ×{1} | {0} ml · ×{1} |
 | `cc.panel.brewer.extract` | 萃出 | Extracted |
-| `cc.panel.brewer.conc` | 浓度 | Strength |
-| `cc.panel.brewer.conc_value` | {0} % · ×{1} | {0}% · ×{1} |
 | `cc.panel.brewer.estimate` | 预估 | Estimate |
 | `cc.panel.brewer.estimate_value` | Q {0} · {1} cr | Q {0} · {1} cr |
-| `cc.panel.brewer.batch` | 批次 | Batch |
 | `cc.panel.brewer.continuous` | 连续萃取 | Continuous |
 | `cc.panel.brewer.brew` | 萃取 | Brew |
 | `cc.panel.brewer.stop` | 停止 | Stop |
 
-**模块（三台共用，2）**
+**模块（三台共用，1）**
 
 | 键 | zh | en |
 |---|---|---|
 | `cc.panel.module` | 化学模块 | Chem Module |
-| `cc.panel.modules` | 化学模块 {0} / {1} | Chem Modules {0} / {1} |
 
 - 化学模块仓那块面板的标题用 `cc.panel.module`（和原版机器一样，标签是「化学模块」而不是「模块」——这台机器只收这一种）。
-- 计数行 `cc.panel.modules` 三台共用，`{1}` 恒为 `ModuleSlots`（A§7.4），所以换仓位不用改文案。
+- 2026-12-02 删掉了「化学模块 0 / 4」这行计数（K-112）：槽位面板就在旁边，装了几个一眼能数，这行没人看。
 
-### 3.5 状态与错误（34）
+### 3.5 状态与错误（33）
 
 **烘焙机（6）**
 
@@ -301,7 +296,6 @@
 | `cc.status.brewer.ready` | 就绪（每杯 {0} ml） | Ready ({0} ml per cup) |
 | `cc.status.brewer.output_full` | 输出格放不下了 | Output is full |
 | `cc.status.brewer.refund` | 输出格满了，料退回来了 | Output was full — ingredients returned |
-| `cc.status.brewer.batch` | 第 {0} 杯 / 共 {1} 杯 · 余 {2} 杯 | Cup {0} of {1} · {2} more |
 | `cc.status.brewer.done` | 完成：{0} 分 · 价值 {1} | Done: {0} points · worth {1} |
 
 > 干烧不另设文案：沿用上面的「缺什么」提示（B§3.4），机器照常运转并报告一条原因。
@@ -441,7 +435,7 @@
 | `cc.tooltip.brewer.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.tooltip.need_module` | 需要 {0} 个化学模块 | Requires {0} Chem Modules |
 
-### 3.9 机器能力行（物品悬停，红字，5）
+### 3.9 机器能力行（物品悬停，红字，13）
 
 照原版加热板的「最高温度 / 加热速度」：**Early 悬停钩子**把这两三行插在售价之后、风味之前，
 一律 `LightRed`（E§8.3）。数字随模块数变。
@@ -453,9 +447,18 @@
 | `cc.tooltip.machine.grind_max` | 单次最多 {0} ml | Up to {0} ml per run |
 | `cc.tooltip.machine.power_brew` | 耗电 {0} / 杯 | Draws {0} power per cup |
 | `cc.tooltip.machine.brew_cap` | 水 {0}–{1} ml | Water {0}–{1} ml |
+| `cc.tooltip.grinder.next_level` | 需 {0} 个化学模块：研磨度调节 | Needs {0} chem module: grind level |
+| `cc.tooltip.grinder.next_info` | 需 {0} 个化学模块：面板读数 | Needs {0} chem modules: panel readouts |
+| `cc.tooltip.grinder.next_dose` | 需 {0} 个化学模块：时间调节 | Needs {0} chem modules: grind time |
+| `cc.tooltip.grinder.next_continuous` | 需 {0} 个化学模块：连续研磨 | Needs {0} chem modules: continuous |
+| `cc.tooltip.brewer.next_dose` | 需 {0} 个化学模块：剂量调节 | Needs {0} chem module: dose |
+| `cc.tooltip.brewer.next_water` | 需 {0} 个化学模块：水量调节 | Needs {0} chem modules: water amount |
+| `cc.tooltip.brewer.next_info` | 需 {0} 个化学模块：面板信息 | Needs {0} chem modules: panel info |
+| `cc.tooltip.brewer.next_continuous` | 需 {0} 个化学模块：连续萃取 | Needs {0} chem modules: continuous |
 
-- `cc.tooltip.need_module` 三台共用一个键，`{0}` 是门槛（研磨机 1、咖啡机水量 1、咖啡机连续 2，见 A§2.3）。
-  挂在被禁用的那个控件上：`MachineryButton.SetDescription` 或 `MachinerySlider.description`。
+- 研磨机的能力行多一条**按模块数切换**的提示（K-118）：0 / 1 / 2 / 3 个模块分别显示 `next_level` / `next_info` / `next_dose` / `next_continuous`，插满 4 个不显示。
+- 咖啡机同理（K-119）：0 / 1 / 2 / 3 个模块分别显示 `next_dose` / `next_water` / `next_info` / `next_continuous`，插满 4 个不显示。
+- `cc.tooltip.grinder.need_module` 挂在研磨机的「连续研磨」键上（`{0}` = `GrindContinuousModules`，现 4）；`cc.tooltip.need_module` 给咖啡机的「连续萃取」用（`{0}` = `BrewContinuousModules`，2，见 A§2.3）。
 
 > 料不对（空瓶、混液、浆太少）**不锁按钮**，让它干烧并走 §3.5 的状态提示——这是 B§3.4 / G§7.3 的分界线：
 > 料的问题让它响，机器没准备好才锁。

@@ -113,9 +113,14 @@ namespace CoffeeCraft
                 return;
             }
 
-            GameItem module = Owned(ModuleId);
-            bool bayOk = module != null && Accept(machine, Modules.BayIndex, module);
-            Ok("modules", "count=" + Modules.Count(machine) + " (expected 1) bay=" + Flag(bayOk));
+            // 四级门槛（K-117）：插满，让研磨度 / 读数 / 时间 / 连续全部解锁。
+            bool bayOk = true;
+            for (int i = 0; i < Balance.ModuleSlots && bayOk; i++)
+            {
+                GameItem module = Owned(ModuleId);
+                bayOk = module != null && Accept(machine, Modules.BayIndex, module);
+            }
+            Ok("modules", "count=" + Modules.Count(machine) + " (expected " + Balance.ModuleSlots + ") bay=" + Flag(bayOk));
             if (!bayOk)
             {
                 return;

@@ -52,7 +52,6 @@ namespace CoffeeCraft
 
             // ── 控件（顺序就是 R§7 那张表的顺序）───────────────────────
             // 一律关掉 uppercase：原版控件默认把文字转大写，读数会变成「40.0 S」，单位就错了。
-            MachineryText modulesText = Lower(new MachineryText());
             MachineryText heatCapText = Lower(new MachineryText());
             MachinerySlider heatSlider = new MachinerySlider(1f);
             MachineryText heatValueText = Lower(new MachineryText());
@@ -74,7 +73,7 @@ namespace CoffeeCraft
             lamps.Validate();
 
             MachineryStack control = MachineryStack.Vertical(
-                modulesText, heatCapText, heatSlider, heatValueText,
+                heatCapText, heatSlider, heatValueText,
                 lamps, phaseText, remainText, progressCaption, progress, start, stop);
             control.gap = 6;
             control.Validate();
@@ -104,7 +103,7 @@ namespace CoffeeCraft
             AudioHelper.InitSmallMachine(machine);
 
             RoastRun run = new RoastRun(machine, bay, bottle, battery,
-                modulesText, heatCapText, heatSlider, heatValueText,
+                heatCapText, heatSlider, heatValueText,
                 new[] { lampGreen, lampYellow, lampOrange, lampRed },
                 phaseText, remainText, progress, start, stop);
             runs[machine] = run;
@@ -205,7 +204,6 @@ namespace CoffeeCraft
             private readonly GameGridInventory bay;
             private readonly GameSlotInventory bottle;
             private readonly GameSlotInventory battery;
-            private readonly MachineryText modulesText;
             private readonly MachineryText heatCapText;
             private readonly MachinerySlider heatSlider;
             private readonly MachineryText heatValueText;
@@ -242,7 +240,7 @@ namespace CoffeeCraft
             internal float Progress => total <= 0f ? 0f : elapsed / total;
 
             internal RoastRun(GameItem machine, GameGridInventory bay, GameSlotInventory bottle,
-                GameSlotInventory battery, MachineryText modulesText, MachineryText heatCapText,
+                GameSlotInventory battery, MachineryText heatCapText,
                 MachinerySlider heatSlider, MachineryText heatValueText, IndicatorElement[] lamps,
                 MachineryText phaseText, MachineryText remainText, MachineryProgressBar progress,
                 MachineryButton start, MachineryButton stop)
@@ -251,7 +249,6 @@ namespace CoffeeCraft
                 this.bay = bay;
                 this.bottle = bottle;
                 this.battery = battery;
-                this.modulesText = modulesText;
                 this.heatCapText = heatCapText;
                 this.heatSlider = heatSlider;
                 this.heatValueText = heatValueText;
@@ -338,7 +335,6 @@ namespace CoffeeCraft
                     Tags.SetInt(machine, Tags.HeatSetting, heat);
                 }
 
-                modulesText.SetText(Text.Get("cc.panel.modules", modules, Balance.ModuleSlots));
                 heatCapText.SetText(Text.Get("cc.panel.roaster.heat_cap", cap));
                 heatSlider.SetRange(1f, cap, 1f);
                 heatSlider.SetInt(heat);

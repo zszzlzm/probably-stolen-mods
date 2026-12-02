@@ -77,6 +77,12 @@ Liquid.LiquidDict = Liquid.InitLiquidDict();  // public static，重建字典
 
 - 只写物品标签，不新增自定义存档结构；烘焙中途退出 = 本次作废，浆留在原料瓶。
 - 标签的存读档路径：`SaveItemNode.OnBeforeSerialize` / `OnAfterDeserialize`（详见 G§5.5 的核实结论）。
+- **成品 `cc_coffee` 必须登记进物品目录**（2026-12-02 实机：读档后成品贴图整块空白）：
+  `SaveManager.DecodeNodesInternal` 只用 `SetSprite(spriteAtlasPath, spritePath)` 还原贴图，**不还原 `useSpriteFromMod`**；
+  没登记的 id 走 `DirectoryMaster.Item` 的兜底 `CreateEmptyItem("Items/itematlas", "unknown")`，那个 item 的
+  `useSpriteFromMod = false`，于是按原版图集去 `harness.coffee-craft` 里找图 → null。
+  修法：`directory.Add(Coffee.ItemId, Coffee.CreateBase)`，读档先跑工厂把 mod 贴图设好，再由 `SetSprite` 覆盖路径；
+  `item.onLoaded` 里再 `SetSpriteAndShapeFromMod` + 补拥有标记（三台机器也是同一招，见 `Roaster.cs` / `Grinder.cs` / `Brewer.cs` 的 `onLoaded`）。
 - 卸载模组：瓶子退化成未知瓶/未知液体（与原版模组行为一致），手册里提醒先把咖啡喝掉。
 
 ---

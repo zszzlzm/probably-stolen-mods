@@ -53,7 +53,6 @@ namespace CoffeeCraft
             SetupContainerSlot(pulp, false);
             SetupContainerSlot(water, true);
 
-            MachineryText modulesText = Lower(new MachineryText());
             MachineryText pulpText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.pulp"), "—"));
             MachineryText leftText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.left"), "0 ml"));
             MachineryText shareText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.share"), "0 %"));
@@ -66,8 +65,6 @@ namespace CoffeeCraft
             MachineryButton plusSmall = new MachineryButton("+0.1", null, 24);
             MachineryButton plusBig = new MachineryButton("+0.5", null, 24);
             MachineryText doseValue = Lower(new MachineryText());
-            MachineryButton oneButton = new MachineryButton(Text.Get("cc.panel.brewer.one"));
-            MachineryButton allButton = new MachineryButton(Text.Get("cc.panel.brewer.all"));
             MachineryText cupText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.cup"), "0 ml"));
             MachineryText waterQuality = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.water"), "—"));
             MachineryText waterCaption = Lower(new MachineryText(Text.Get("cc.panel.brewer.water_amount")));
@@ -77,9 +74,7 @@ namespace CoffeeCraft
             MachineryButton waterPlusBig = new MachineryButton("+10", null, 24);
             MachineryText waterValue = Lower(new MachineryText());
             MachineryText extractText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.extract"), "—"));
-            MachineryText concText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.conc"), "—"));
             MachineryText estimateText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.estimate"), "—"));
-            MachineryText batchText = Lower(MachineryText.Status(Text.Get("cc.panel.brewer.batch"), "—"));
             MachineryText progressCaption = Lower(new MachineryText(Text.Get("cc.panel.brewer.progress")));
             MachineryProgressBar progress = new MachineryProgressBar(0f);
             MachineryButton brewButton = new MachineryButton(Text.Get("cc.panel.brewer.brew"));
@@ -91,10 +86,6 @@ namespace CoffeeCraft
             MachineryStack doseButtons = MachineryStack.Horizontal(minusBig, minusSmall, plusSmall, plusBig);
             doseButtons.gap = 2;
             doseButtons.Validate();
-
-            MachineryStack doseRow = MachineryStack.Horizontal(oneButton, allButton);
-            doseRow.gap = 3;
-            doseRow.Validate();
 
             MachineryStack waterButtons = MachineryStack.Horizontal(
                 waterMinusBig, waterMinusSmall, waterPlusSmall, waterPlusBig);
@@ -108,17 +99,17 @@ namespace CoffeeCraft
             // 控制区分成两块并排（2026-11-30，玩家反馈面板太高）：
             // 原来 23 个控件竖成一列，面板高度近 500 px，比槽位区高出一倍多。
             // 拆成「料与剂量」「水与结果」两栏后，面板高度由 4×4 输出格决定（约 200 px），
-            // 宽度只多一列。左栏偏「放什么」，右栏偏「出什么 + 怎么按」。
+            // 宽度只多一列。2026-12-02 两栏高度差 200 px（左矮右高），把「萃出」「预估」
+            // 挪到左栏剂量值下面：左边是「放料 → 拨剂量 → 这杯萃出多少、值多少」，
+            // 右边是「水质 → 水量 → 进度 → 按钮」。K-116。
             MachineryStack recipeColumn = MachineryStack.Vertical(
-                modulesText,
                 pulpText, leftText, shareText, drawText, cupText,
-                doseCaption, doseButtons, doseValue, doseRow);
+                doseCaption, doseButtons, doseValue, extractText, estimateText);
             recipeColumn.gap = 4;
             recipeColumn.Validate();
 
             MachineryStack brewColumn = MachineryStack.Vertical(
                 waterQuality, waterCaption, waterButtons, waterValue,
-                extractText, concText, estimateText, batchText,
                 progressCaption, progress, brewButton, continuousRow, lineText);
             brewColumn.gap = 4;
             brewColumn.Validate();
@@ -149,10 +140,10 @@ namespace CoffeeCraft
             AudioHelper.InitSmallMachine(machine);
 
             BrewRun run = new BrewRun(machine, bay, pulp, water, battery, output,
-                modulesText, pulpText, leftText, shareText, drawText,
+                pulpText, leftText, shareText, drawText,
                 minusBig, minusSmall, plusSmall, plusBig, doseValue, cupText, waterQuality,
                 waterMinusBig, waterMinusSmall, waterPlusSmall, waterPlusBig, waterValue,
-                extractText, concText, estimateText, batchText,
+                extractText, estimateText,
                 progress, brewButton, continuousButton, continuousLamp, lineText);
             runs[machine] = run;
 
@@ -174,8 +165,6 @@ namespace CoffeeCraft
             waterMinusSmall.SetCallback(() => run.NudgeWater(-1));
             waterPlusSmall.SetCallback(() => run.NudgeWater(1));
             waterPlusBig.SetCallback(() => run.NudgeWater(10));
-            oneButton.SetCallback(() => run.SetDoseOne());
-            allButton.SetCallback(() => run.SetDoseAll());
             brewButton.SetCallback(run.Press);
             continuousButton.SetCallback(run.ToggleContinuous);
 
@@ -222,7 +211,6 @@ namespace CoffeeCraft
             private readonly GameSlotInventory battery;
             private readonly GameGridInventory output;
 
-            private readonly MachineryText modulesText;
             private readonly MachineryText pulpText;
             private readonly MachineryText leftText;
             private readonly MachineryText shareText;
@@ -240,9 +228,7 @@ namespace CoffeeCraft
             private readonly MachineryButton waterPlusBig;
             private readonly MachineryText waterValue;
             private readonly MachineryText extractText;
-            private readonly MachineryText concText;
             private readonly MachineryText estimateText;
-            private readonly MachineryText batchText;
             private readonly MachineryProgressBar progress;
             private readonly MachineryButton brewButton;
             private readonly MachineryButton continuousButton;
@@ -253,6 +239,9 @@ namespace CoffeeCraft
             private float doseMl = Balance.UngroundDoseMl;
             private int waterMl = Balance.WaterDefaultMl;
             private bool continuous;
+
+            /// <summary>预估行是否解锁（≥ <c>BrewInfoModules</c> 个化学模块）。由 <c>Refresh</c> 写。</summary>
+            private bool infoUnlocked;
 
             private bool running;
             private bool idleOnly;
@@ -268,7 +257,9 @@ namespace CoffeeCraft
 
             /// <summary>这一杯从浆瓶里实际扣走的成分。</summary>
             private readonly Coffee.Cup cup = new Coffee.Cup();
-            private int cupWaterUnits;
+            /// <summary>这一杯从水箱抽走的成分（含杂质），退款时按原样还回去（K-120）。</summary>
+            private readonly List<string> cupWaterIds = new List<string>();
+            private readonly List<int> cupWaterPartUnits = new List<int>();
             private int cupPulpUnits;
             private int cupTotalUnits;
             private float cupQuality;
@@ -289,7 +280,7 @@ namespace CoffeeCraft
 
             internal BrewRun(GameItem machine, GameGridInventory bay, GameSlotInventory pulpSlot,
                 GameSlotInventory waterSlot, GameSlotInventory battery, GameGridInventory output,
-                MachineryText modulesText, MachineryText pulpText, MachineryText leftText,
+                MachineryText pulpText, MachineryText leftText,
                 MachineryText shareText, MachineryText drawText,
                 MachineryButton minusBig, MachineryButton minusSmall,
                 MachineryButton plusSmall, MachineryButton plusBig,
@@ -297,7 +288,7 @@ namespace CoffeeCraft
                 MachineryButton waterMinusBig, MachineryButton waterMinusSmall,
                 MachineryButton waterPlusSmall, MachineryButton waterPlusBig,
                 MachineryText waterValue, MachineryText extractText,
-                MachineryText concText, MachineryText estimateText, MachineryText batchText,
+                MachineryText estimateText,
                 MachineryProgressBar progress, MachineryButton brewButton,
                 MachineryButton continuousButton, IndicatorElement continuousLamp,
                 MachineryText lineText)
@@ -308,7 +299,6 @@ namespace CoffeeCraft
                 this.waterSlot = waterSlot;
                 this.battery = battery;
                 this.output = output;
-                this.modulesText = modulesText;
                 this.pulpText = pulpText;
                 this.leftText = leftText;
                 this.shareText = shareText;
@@ -326,9 +316,7 @@ namespace CoffeeCraft
                 this.waterPlusBig = waterPlusBig;
                 this.waterValue = waterValue;
                 this.extractText = extractText;
-                this.concText = concText;
                 this.estimateText = estimateText;
-                this.batchText = batchText;
                 this.progress = progress;
                 this.brewButton = brewButton;
                 this.continuousButton = continuousButton;
@@ -481,26 +469,6 @@ namespace CoffeeCraft
                 }
                 waterMl = next;
                 Tags.SetInt(machine, Tags.WaterSetting, waterMl);
-            }
-
-            internal void SetDoseOne()
-            {
-                if (running)
-                {
-                    return;
-                }
-                ApplyDose(Balance.OptimalDoseMlByRoast[RoastLevel() < 0 ? 0 : Math.Min(3, RoastLevel())]);
-                Refresh();
-            }
-
-            internal void SetDoseAll()
-            {
-                if (running)
-                {
-                    return;
-                }
-                ApplyDose(DoseMax());
-                Refresh();
             }
 
             private void ApplyDose(float value)
@@ -767,13 +735,41 @@ namespace CoffeeCraft
                 cupTotalUnits = moved;
                 float cupCaffeineMl = Liquids.Ml(cup.UnitsOf("caffeine"));
 
-                // 水：只扣 W ml 的 water 那一相，杂质留在瓶里。
-                cupWaterUnits = need;
-                PartStateRemove(water, Liquid.GetCurrentPartFromId("water"), need);
-                cup.Add("water", need);
+                // 水：按比例抽（和水培机的 WaterHelper.RemoveMl 同一个思路），杂质跟着一起走，
+                // 所以瓶里水质不会越用越差（2026-12-02，K-120）。
+                // 面板设定的是 W ml「水」，按比例要倒出的液体是 W / purity，多出来的是杂质。
+                cupWaterIds.Clear();
+                cupWaterPartUnits.Clear();
+                int waterTotal = Liquids.TotalAmount(water);
+                int waterTake = purity > 0f ? (int)Math.Ceiling(need / purity) : need;
+                if (waterTake > waterTotal)
+                {
+                    waterTake = waterTotal;
+                }
+                List<string> wIds = new List<string>();
+                List<int> wUnits = new List<int>();
+                CollectParts(water, wIds, wUnits);
+                int waterMoved = 0;
+                for (int i = 0; i < wIds.Count; i++)
+                {
+                    int want = (int)((long)wUnits[i] * waterTake / waterTotal);
+                    if (want <= 0)
+                    {
+                        continue;
+                    }
+                    if (want > wUnits[i])
+                    {
+                        want = wUnits[i];
+                    }
+                    PartStateRemove(water, Liquid.GetCurrentPartFromId(wIds[i]), want);
+                    cup.Add(wIds[i], want);
+                    cupWaterIds.Add(wIds[i]);
+                    cupWaterPartUnits.Add(want);
+                    waterMoved += want;
+                }
 
                 float actualPulpMl = Liquids.Ml(cupPulpUnits);
-                float actualTotalMl = Liquids.Ml(cupTotalUnits) + Liquids.Ml(need);
+                float actualTotalMl = Liquids.Ml(cupTotalUnits) + Liquids.Ml(waterMoved);
                 float extractRate = Balance.WaterPerPulp * actualPulpMl <= 0f
                     ? 0f
                     : Liquids.Ml(need) / (Balance.WaterPerPulp * actualPulpMl);
@@ -938,16 +934,28 @@ namespace CoffeeCraft
                     {
                         for (int i = 0; i < cup.Ids.Count; i++)
                         {
-                            if (cup.Ids[i] == "water")
+                            // 水侧成分（含杂质）按 cupWaterIds 还回水箱，剩下的是浆（K-120）。
+                            int fromWater = 0;
+                            for (int k = 0; k < cupWaterIds.Count; k++)
                             {
-                                continue;
+                                if (cupWaterIds[k] == cup.Ids[i])
+                                {
+                                    fromWater += cupWaterPartUnits[k];
+                                }
                             }
-                            WaterHelper.AddLiquid(pulp, cup.Ids[i], cup.Units[i]);
+                            int toPulp = cup.Units[i] - fromWater;
+                            if (toPulp > 0)
+                            {
+                                WaterHelper.AddLiquid(pulp, cup.Ids[i], toPulp);
+                            }
                         }
                     }
                     if (water != null)
                     {
-                        WaterHelper.AddLiquid(water, "water", cupWaterUnits);
+                        for (int i = 0; i < cupWaterIds.Count; i++)
+                        {
+                            WaterHelper.AddLiquid(water, cupWaterIds[i], cupWaterPartUnits[i]);
+                        }
                     }
                 }
                 catch (Exception e)
@@ -990,19 +998,26 @@ namespace CoffeeCraft
             internal void Refresh()
             {
                 int modules = Modules.CountIn(bay);
+                // 四级梯度（2026-12-02 玩家定，A§2.3）：1 剂量 / 2 水量 / 3 面板信息 / 4 连续。
+                // 0 个模块照样能萃：剂量固定在默认值、水量固定 90、预估只写「—」。
+                bool doseUnlocked = modules >= Balance.BrewDoseModules;
                 bool waterUnlocked = modules >= Balance.BrewWaterModules;
+                infoUnlocked = modules >= Balance.BrewInfoModules;
                 bool continuousUnlocked = modules >= Balance.BrewContinuousModules;
                 if (!continuousUnlocked && continuous)
                 {
                     continuous = false;
                     Tags.SetInt(machine, Tags.ContinuousBrew, 0);
                 }
+                if (!doseUnlocked)
+                {
+                    doseMl = Balance.UngroundDoseMl;
+                }
                 if (!waterUnlocked)
                 {
                     waterMl = Balance.WaterDefaultMl;
                 }
 
-                modulesText.SetText(Text.Get("cc.panel.modules", modules, Balance.ModuleSlots));
 
                 GameItem pulp = pulpSlot.childItem;
                 float dMin = DoseMin();
@@ -1020,7 +1035,7 @@ namespace CoffeeCraft
                     dMax = dMin + Balance.DoseStepMl;
                 }
                 // 到边界就把那个方向的两个按钮灰掉，玩家一眼知道还能不能加。
-                bool doseLocked = running || pulp == null;
+                bool doseLocked = running || pulp == null || !doseUnlocked;
                 minusBig.SetDisabled(doseLocked || doseMl <= dMin + 0.0001f);
                 minusSmall.SetDisabled(doseLocked || doseMl <= dMin + 0.0001f);
                 plusSmall.SetDisabled(doseLocked || doseMl >= dMax - 0.0001f);
@@ -1034,8 +1049,6 @@ namespace CoffeeCraft
                 waterMinusSmall.SetDisabled(waterLocked || waterMl <= Balance.WaterMinMl);
                 waterPlusSmall.SetDisabled(waterLocked || waterMl >= Balance.WaterMaxMl);
                 waterPlusBig.SetDisabled(waterLocked || waterMl >= Balance.WaterMaxMl);
-                waterValue.SetText(Text.Get("cc.panel.brewer.water_value",
-                    waterMl, RecommendedWaterMl()));
 
                 continuousButton.SetDisabled(running || !continuousUnlocked);
                 continuousButton.SetDescription(continuousUnlocked
@@ -1133,12 +1146,15 @@ namespace CoffeeCraft
                 extractText.SetStatus(Text.Get("cc.panel.brewer.extract"),
                     Text.Decimal1(extracted) + " / " + Text.Decimal1(doseMl) + " ml");
 
+                // 2026-12-02：浓度百分比这一行删了（K-109）。阈值 0.1311 不显示在界面上，
+                // 所以「20 %」只会让人以为还有加成，其实 ≥13.11 % 就封顶 ×1.00。
+                // 系数本身仍有意义（直接乘在 Q 上），并进下一行「预估」。
+                // 2026-12-02：系数挪到水量行（它是水加多了的直接后果），
+                // 「推荐 N ml」一并去掉（K-115）。水量行要等 factor 算出来才刷。
                 float total = draw + waterNow;
-                float conc = total <= 0f ? 0f : doseMl / total;
                 float factor = Coffee.ConcentrationFactor(doseMl, total);
-                concText.SetStatus(Text.Get("cc.panel.brewer.conc"),
-                    Text.Get("cc.panel.brewer.conc_value", Text.Decimal1(conc * 100f),
-                        Text.Decimal2(factor)));
+                waterValue.SetText(Text.Get("cc.panel.brewer.water_value",
+                    waterMl, Text.Decimal2(factor)));
 
                 // 这一杯能带走的咖啡因：按比例舀出（§4.2.1），和成杯时同一个比。
                 int bottleTotal = Liquids.TotalAmount(pulp);
@@ -1150,20 +1166,16 @@ namespace CoffeeCraft
                 float s2 = Coffee.DoseScore(roast, extracted, grind > 0);
                 float s3 = Coffee.WaterScore(purity);
                 float q = Coffee.Quality(s1, s2, s3, factor);
-                estimateText.SetStatus(Text.Get("cc.panel.brewer.estimate"),
-                    Text.Get("cc.panel.brewer.estimate_value", Text.Decimal1(q),
-                        Coffee.PriceOf(extracted, cupCaffeineMl, q)));
-
-                if (continuous && running)
+                if (infoUnlocked)
                 {
-                    int totalCups = Mathf.Max(1, EstimatedCups());
-                    int remain = Mathf.Max(0, totalCups - cupIndex);
-                    batchText.SetStatus(Text.Get("cc.panel.brewer.batch"),
-                        Text.Get("cc.status.brewer.batch", cupIndex, totalCups, remain));
+                    estimateText.SetStatus(Text.Get("cc.panel.brewer.estimate"),
+                        Text.Get("cc.panel.brewer.estimate_value", Text.Decimal1(q),
+                            Coffee.PriceOf(extracted, cupCaffeineMl, q)));
                 }
                 else
                 {
-                    batchText.SetStatus(Text.Get("cc.panel.brewer.batch"), "—");
+                    // 3 个模块才给「这杯值多少」（K-119）；没解锁时留一个破折号，行高不变。
+                    estimateText.SetStatus(Text.Get("cc.panel.brewer.estimate"), "—");
                 }
             }
 
@@ -1218,36 +1230,6 @@ namespace CoffeeCraft
             private int WaterNeed()
             {
                 return Liquids.Ul(waterMl);
-            }
-
-            /// <summary>把这一份浆泡干净要多少水：5 × 剂量，向上取整，再夹进量程（面板上的「推荐」）。</summary>
-            private int RecommendedWaterMl()
-            {
-                int need = Mathf.CeilToInt(Balance.WaterPerPulp * doseMl);
-                if (need < Balance.WaterMinMl)
-                {
-                    need = Balance.WaterMinMl;
-                }
-                if (need > Balance.WaterMaxMl)
-                {
-                    need = Balance.WaterMaxMl;
-                }
-                return need;
-            }
-
-            private int EstimatedCups()
-            {
-                float pulpMl = PulpMl(pulpSlot.childItem);
-                int byPulp = (int)(pulpMl / Math.Max(0.01f, doseMl));
-                int byWater = waterMl <= 0 ? 0 : Liquids.AmountOf(waterSlot.childItem, "water") / WaterNeed();
-                int byPower = 99;
-                int byOutput = 8;
-                int cups = Math.Min(Math.Min(byPulp, byWater), Math.Min(byPower, byOutput));
-                if (cups > Balance.BrewMaxCups)
-                {
-                    cups = Balance.BrewMaxCups;
-                }
-                return Math.Max(0, cups);
             }
 
             private static float PulpMl(GameItem bottle)

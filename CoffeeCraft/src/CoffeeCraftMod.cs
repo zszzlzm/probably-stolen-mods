@@ -82,7 +82,7 @@ namespace CoffeeCraft
             // M0 的探针只在本机用（K-68 / K-99）：发布版用 -NoProbe 编译，这一段根本不进 DLL。
             // 别用「放个文件就打开」那招——任何 System.IO 调用都会被加载器记成
             // 「读取或写入此电脑上任意位置的文件」这个未声明权限，模组直接不加载（E§8.5）。
-            string ids = Roaster.ItemId + ", " + Grinder.ItemId + ", " + Brewer.ItemId;
+            string ids = Roaster.ItemId + ", " + Grinder.ItemId + ", " + Brewer.ItemId + ", " + Coffee.ItemId;
 #if COFFEE_PROBE
             directory.Add(ProbeMachine.ItemId, ProbeMachine.Create);
             ids = ProbeMachine.ItemId + ", " + ids;
@@ -90,6 +90,9 @@ namespace CoffeeCraft
             directory.Add(Roaster.ItemId, Roaster.Create);
             directory.Add(Grinder.ItemId, Grinder.Create);
             directory.Add(Brewer.ItemId, Brewer.Create);
+            // 成品也要登记：读档 `SaveManager` 只调 `SetSprite`，不还原 `useSpriteFromMod`，
+            // 没登记的 id 会拿到兜底空物品、贴图变空白（E§4 / K-110）。
+            directory.Add(Coffee.ItemId, Coffee.CreateBase);
             Log.Log("registered item ids: " + ids);
         }
 
