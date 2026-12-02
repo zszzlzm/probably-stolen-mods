@@ -11,7 +11,7 @@
 | M1 | 烘焙机 `cc_roaster` | [R](docs/implemented/SPEC_roaster.md) | `src/Roaster.cs`、`RoastAudio.cs`、`RoastSelfTest.cs` | `fcfb04e` M1 落地；`3b933f6` 焦浆规则；`9534da0` 转化方向 | 自检十炉；F§1 第 3–6、20 条 |
 | M2 | 研磨机 `cc_grinder` | [G](docs/implemented/SPEC_grinder.md) | `src/Grinder.cs`、`GrindAudio.cs`、`GrindSelfTest.cs` | `fa8ba03` M2 落地；`c829909`/`fa0ba69`/`41a30b4` 连续研磨修正；`1bc6755` 自定义名称显示、删 `CC_DOSE` | 2026-11-30 16:24 游戏内自检 **PASS**（23 项）；F§1 第 7–8、15、17 条 |
 | M3 | 咖啡机 `cc_brewer` | [B](docs/implemented/SPEC_brewer.md) | `src/Brewer.cs`、`BrewAudio.cs`、`BrewSelfTest.cs`、`Coffee.cs` | 2026-11-30 M3 落地 | 2026-11-30 17:09 游戏内自检 **PASS**（13 行）；输出格真实放入已验 |
-| M4 | 区域加价 + 手册 | [B§4.4](docs/implemented/SPEC_brewer.md)；[D§1.2](APPENDIX_D_art_audio.md) | `src/Coffee.cs`（`ItemFeature` 写区域加成）、`mod/Books/cc_manual.json`、`scripts/layout_manual.py` | `a80c1ff` 改挂 `OnAddedToWeightedArea`；`7ae2cd3` 实测记录；`9ec264f` 套件上架；`4fe0580`→`d99bbe1` 手册九页 | 2026-11-30 18:10 区域加价 **PASS**（179 → 上层 286 / 下层 152）；手册九页玩家实机翻页核对 |
+| M4 | 区域加价 + 手册 | [B§4.4](docs/implemented/SPEC_brewer.md)；[D§1.2](APPENDIX_D_art_audio.md) | `src/Coffee.cs`（`ItemFeature` 写区域加成）、`mod/Books/cc_manual.json`、`scripts/layout_manual.py` | `a80c1ff` 改挂 `OnAddedToWeightedArea`；`7ae2cd3` 实测记录；`9ec264f` 套件上架；`4fe0580`→`d99bbe1` 手册九页 | 2026-11-30 18:10 区域加价 **PASS**（179 → 上层 286 / 下层 152；**基数是改价前的 179，K-105 之后现价 222，数值待重测**）；手册九页玩家实机翻页核对 |
 | M0 | 技术验证机 `cc_probe` | — | `src/ProbeMachine.cs`、`ProbeSelfTest.cs` | 早期骨架 | F§2 八步冒烟 + F§2.1 一键自检 |
 
 三台机器共用的骨架仍留在根目录的实现里：`Liquids.cs`、`Modules.cs`、`Tags.cs`、`Tick.cs`、`Text.cs`、`Balance.cs`、`CoffeeCraftMod.cs`。
@@ -23,12 +23,13 @@
 | 2026-12-01 | 咖啡机 `cc_brewer` | 价格重构（K-105 + K-106）**待实机** | 价格改成 `c = 0.875·萃出量 × 12.666 + 杯内咖啡因 × 5.39`、再乘 Q%（标准杯 205 + 17 = 222）；水量 80–100 换四个按钮、`WaterPerPulp` 1.62 → 5。`build.ps1 -NoProbe` 通过、已重签。自检期望值已改（18.5 ml 浆 + 93 ml 水 → Q 100；有咖啡因 222、自检那瓶无咖啡因 205；余水 7 ml），**PASS 要开游戏才有**。顺带要看：一杯 131 ml 的显示、连打 8 杯 720 ml 水够不够、四按钮那排的排版 |
 | 2026-11-30 16:24 | 研磨机 `cc_grinder` | **PASS**，23 项 case 全 ok | 报告 `ModData/harness_coffee-craft/grindselftest.txt`；名称通道实测 `name=中烘咖啡浆 · 研磨 5`；`case topup` 目标瓶是混浆（cc_dark 6 + cc_light 5）→ `name=-`，符合「混浆不写名」，但该用例因此没有覆盖「续磨后名字刷新」 |
 | 2026-11-30 17:09 | 咖啡机 `cc_brewer` | **PASS**，13 行用例全 ok | 报告 `ModData/harness_coffee-craft/brewselftest.txt`；`case math` s1/s2/s3 全 1.00、Q=100 / 价 222；`case single drain` 浆 21.5 / 水 70.0 精确；**输出格真实路径跑通**（`cups=2 in output=2`，两杯 1×2 成品都放进了 4×4 输出格）；`case dirty` 水占 50 % 时 `Problem()`=「水质过低（50 %）」。尚未实测：区域加价、面板高度、退出重进后的存档表现 |
-| 2026-11-30 18:10 | 咖啡机 `cc_brewer` | **区域加价 PASS** | 浅烘基础价 179：上层区 零售 +15 / 小费 +15 / **地区口味 +30** → 总计 **286**（×1.60）；下层区 零售 +15 / **地区口味 −30** → **152**（×0.85）。日志两行 `region: faction=… roast=0 -> ±30 %`。修的是 K-84 的挂点错误（原挂 `OnAddedToClientArea` 不触发） |
+| 2026-11-30 18:10 | 咖啡机 `cc_brewer` | **区域加价 PASS** | **旧价记录**（K-105 把基数从 179 改成 222 之前）：浅烘基础价 179：上层区 零售 +15 / 小费 +15 / **地区口味 +30** → 总计 **286**（×1.60）；下层区 零售 +15 / **地区口味 −30** → **152**（×0.85）。日志两行 `region: faction=… roast=0 -> ±30 %`。修的是 K-84 的挂点错误（原挂 `OnAddedToClientArea` 不触发） |
 | 2026-11-30 17:21 | 咖啡机 `cc_brewer` | 面板实机确认 | 截图核对：五个槽位标签（化学模块 / 浆瓶 / **水箱** / 输出）齐全；控制列 20 余行**无截断**，底部「完成：74.9 分 · 价值 172」完整可见；`172 = round(22 + 2×74.9)` 与公式一致；tooltip「预估价值 172 / 基础价值 172」相等，符合 K-83（不在顾客区不加价）。同时复现了「**（未拥有）** 咖啡」红字，17:22 已修（`bf2a159`） |
 
 ## 未实现（仍在计划）
 
-- M5 美术 + 打包发布：工坊缩略图与长描述、音效终版（版本号与 `cc_probe` 的去留已定，见 K-99）
+- M5 美术 + 打包发布：**图 6 张、音效 17 个（17/17 通过）、工坊长描述与封面、打包管线都已完成**（2026-12-02）。剩下三件：① 3 张工坊截图（要进游戏拍）；② 工坊条目还没上传（包在 `dist/CoffeeCraft-v1.0.0/`）；③ **咖啡机自检报告停在 12-01 14:11**（`modules count=2`、`water=30`），新门槛下会失败，要重跑。
+- K-77 的面板按钮上色（Harmony postfix `ApplyState`）当时说「留到 M5 与三台面板配色一起做」，**建议推到 1.1**：它只影响观感，且按钮文字颜色没有现成 API。
 
 ## 归档说明
 
