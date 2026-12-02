@@ -12,7 +12,7 @@ Source for nine mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0](
 | 滤芯打印机 / Filter Cartridge Printer | [3840097356](https://steamcommunity.com/sharedfiles/filedetails/?id=3840097356) | 1.2.1 | 一台新机器：按五类截留物质打印 37 种专用滤芯（含「全部污染物」组合芯），打印一次 120 电；水滤芯用于脱水；自带机身贴图 | [`FilterPrinter/`](FilterPrinter/) |
 | 下层药房 / Lower-District Pharmacy | [3840842240](https://steamcommunity.com/sharedfiles/filedetails/?id=3840842240) | 1.0.3 | 化学精制机两条配方：澄心剂（价值 12）、消痛片（价值 20）；v1.0.3 换澄心剂贴图 | [`Pharmacy/`](Pharmacy/) |
 | 净化无上限 / Purifying Uncapped | [3841246322](https://steamcommunity.com/sharedfiles/filedetails/?id=3841246322) | 1.0.0 | 一个 Prefix，把净化上限从 95% 提到 100% | [`PurifyingUncapped/`](PurifyingUncapped/) |
-| 拾荒手记 / Scavenger's Notes | [3841523504](https://steamcommunity.com/sharedfiles/filedetails/?id=3841523504) | 0.3.0 | 6×4 拾荒小游戏：线索、手电、放大镜 | [`ScavGame/`](ScavGame/) |
+| 更好的拾荒 / Scavenger's Notes | [3841523504](https://steamcommunity.com/sharedfiles/filedetails/?id=3841523504) | 0.3.0 | 6×4 拾荒小游戏：线索、手电、放大镜（工坊条目原名「拾荒手记」） | [`ScavGame/`](ScavGame/) |
 | 还原剂蕨 / Reduction Fern | [3844217940](https://steamcommunity.com/sharedfiles/filedetails/?id=3844217940) | 0.1.3 | 新作物还原蕨：种出来、割下来、搅碎就是还原剂 | [`ReductionFern/`](ReductionFern/) |
 | 更好的奥克莫吸注射器 / Luxury Nomore Injector | [3844271622](https://steamcommunity.com/sharedfiles/filedetails/?id=3844271622) | 1.1.1 | 给奥克莫吸注射器加「奢侈品」类型，基础价值 50 → 350 | [`LuxuryNomoreInjector/`](LuxuryNomoreInjector/) |
 | 删除种类多样 / No More Variety | [3845143246](https://steamcommunity.com/sharedfiles/filedetails/?id=3845143246) | 1.0.0 | 「种类多样」去掉「每种只买一件」，规则改名为「慷慨」，+15% 柜台加成保留 | [`GenerousBuyer/`](GenerousBuyer/) |
@@ -27,6 +27,13 @@ Source for nine mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0](
 3. 启动游戏 →「模组」菜单 → 找到模组 → 审核并启用 → 可能需要重启一次。
 
 每个模组目录里的 `packaging/README.txt` 是该模组的玩家说明（安装、数值、注意事项）。
+
+## 已知冲突（来自工坊评论，玩家实机排查）
+
+- **下层药房**：若化学精制机里看不到澄心剂 / 消痛片配方，先查是否同时装了「成型机配方保护」类模组——
+  2026-12-02 有玩家实测确认是它导致配方不显示，不是本模组的问题。另一处容易误判：配方面板是**滚动列表**，
+  两条新配方排在原版 7 条之后，要往下滚才能看到。
+  出处：[下层药房工坊页评论](https://steamcommunity.com/sharedfiles/filedetails/comments/3840842240)（specter_w00、众神之子，2026-12-02）。
 
 ## 改代码的人：从这里开始
 

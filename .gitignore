@@ -53,3 +53,6 @@ sockslog.py
 侧载助手.cmd
 # 会话与记忆目录：WorkBuddy 自己写，随对话变化，换机器没有意义
 .workbuddy/
+
+# 工坊评论抓取的原始 HTML 与一次性脚本（报告在 docs/，原始证据不入库）
+scrape/
