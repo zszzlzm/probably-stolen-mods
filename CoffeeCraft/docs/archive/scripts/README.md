@@ -3,9 +3,13 @@
 这里放 **`scripts/` 里没人再引用的脚本**：裁剪、放大、对比、裁图、量像素、试配色这一类做法。
 按 [STRUCTURE.md](../../STRUCTURE.md) §3/§4 的规矩——「`scripts/` 只收文档点了名的长期脚本；要留就 `git mv` 进 `docs/archive/`」。
 
-**2026-12-01 一次清理：`scripts/` 120 → 37 个文件，83 个进这里。**
+**两批清理，合计 91 个。**
+
+- **2026-12-01：`scripts/` 120 → 37 个文件，83 个进这里。**
+- **2026-12-02：图标那一轮把 `scripts/` 又加到 47 个，清掉 8 个，回落到 39 个脚本**（外加 `README_gen.md` 模板）——进来的是 `check_rings` `dump_ring` `dump_pulp_texts` `draw_scenario_icon` `dump_scenario_icons` `icon_compare` `icon_ingame_mock` `icon_sizes`。**生成成品图标的是 `scripts/make_scenario_icon.py`，它留下了**（`delivery/scenario_icons_v1/README.md` 点了名）。
+
 判据是**可达性**：从任何非脚本文件（`*.md` / `*.cs` / `*.csproj` / 构建脚本）出发能引用到的算活；
-被活脚本引用的也算活；其余算无引用。83 个里没有一个被文档、构建流程或留下来的脚本引用过。
+被活脚本引用的也算活；其余算无引用。两批共 91 个，没有一个被文档、构建流程或留下来的脚本引用过。
 
 ## 这里面都是什么
 
