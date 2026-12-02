@@ -41,3 +41,15 @@ desktop.ini
 
 # 本地工具配置，不属于模组
 google-models-snippet.yml
+
+# ---- 本机杂物，不属于任何一个模组 ----
+# 2026-12-02 清理：这些一直没跟踪，但一直躺在仓库根，`git add .` 会把 106 MB 带上远端。
+# 注意：gitignore 不支持行尾注释，`backups/  # 说明` 会被当成整个模式，注释只能单独一行。
+backups/
+MiCloudAlbum/
+*.apk
+sideload_now.py
+sockslog.py
+侧载助手.cmd
+# 会话与记忆目录：WorkBuddy 自己写，随对话变化，换机器没有意义
+.workbuddy/

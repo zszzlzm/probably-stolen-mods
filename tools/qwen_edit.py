@@ -91,15 +91,17 @@ def build_edit_graph(prompt: str, negative: str, ref_names: list[str], *,
                    "inputs": {"model": ["1", 0], "lora_name": qwen_img.LORA,
                               "strength_model": 1.0}}
 
-    images = {}
+    # Autogrow 输入在 API 里是**扁平的点号键**（"images.image_1"），不是嵌套字典。
+    # 传嵌套字典不会报错，节点直接当没有参考图（min=0），画布退回 resolution² 的纯文生图。
+    # 依据：comfy_api/latest/_io.py Autogrow._expand_schema_for_dynamic → parse_class_inputs。
+    enc_inputs = {"clip": ["2", 0], "prompt": prompt, "negative_prompt": negative,
+                  "resolution": resolution, "vae": ["3", 0]}
     for i, name in enumerate(ref_names, start=1):
         nid = str(20 + i)
         g[nid] = {"class_type": "LoadImage", "inputs": {"image": name}}
-        images[f"image_{i}"] = [nid, 0]
+        enc_inputs[f"images.image_{i}"] = [nid, 0]
 
-    g["4"] = {"class_type": "TextEncodeQwenImage21",
-              "inputs": {"clip": ["2", 0], "prompt": prompt, "negative_prompt": negative,
-                         "resolution": resolution, "images": images, "vae": ["3", 0]}}
+    g["4"] = {"class_type": "TextEncodeQwenImage21", "inputs": enc_inputs}
     return g
 
 
