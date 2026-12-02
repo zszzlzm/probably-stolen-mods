@@ -63,7 +63,7 @@
 - 根目录每份 md 是不是登记文档或生成物；
 - 仓库里有没有 `.retired` / `.bak` / `.orig` / `~`；
 - 文件名有没有空格、日期；
-- `scripts/` 顶层的非 `.py` 是否在白名单（`build.ps1` / `test-m0.ps1` / `deploy-when-closed.sh` / `README_gen.md`）；
+- `scripts/` 顶层的非 `.py` 是否在白名单（`build.ps1` / `test-m0.ps1` / `deploy-when-closed.sh` / `package.sh` / `README_gen.md`）；
 - 根目录有没有裸脚本（`.py` / `.ps1`）；
 - `docs/` 下有没有第三个子目录（只许 `implemented/` 与 `archive/`）。
 

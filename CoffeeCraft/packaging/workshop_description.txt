@@ -1,0 +1,51 @@
+[h1]咖啡工艺 / Coffee Craft[/h1]
+
+[b]把原版的咖啡豆，做成一杯有分数、能卖也能喝的咖啡。[/b]
+
+[h2]它做什么[/h2]
+原版已经有咖啡豆、豆糊和搅拌机。这个模组接着往下做三步：把豆糊烘成四档、磨到十档细度并按剂量分装、再配水萃取成一杯成品。成品能卖，也能自己喝。
+
+[h2]三台机器[/h2]
+[list]
+[*]咖啡烘焙机 —— 一爆、二爆的爆音跟着时间轴走，结束时按档位出浅烘 / 中烘 / 深烘 / 焦糊
+[*]咖啡研磨机 —— 十档研磨度，按秒数出料，剂量记在瓶子上
+[*]咖啡机 —— 水量 80–100 ml，单杯或连续萃取，成品直接进输出格
+[/list]
+
+[h2]化学模块[/h2]
+两台机器的面板按模块数分四级解锁：1 个开第一项、2 个第二项，插满 4 个全部打开。零模块也能开工，只是用默认参数。悬停在机器上，红字会告诉你下一个模块解锁什么。
+
+[h2]钱怎么来[/h2]
+一杯的价格 = 萃出的植物质 × 品质分，标准配置约 220 cr。水质、研磨度、剂量、烘焙档位都会改变分数；在哪个区卖，价格再乘一个区域系数。不是固定价。
+
+[h2]起始专精[/h2]
+新增「咖啡师」。开局带三台机器、原版搅拌机、原版水培机、咖啡工艺手册、生豆六颗、饮用水两瓶；代价是初始资金少 250、周租多 40。
+
+[h2]手册[/h2]
+一本九页的《咖啡工艺手册》，游戏内可翻页阅读，讲清楚从豆到杯的每一步，以及价格怎么算。
+
+[h2]安装[/h2]
+订阅后在「模组」菜单启用，然后重启游戏一次。需要游戏版本 0.46D。
+
+[h2]注意[/h2]
+[list]
+[*]豆子打成糊用的是原版搅拌机、供水用的是原版水培机——这两步不在本模组里，但「咖啡师」开局会一起给你
+[*]本模组不含任何 Steam / 文件 / 网络能力声明
+[/list]
+
+[h2]English[/h2]
+[b]Coffee Craft[/b] turns the vanilla coffee beans into a finished cup you can sell or drink.
+
+[list]
+[*]Coffee Roaster — first and second crack follow the roast timeline; four roast levels, from light to burnt
+[*]Coffee Grinder — ten grind settings, timed output, dose recorded on the bottle
+[*]Espresso Machine — 80–100 ml of water per cup, single or continuous brewing
+[/list]
+
+Two of the three machines unlock their panel controls in four steps as you add chem modules (1 / 2 / 3 / 4). With no modules they still work on default settings; hover the machine to see what the next module unlocks.
+
+A cup is priced by the plant matter it actually extracts times its quality score — about 220 cr for a standard cup, adjusted by the district you sell in. The price is not fixed.
+
+Also adds a Barista starting scenario (three machines, a blender, a hydroponic system, the manual, six beans and two bottles of water; less starting cash and higher rent) and a nine-page in-game manual.
+
+Requires game version 0.46D. No Steam, file or network capabilities are declared.

@@ -27,7 +27,7 @@ SKIP_DIRS = {'build', 'obj', 'bin', 'art', 'refs', 'tmp', '__pycache__', '.git',
 ARCHIVE = os.path.join(HERE, 'docs', 'archive')
 
 GENERATED_MD = {'MANUAL_TEXT.md'}          # 生成物，不在 DOCS 里
-SCRIPT_EXTRAS = {'build.ps1', 'test-m0.ps1', 'deploy-when-closed.sh', 'README_gen.md'}
+SCRIPT_EXTRAS = {'build.ps1', 'test-m0.ps1', 'deploy-when-closed.sh', 'package.sh', 'README_gen.md'}
 BAD_SUFFIX = re.compile(r'(\.retired|\.bak|\.orig|~)$')
 DATED = re.compile(r'\d{4}-\d{2}-\d{2}')
 
