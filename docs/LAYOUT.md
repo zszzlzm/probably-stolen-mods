@@ -38,6 +38,7 @@ Steam 工坊条目的标识和本机部署目录名，改名的收益远小于�
 ├─ scripts/               Python / bash：构建、部署、打包、生图、封面
 ├─ packaging/             给人看/给工坊用的文本：README.txt、workshop_description.txt、UPLOAD.md
 ├─ docs/                  该模组的文档：PLAN、HANDOFF、RETROSPECTIVE、ART_SPEC、spec/、content/
+├─ docs/archive/          已取代的草案与一次性脚本：`scripts/` + 一份 README 登记表（不进文档守卫）
 ├─ tools/                 （可选）非 Python 的辅助工程，如 C# 验证器、AutoHotkey 脚本
 ├─ refs/                  草稿区：生图候选、参考图、模型输出（gitignore）
 ├─ build/ obj/            dotnet 产物（gitignore）
@@ -49,6 +50,7 @@ Steam 工坊条目的标识和本机部署目录名，改名的收益远小于�
 - **顶层 csproj**：`<模组名>/<AssemblyName>.csproj`，与 `src/` 平级。不要再把整个工程塞进 `mod/`。
 - **`mod/` 只放发布要用的东西**：`packaging/` 里的说明、`.bak`、草稿都不要进 `mod/`。
 - **`docs/spec/`**：设计规格文档（原 `ScavGame/docs/spec/`）；**`docs/content/`**：内容与文案设计（原 `ScavGame/docs/content/*.md`）。
+- **`docs/archive/`**：做完但与现状不符、或根本没采用的方案，以及没人再引用的一次性脚本（`docs/archive/scripts/`），配一份 README 登记表说明「是什么 / 被谁取代」。**生成发布物的脚本不进这里**，它属于管线，留在 `scripts/` 并写明输入从哪来。
 - **辅助子项目**（不参与发布，保留自己的结构）：
   - `ScavGame/probe/`：验证用的探针模组（csc 项目 + 自己的 `src/mod/scripts`），只在排查游戏行为时用；
   - `PurifyingUncapped/tools/VerifyShare/`：C# 校验器；
