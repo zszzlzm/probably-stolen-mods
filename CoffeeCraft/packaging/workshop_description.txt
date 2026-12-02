@@ -1,51 +1,64 @@
 [h1]咖啡工艺 / Coffee Craft[/h1]
 
-[b]把原版的咖啡豆，做成一杯有分数、能卖也能喝的咖啡。[/b]
+[b]从一粒生豆到一杯有分数、能卖也能喝的咖啡。[/b]
+原版已经有咖啡豆、咖啡豆糊和搅拌机；这个模组接着做烘焙、研磨、萃取三步，每一步都有机器、面板和读数。
 
-[h2]它做什么[/h2]
-原版已经有咖啡豆、豆糊和搅拌机。这个模组接着往下做三步：把豆糊烘成四档、磨到十档细度并按剂量分装、再配水萃取成一杯成品。成品能卖，也能自己喝。
-
-[h2]三台机器[/h2]
+[h2]三步[/h2]
 [list]
-[*]咖啡烘焙机 —— 一爆、二爆的爆音跟着时间轴走，结束时按档位出浅烘 / 中烘 / 深烘 / 焦糊
-[*]咖啡研磨机 —— 十档研磨度，按秒数出料，剂量记在瓶子上
-[*]咖啡机 —— 水量 80–100 ml，单杯或连续萃取，成品直接进输出格
+[*][b]烘焙[/b]——装能量电池，把装豆糊的瓶子放进原料槽，调好火力按「开始」。脱水 0–10 s 不改变烘焙度；一爆 10–20 s 结束是浅烘，20–30 s 结束是中烘，二爆 30–40 s 结束是深烘；超过 40 s 自动停成焦豆。灯色和爆音都跟着时间轴走。
+[*][b]研磨[/b]——十档研磨度，按秒数出料；机器会在成品瓶上写好「烘焙度 · 研磨度」。倒进别的容器会退回未研磨。
+[*][b]萃取[/b]——浆瓶和水瓶放好，调剂量与水量，按「萃取」。剂量定一杯多大（0.1–20 ml），水量定一杯多淡（80–100 ml，推荐 5 倍剂量）；水纯度低于 80 % 不工作。
 [/list]
 
-[h2]化学模块[/h2]
-两台机器的面板按模块数分四级解锁：1 个开第一项、2 个第二项，插满 4 个全部打开。零模块也能开工，只是用默认参数。悬停在机器上，红字会告诉你下一个模块解锁什么。
+[h2]一杯值多少[/h2]
+Q 满分 100，三项乘出来：研磨度（45 %）、剂量（25 %）、水质（30 %）。18.5 ml 浆 + 93 ml 水、水够纯时 Q 接近 100，约 220 cr；研磨差一档、剂量差 2 ml、水质低一点，都会往下掉。
+成品按 Q 分六级：精品 95–100 / 上品 85–94 / 良品 75–84 / 合格 60–74 / 次品 40–59 / 废品 0–39（约 222 → 0 cr）。
+送对区还能多卖 30 %：浅烘上层、深烘下层；中烘两区都不加不减，焦的一律 −50 %。
 
-[h2]钱怎么来[/h2]
-一杯的价格 = 萃出的植物质 × 品质分，标准配置约 220 cr。水质、研磨度、剂量、烘焙档位都会改变分数；在哪个区卖，价格再乘一个区域系数。不是固定价。
+[h2]化学模块[/h2]
+咖啡机按模块四级解锁：1 剂量、2 水量、3 面板信息（预估 Q / 价）、4 连续萃取；研磨机是 1 研磨度、2 读数、3 剂量、4 连续。零模块也能开工，只是用默认参数；悬停机器，红字会提示下一个模块解锁什么。
 
 [h2]起始专精[/h2]
-新增「咖啡师」。开局带三台机器、原版搅拌机、原版水培机、咖啡工艺手册、生豆六颗、饮用水两瓶；代价是初始资金少 250、周租多 40。
-
-[h2]手册[/h2]
-一本九页的《咖啡工艺手册》，游戏内可翻页阅读，讲清楚从豆到杯的每一步，以及价格怎么算。
+新游戏多一张「咖啡师」：三台机器、原版搅拌机、原版水培机、九页手册、六颗生豆、两瓶基础水；代价是现金 −250、周租 +40。
 
 [h2]安装[/h2]
-订阅后在「模组」菜单启用，然后重启游戏一次。需要游戏版本 0.46D。
+订阅后在「模组」菜单启用，重启一次。需要游戏版本 0.46D。
 
 [h2]注意[/h2]
 [list]
-[*]豆子打成糊用的是原版搅拌机、供水用的是原版水培机——这两步不在本模组里，但「咖啡师」开局会一起给你
-[*]本模组不含任何 Steam / 文件 / 网络能力声明
+[*]搅拌阶段不加水，水在萃取阶段加。
+[*]焦豆仍可研磨、萃取，只是卖不上价，别扔。
+[*]本模组不声明任何 Steam / 文件 / 网络能力。
 [/list]
 
 [h2]English[/h2]
-[b]Coffee Craft[/b] turns the vanilla coffee beans into a finished cup you can sell or drink.
+[b]From a green bean to a cup you can sell or drink — with a score.[/b]
+The base game already has coffee beans, coffee mush and a blender. This mod adds the next three steps — roasting, grinding and brewing — each with its own machine, panel and readouts.
 
+[h2]The three steps[/h2]
 [list]
-[*]Coffee Roaster — first and second crack follow the roast timeline; four roast levels, from light to burnt
-[*]Coffee Grinder — ten grind settings, timed output, dose recorded on the bottle
-[*]Espresso Machine — 80–100 ml of water per cup, single or continuous brewing
+[*][b]Roast[/b] — energy cell in, load the bottle of mush, set the heat, press Start. Drying 0–10 s leaves the roast unchanged; first crack 10–20 s is a light roast, 20–30 s medium, second crack 30–40 s dark; past 40 s it stops as burnt. Lights and cracks follow the timeline.
+[*][b]Grind[/b] — ten grind settings, timed output; the machine labels the bottle with roast and grind. Pouring it into another container resets it to unground.
+[*][b]Brew[/b] — mash bottle and water bottle in, set dose and water, press Brew. Dose sets the cup size (0.1–20 ml), water sets the strength (80–100 ml, five times the dose recommended); below 80% purity the machine will not run.
 [/list]
 
-Two of the three machines unlock their panel controls in four steps as you add chem modules (1 / 2 / 3 / 4). With no modules they still work on default settings; hover the machine to see what the next module unlocks.
+[h2]What a cup is worth[/h2]
+Q is 0–100, from grind (45%), dose (25%) and water purity (30%). 18.5 ml of mash plus 93 ml of pure water gives Q near 100 and about 220 cr; one grind step off, 2 ml of dose off, or slightly dirty water all cost you.
+Six grades: Exceptional 95–100, Premium 85–94, Good 75–84, Fair 60–74, Poor 40–59, Ruined 0–39 (about 222 down to 0 cr).
+The right Level adds 30%: light roast upstairs, dark roast downstairs; medium is neutral, burnt is −50% anywhere.
 
-A cup is priced by the plant matter it actually extracts times its quality score — about 220 cr for a standard cup, adjusted by the district you sell in. The price is not fixed.
+[h2]Chem modules[/h2]
+The brewer unlocks in four steps: 1 dose, 2 water, 3 panel readouts (estimated Q / price), 4 continuous brewing; the grinder is 1 grind level, 2 readouts, 3 dose, 4 continuous. With no modules both still run on defaults; hover a machine and the red line tells you what the next module unlocks.
 
-Also adds a Barista starting scenario (three machines, a blender, a hydroponic system, the manual, six beans and two bottles of water; less starting cash and higher rent) and a nine-page in-game manual.
+[h2]Barista start[/h2]
+A new Barista card: three machines, the vanilla blender, the vanilla hydroponic system, the nine-page manual, six beans and two bottles of water — at the cost of 250 less cash and 40 more weekly rent.
 
-Requires game version 0.46D. No Steam, file or network capabilities are declared.
+[h2]Install[/h2]
+Subscribe, enable it in the Mods menu, restart once. Requires game version 0.46D.
+
+[h2]Notes[/h2]
+[list]
+[*]Do not add water while blending; water goes in at the brewing stage.
+[*]Burnt beans still grind and brew, they just do not sell for much — do not throw them away.
+[*]The mod declares no Steam, file or network capabilities.
+[/list]

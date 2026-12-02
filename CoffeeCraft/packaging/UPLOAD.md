@@ -22,7 +22,7 @@ bash scripts/package.sh
 | `CoffeeCraft-v1.0.1.zip` | 给不在工坊下载的人手动安装 |
 | `SHA256SUMS.txt` | 每个文件 + zip 的校验和 |
 | `harness.coffee-craft.vdf` | SteamCMD 用的条目配置 |
-| `workshop_description.txt` | 工坊描述全文（2 986 字节，上限 8 000） |
+| `workshop_description.txt` | 工坊描述全文（4 725 字节，上限 8 000） |
 
 带变更说明重打：`CHANGENOTE="v1.0.1：…" bash scripts/package.sh`。
 首次就想公开：`VIS_OVERRIDE=0 bash scripts/package.sh`（建议先按默认的 2 上传，进游戏看过再改）。
