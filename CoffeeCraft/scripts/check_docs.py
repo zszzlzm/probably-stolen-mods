@@ -31,6 +31,7 @@ DOCS = [
     ('L0', 'X', 'STRUCTURE.md'),
     ('L1', 'P', 'PLAN.md'),
     ('L1', 'I', 'IMPLEMENTED.md'),
+    ('L1', 'T', 'RETROSPECTIVE.md'),
     ('L2', 'R', 'docs/implemented/SPEC_roaster.md'),
     ('L2', 'G', 'docs/implemented/SPEC_grinder.md'),
     ('L2', 'B', 'docs/implemented/SPEC_brewer.md'),

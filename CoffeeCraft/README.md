@@ -10,7 +10,7 @@
 | 层 | 只回答 | 文件 | 代号 | 什么时候读 |
 |---|---|---|---|---|
 | L0 | 去哪找 | `README.md` | L0 | 第一次打开 |
-| L1 | 是什么 | `PLAN.md` | **P** | 想懂这模组在做什么 |
+| L1 | 是什么 | `PLAN.md` / `IMPLEMENTED.md` / `RETROSPECTIVE.md` | **P** / **I** / **T** | 想懂这模组在做什么、做完了什么、哪几件事是返工换来的 |
 | L2 | 怎么做 | `docs/implemented/SPEC_roaster.md` / `docs/implemented/SPEC_grinder.md` / `docs/implemented/SPEC_brewer.md` / `docs/implemented/PLAN_implemented.md` / `SPRITE_PIPELINE.md` | **R** / **G** / **B** / **PI** / **S** | 动手实现、实现中查分支、查立项时怎么定的 |
 | L3 | 多少 / 为什么 | `APPENDIX_A_balance.md` / `APPENDIX_C_localization.md` / `APPENDIX_D_art_audio.md` / `APPENDIX_E_tech.md` / `APPENDIX_F_testing.md` / `DECISIONS.md` | **A** / **C** / **D** / **E** / **F** / **K** | 查数字、查文案、复现素材、查接口、验收、查理由 |
 
@@ -48,6 +48,7 @@
 | M0 那台「技术验证机」是什么、怎么冒烟 | F§2（调试手段在 F§3） |
 | 改完怎么复跑一次测试（构建→部署→重签→进游戏→判卷） | F§4，一条命令 `scripts/test-m0.ps1` |
 | 某个数为什么定成这样 | K（按 `K-nn` 搜）；临时看 A§7 各旋钮的备注 |
+| 第一阶段走完没有、哪些地方返工过、下一步先做什么 | T |
 
 ## 2. 修改规程
 
