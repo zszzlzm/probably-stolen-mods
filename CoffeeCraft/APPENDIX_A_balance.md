@@ -125,6 +125,7 @@
 - 「—」= 再插也不多给东西。仓还是 4 格，玩家可以插满，只是没有额外收益。
 - 磨豆机是**四级梯度**（2026-12-02 玩家定）：0 模块照样能磨，只是档位和时间都锁在默认值、读数只显示「—」。
 - 咖啡机同样是**四级梯度**（2026-12-02 玩家定）：0 模块照样能萃，剂量固定 18.5 ml、水固定 90 ml、预估只显示「—」。
+- **锁定表现是「藏」不是「灰」**（2026-12-02，K-121，照原版加热板，已实机确认）：模块不够时把那一排控件**从面板上拿掉**，读数行留着（研磨机「5 · 细」「8.00 s → 24 ml」，咖啡机「18.50 ml · 每杯」「90 ml」）。原版 `MachineHeatingPlate` 在 0 / 1 个模组时对 ± 两个按钮调的就是 `Hide()`，不是 `SetDisabled`；`SetDisabled` 留给「暂时不能用」（运行中、到量程边界）。「还差几个模块」由机器悬停的红字说（C§3.9 的 `next_*` 八条）。
 - 烘焙机的上限公式：`火力上限 = HeatLevelsBase + HeatLevelsPerModule × 模块数`，封顶 `HeatLevels`。
 - 咖啡机没解锁水量按钮时，水量**固定** `WaterDefaultMl`（90），浓度系数照默认那一档算（A§5）。
 - 门槛的常量在 §7（`HeatLevelsBase` / `HeatLevelsPerModule` / `GrindLevelModules` / `GrindInfoModules` / `GrindDoseModules` / `GrindContinuousModules` / `BrewDoseModules` / `BrewWaterModules` / `BrewInfoModules` / `BrewContinuousModules`）。

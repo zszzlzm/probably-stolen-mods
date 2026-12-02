@@ -74,7 +74,7 @@
 | 上架（套装） | `cc.upgrade.bought` | 4 |
 | 起始专精 | `cc.scenario.barista.desc` | 8 |
 | 机器能力行 | `cc.tooltip.machine.brew_cap` | 5 |
-| 按钮说明 | `cc.tooltip.brewer.next_continuous` | 17 |
+| 按钮说明 | `cc.tooltip.brewer.next_continuous` | 15 |
 | 面板·烘焙 | `cc.panel.roaster.bottle` | 13 |
 | 面板·研磨 | `cc.panel.grinder.conc` | 25 |
 | 面板·萃取 | `cc.panel.brewer.brew` | 26 |
@@ -83,7 +83,7 @@
 | 状态·烘焙 | `cc.status.roaster.already_burnt` | 6 |
 | 状态·研磨 | `cc.status.grinder.done` | 11 |
 | 状态·萃取 | `cc.status.brewer.cups` | 17 |
-| **合计** | | **224** |
+| **合计** | | **222** |
 <!-- count:end -->
 
 > 这张表**由 `scripts/count_strings.py` 生成**，不要手改：`python scripts/count_strings.py --write` 重写，
@@ -419,7 +419,7 @@
 - 升级 id 不能叫 `BREWER`：原版 `NetworkUpgrade.BREWER` 是「红魔鬼酿酒厂（啤酒供应）」。
 - 上架面板那一列**不放数值**（价格由 A 算），只放名字与说明。
 
-### 3.8 按钮说明（悬停，9）
+### 3.8 按钮说明（悬停，7）
 
 条件不满足时按钮锁定，鼠标悬停显示原因（`MachineryButton.SetDescription`）。**一句话，只说缺什么。**
 
@@ -429,11 +429,9 @@
 | `cc.tooltip.roaster.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.tooltip.grinder.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
 | `cc.tooltip.grinder.zero_dose` | 剂量为 0，请先设定时间 | Dose is zero; set a duration first |
-| `cc.tooltip.grinder.need_module` | 需要 {0} 个化学模块 | Needs {0} Chem Modules |
 | `cc.tooltip.brewer.not_pulp` | 原料瓶内不是咖啡糊 | The input slot does not hold coffee |
 | `cc.tooltip.brewer.not_water` | 水箱内须为水 | The water slot needs water |
 | `cc.tooltip.brewer.no_power` | 电量不足（需要 {0}） | Not enough power (needs {0}) |
-| `cc.tooltip.need_module` | 需要 {0} 个化学模块 | Requires {0} Chem Modules |
 
 ### 3.9 机器能力行（物品悬停，红字，13）
 
@@ -458,7 +456,7 @@
 
 - 研磨机的能力行多一条**按模块数切换**的提示（K-118）：0 / 1 / 2 / 3 个模块分别显示 `next_level` / `next_info` / `next_dose` / `next_continuous`，插满 4 个不显示。
 - 咖啡机同理（K-119）：0 / 1 / 2 / 3 个模块分别显示 `next_dose` / `next_water` / `next_info` / `next_continuous`，插满 4 个不显示。
-- `cc.tooltip.grinder.need_module` 挂在研磨机的「连续研磨」键上（`{0}` = `GrindContinuousModules`，现 4）；`cc.tooltip.need_module` 给咖啡机的「连续萃取」用（`{0}` = `BrewContinuousModules`，2，见 A§2.3）。
+- **`need_module` 两键已删（K-121）**：连续键 / 连续萃取键在模块不够时**整排藏起来**，悬停无从触发；「还差几个模块」改由机器悬停的红字说（上面那张 `next_*` 表）。
 
 > 料不对（空瓶、混液、浆太少）**不锁按钮**，让它干烧并走 §3.5 的状态提示——这是 B§3.4 / G§7.3 的分界线：
 > 料的问题让它响，机器没准备好才锁。

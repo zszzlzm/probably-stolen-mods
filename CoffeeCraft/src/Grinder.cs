@@ -127,7 +127,7 @@ namespace CoffeeCraft
                 grindSlider, grindValue, doseText,
                 new[] { minusBig, minusSmall, plusSmall, plusBig },
                 concText, leftText, roomText, lineText, progress, grindButton,
-                continuousButton, continuousLamp);
+                continuousButton, continuousLamp, doseButtons, continuousRow);
             runs[machine] = run;
 
             Modules.Setup(bay, machine, run.OnModulesChanged);
@@ -233,6 +233,9 @@ namespace CoffeeCraft
             private readonly MachineryButton grindButton;
             private readonly MachineryButton continuousButton;
             private readonly IndicatorElement continuousLamp;
+            /// <summary>四个剂量键那一排、连续键那一排：没解锁时整排藏掉（K-121）。</summary>
+            private readonly MachineryStack doseRow;
+            private readonly MachineryStack continuousRow;
             private readonly GrindAudio audio;
 
             private readonly List<Part> parts = new List<Part>();
@@ -279,7 +282,8 @@ namespace CoffeeCraft
                 MachineryText doseText, MachineryButton[] doseButtons,
                 MachineryText concText, MachineryText leftText, MachineryText roomText,
                 MachineryText lineText, MachineryProgressBar progress, MachineryButton grindButton,
-                MachineryButton continuousButton, IndicatorElement continuousLamp)
+                MachineryButton continuousButton, IndicatorElement continuousLamp,
+                MachineryStack doseRow, MachineryStack continuousRow)
             {
                 this.machine = machine;
                 this.bay = bay;
@@ -298,6 +302,8 @@ namespace CoffeeCraft
                 this.grindButton = grindButton;
                 this.continuousButton = continuousButton;
                 this.continuousLamp = continuousLamp;
+                this.doseRow = doseRow;
+                this.continuousRow = continuousRow;
                 this.audio = new GrindAudio();
 
                 grind = Tags.GetInt(machine, Tags.GrindSetting);
@@ -426,6 +432,14 @@ namespace CoffeeCraft
                 }
 
 
+                // 锁定的三处**藏起来**，不是灰掉（K-121，照原版加热板 0/1 个模组时的 ±）：
+                // 研磨度滑条、四个剂量键、连续键 + 灯。读数行留着——「5 · 细」「8.00 s → 24 ml」
+                // 本身就说明了当前值，藏掉控件不会让人不知道机器在干什么。
+                // `SetDisabled` 只留给「暂时不能用」（运行中、到量程边界）。
+                Ui.Show(grindSlider, levelUnlocked);
+                Ui.Show(doseRow, doseUnlocked);
+                Ui.Show(continuousRow, unlocked);
+
                 grindSlider.SetRange(1f, Balance.GrindLevels, 1f);
                 grindSlider.SetInt(grind);
                 grindSlider.SetDisabled(running || !levelUnlocked);
@@ -439,9 +453,9 @@ namespace CoffeeCraft
                 SetDoseReading();
 
                 continuousButton.SetDisabled(running || !unlocked);
-                continuousButton.SetDescription(unlocked
-                    ? null
-                    : Text.Get("cc.tooltip.grinder.need_module", Balance.GrindContinuousModules));
+                // 锁定状态不挂悬停：按钮已经藏了，挂了也悬不到（原来那句「需要 N 个化学模块」
+                // 改由机器悬停的红字说，见 MachineTooltips.NextGrinderUpgrade）。
+                continuousButton.SetDescription(null);
                 if (continuous)
                 {
                     continuousLamp.Light();

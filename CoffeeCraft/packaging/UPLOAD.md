@@ -34,7 +34,7 @@ bash scripts/package.sh
 | 封面 | 必须 1280×720、RGB、< 1 MB（现在是 83 KB） |
 | manifest | 必须有 `<Capabilities>`、`<Assembly>CoffeeCraftMod.dll</Assembly>`、ID 不变 |
 | DLL | 必须含 `harness.coffee-craft` / `cc_manual` / `cc_brewer`（按 UTF-16LE 查，grep 找不到） |
-| 语言包 | 恰好 2 份，键数必须相等且 ≥ 200（现在 224 / 224，注释行已排除） |
+| 语言包 | 恰好 2 份，键数必须相等且 ≥ 200（现在 222 / 222，注释行已排除） |
 | 物品贴图 | 7 张，尺寸逐个对：烘焙机 48×64、研磨机 32×48、咖啡机 48×64、成品 16×32、手册 32×48、豆 16×16、专精图标 19×19，全部 RGBA |
 | 手册 | `Books/cc_manual.json` 能解析、页数 ≥ 9（现在 9） |
 | 音效 | ≥ 15 个 `.wav` 且每个以 `RIFF` 开头（现在 17） |

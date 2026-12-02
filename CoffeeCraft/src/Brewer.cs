@@ -144,7 +144,8 @@ namespace CoffeeCraft
                 minusBig, minusSmall, plusSmall, plusBig, doseValue, cupText, waterQuality,
                 waterMinusBig, waterMinusSmall, waterPlusSmall, waterPlusBig, waterValue,
                 extractText, estimateText,
-                progress, brewButton, continuousButton, continuousLamp, lineText);
+                progress, brewButton, continuousButton, continuousLamp, lineText,
+                doseButtons, waterButtons, continuousRow);
             runs[machine] = run;
 
             Modules.Setup(bay, machine, run.OnModulesChanged);
@@ -234,6 +235,10 @@ namespace CoffeeCraft
             private readonly MachineryButton continuousButton;
             private readonly IndicatorElement continuousLamp;
             private readonly MachineryText lineText;
+            /// <summary>剂量四键 / 水量四键 / 连续键+灯：没解锁时整排藏掉（K-121）。</summary>
+            private readonly MachineryStack doseRow;
+            private readonly MachineryStack waterRow;
+            private readonly MachineryStack continuousRow;
             private readonly BrewAudio audio = new BrewAudio();
 
             private float doseMl = Balance.UngroundDoseMl;
@@ -291,7 +296,8 @@ namespace CoffeeCraft
                 MachineryText estimateText,
                 MachineryProgressBar progress, MachineryButton brewButton,
                 MachineryButton continuousButton, IndicatorElement continuousLamp,
-                MachineryText lineText)
+                MachineryText lineText,
+                MachineryStack doseRow, MachineryStack waterRow, MachineryStack continuousRow)
             {
                 this.machine = machine;
                 this.bay = bay;
@@ -322,6 +328,9 @@ namespace CoffeeCraft
                 this.continuousButton = continuousButton;
                 this.continuousLamp = continuousLamp;
                 this.lineText = lineText;
+                this.doseRow = doseRow;
+                this.waterRow = waterRow;
+                this.continuousRow = continuousRow;
 
                 doseMl = Tags.GetFloat(machine, Tags.PulpSetting);
                 if (doseMl <= 0f)
@@ -1019,6 +1028,14 @@ namespace CoffeeCraft
                 }
 
 
+                // 锁定的三处**藏起来**，不是灰掉（K-121，照原版加热板 0/1 个模组时的 ±）：
+                // 剂量四键、水量四键、连续键 + 灯。三行的读数（「18.50 ml · 每杯」「90 ml」）留着——
+                // 和加热板「目标温度 99°C」一样：值还在，只是没有东西可拨。
+                // `SetDisabled` 只留给「暂时不能用」（运行中、到量程边界）。
+                Ui.Show(doseRow, doseUnlocked);
+                Ui.Show(waterRow, waterUnlocked);
+                Ui.Show(continuousRow, continuousUnlocked);
+
                 GameItem pulp = pulpSlot.childItem;
                 float dMin = DoseMin();
                 float dMax = DoseMax();
@@ -1051,9 +1068,9 @@ namespace CoffeeCraft
                 waterPlusBig.SetDisabled(waterLocked || waterMl >= Balance.WaterMaxMl);
 
                 continuousButton.SetDisabled(running || !continuousUnlocked);
-                continuousButton.SetDescription(continuousUnlocked
-                    ? null
-                    : Text.Get("cc.tooltip.need_module", Balance.BrewContinuousModules));
+                // 锁定状态不挂悬停：按钮已经藏了（K-121），下一级提示由机器悬停的红字说，
+                // 见 MachineTooltips.NextBrewerUpgrade。
+                continuousButton.SetDescription(null);
                 if (continuous)
                 {
                     continuousLamp.Light();
