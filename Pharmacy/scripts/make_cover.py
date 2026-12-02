@@ -1,5 +1,6 @@
 """把生成的关键图 + 游戏精灵图 + 标题排版成创意工坊封面（1280x720）。"""
 import pathlib
+import re
 import sys
 
 import numpy as np
@@ -9,6 +10,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 GEN = ROOT / "refs" / "gen"
 OUT = ROOT / "mod" / "preview.png"
+VER = re.search(r"<ModVersion>([^<]+)", (ROOT / "mod" / "manifest.xml").read_text(encoding="utf-8")).group(1)
 
 sys.path.insert(0, str(ROOT.parent / "tools"))
 from img_fit import cover_fit  # noqa: E402
@@ -99,7 +101,7 @@ def cover(keyart, out=OUT):
            font=font(FONT_REG, 24), fill=DIM + (255,))
 
     d.line([(margin, 620), (margin + 660, 620)], fill=(255, 255, 255, 30), width=1)
-    d.text((margin, 640), "V1.0.0   ·   化学精制机配方   ·   中英双语", font=font(FONT_REG, 22), fill=DIM + (255,))
+    d.text((margin, 640), "V" + VER + "   ·   化学精制机配方   ·   中英双语", font=font(FONT_REG, 22), fill=DIM + (255,))
 
     img.convert("RGB").save(out, "PNG", optimize=True)
     print("wrote", out, out.stat().st_size, "bytes", img.size)
