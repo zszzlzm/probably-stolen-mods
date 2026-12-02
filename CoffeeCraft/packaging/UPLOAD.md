@@ -1,8 +1,8 @@
 # 工坊上传步骤（咖啡工艺）
 
-> **当前状态（2026-12-02 20:20）**：**尚未上传**。`dist/harness.coffee-craft.vdf` 里
-> `publishedfileid=0`、`visibility=2`（仅自己可见）。首次上传成功后 SteamCMD 会把新 id 写回这个 vdf，
-> 之后每次打包都会沿用同一个 id 和可见性——**记得把改过的 vdf 提交**。
+> **当前状态（2026-12-02 21:10）**：**已上传，公开**。条目 **3849588348**，`visibility=0`，内容 3,076,803 字节。
+> `dist/` 不进仓库，所以 id 另记在 **`packaging/workshop_id.txt`**（入库，权威）；`package.sh` 优先读 dist 里的 vdf，
+> vdf 丢了就从这份文件恢复，避免重建时再新建一个重复条目。
 > 包在 `dist/CoffeeCraft-v1.0.0/`（42 文件，3.1 MB）与 `dist/CoffeeCraft-v1.0.0.zip`（2.66 MB）。
 
 ## 1. 打包
@@ -56,7 +56,8 @@ bash scripts/package.sh
 
 上传完成后：
 
-1. 看 `dist/harness.coffee-craft.vdf` 里的 `publishedfileid` 是否已从 `0` 变成真实 id；
+1. 看 `dist/harness.coffee-craft.vdf` 里的 `publishedfileid` 是否已从 `0` 变成真实 id，
+   并把同一个 id 写进 `packaging/workshop_id.txt`（已做：`3849588348`）；
 2. 在工坊页面确认封面、描述、标签（要手动加：Utilities / Gameplay，语言 Chinese + English）；
 3. 进游戏订阅一次，确认从工坊下载的版本和本地 `Mods/CoffeeCraft` 行为一致。
 

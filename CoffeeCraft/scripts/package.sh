@@ -183,6 +183,11 @@ if [ -f "$VDF" ]; then
 	PREV_VIS="$(grep -oE '"visibility"[[:space:]]*"[0-9]+"' "$VDF" | grep -oE '[0-9]+' | head -1 || true)"
 	[ -n "${PREV_VIS:-}" ] && VIS="$PREV_VIS"
 fi
+# dist/ 不进仓库：vdf 丢了（换机 / 清理）时从入库的 workshop_id.txt 恢复 id，
+# 否则首次发布之后重新打包会再新建一个重复条目。
+if [ "$PUB_ID" = "0" ] && [ -s "$ROOT/packaging/workshop_id.txt" ]; then
+	PUB_ID="$(grep -oE '^[0-9]+$' "$ROOT/packaging/workshop_id.txt" | head -1)"
+fi
 VIS="${VIS_OVERRIDE:-$VIS}"
 CHANGENOTE="${CHANGENOTE:-v$VER 首次发布。}"
 
