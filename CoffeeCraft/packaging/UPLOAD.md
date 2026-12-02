@@ -1,9 +1,9 @@
 # 工坊上传步骤（咖啡工艺）
 
-> **当前状态（2026-12-02 21:10）**：**已上传，公开**。条目 **3849588348**，`visibility=0`，内容 3,076,803 字节。
+> **当前状态（2026-12-02 21:40）**：**已上传，公开**。条目 **3849588348**，`visibility=0`；v1.0.1 内容 3,092,510 字节（封面返工，游戏内不变）。
 > `dist/` 不进仓库，所以 id 另记在 **`packaging/workshop_id.txt`**（入库，权威）；`package.sh` 优先读 dist 里的 vdf，
 > vdf 丢了就从这份文件恢复，避免重建时再新建一个重复条目。
-> 包在 `dist/CoffeeCraft-v1.0.0/`（42 文件，3.1 MB）与 `dist/CoffeeCraft-v1.0.0.zip`（2.66 MB）。
+> 包在 `dist/CoffeeCraft-v1.0.1/`（42 文件，3.1 MB）与 `dist/CoffeeCraft-v1.0.1.zip`（2.68 MB）。
 
 ## 1. 打包
 
@@ -18,8 +18,8 @@ bash scripts/package.sh
 
 | 文件 | 用途 |
 |---|---|
-| `CoffeeCraft-v1.0.0/` | 上传给 Steam 的 contentfolder |
-| `CoffeeCraft-v1.0.0.zip` | 给不在工坊下载的人手动安装 |
+| `CoffeeCraft-v1.0.1/` | 上传给 Steam 的 contentfolder |
+| `CoffeeCraft-v1.0.1.zip` | 给不在工坊下载的人手动安装 |
 | `SHA256SUMS.txt` | 每个文件 + zip 的校验和 |
 | `harness.coffee-craft.vdf` | SteamCMD 用的条目配置 |
 | `workshop_description.txt` | 工坊描述全文（2 986 字节，上限 8 000） |
@@ -31,7 +31,7 @@ bash scripts/package.sh
 
 | 检查 | 判据 |
 |---|---|
-| 封面 | 必须 1280×720、RGB、< 1 MB（现在是 83 KB） |
+| 封面 | 必须 1280×720、RGB、< 1 MB（现在是 99 KB）；文字版式/四色照 `docs/RETROSPECTIVE.md` §4.3 的统一规格 |
 | manifest | 必须有 `<Capabilities>`、`<Assembly>CoffeeCraftMod.dll</Assembly>`、ID 不变 |
 | DLL | 必须含 `harness.coffee-craft` / `cc_manual` / `cc_brewer`（按 UTF-16LE 查，grep 找不到） |
 | 语言包 | 恰好 2 份，键数必须相等且 ≥ 200（现在 222 / 222，注释行已排除） |

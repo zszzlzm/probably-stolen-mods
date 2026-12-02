@@ -436,7 +436,7 @@ python scripts\extract_vanilla_lamps.py :: 重切原版 12 张灯，核对 §4.2
 | 项 | 状态 | 说明 |
 |---|---|---|
 | 3 张工坊截图 | 未做 | 只能进游戏拍，M5 上传前补 |
-| 工坊封面 / 缩略图 | **已做** | `mod/preview.png`，1280×720，`scripts/make_cover.py` 生成（2026-12-02）。**不再单出 512×512**：FilterPrinter 用的就是 1280×720，已在工坊上线验证过这条管线 |
+| 工坊封面 / 缩略图 | **已做** | `mod/preview.png`，1280×720，`scripts/make_cover.py` 生成（2026-12-02）。文字照**统一版式**（`docs/RETROSPECTIVE.md` §4.3）：eyebrow 24 / 中文标题 96 / 琥珀副标题 28 / 三条青色方块要点 28 / 卖点 40 / 细节行 24 / 页脚 22，四色 ACCENT `#E8A33D`、CYAN `#6ED2CD`、TEXT `#ECEBE6`、DIM `#969896` 与其余模组一致。**不再单出 512×512**：FilterPrinter 用的就是 1280×720，已在工坊上线验证过这条管线 |
 | `cc_lamp.png` | **不做** | `IndicatorElement` 自带四色灯；原版别的灯素材也不需要 |
 | `cc_book_page.png` | **不做** | 手册内页直接用原版 `notebook_manual` |
 | 动画 / 粒子 | 不做 | 滚筒、水流都不动；液体的颜色变化由 `Liquid.color` 自动完成 |
