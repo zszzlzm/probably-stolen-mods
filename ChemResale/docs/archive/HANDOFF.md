@@ -1,4 +1,11 @@
+<!-- archive: 历史存档（1.0.0 的交接单，任务已完结），不进文档守卫；现值以 RETROSPECTIVE.md 与 packaging/UPLOAD.md 为准 -->
 # 试剂可售（ChemResale）— 原型 A
+
+> **已归档（2026-12-03）** — 这是 1.0.0 上线时的交接单，读者是「下一个会话」，那个会话已经结束。
+>
+> 现值去哪看：[RETROSPECTIVE](../RETROSPECTIVE.md)（设计判断、平台事实、踩坑）、
+> [UPLOAD](../../packaging/UPLOAD.md)（条目 id、可见性、打包与部署步骤）。
+> 本文里只有「已知副作用 / 待观察」那 8 条没被别处完整承接，需要时看 §已知副作用。
 
 > 状态：**已发布 1.0.0**（2026-11-25 13:22）→
 > <https://steamcommunity.com/sharedfiles/filedetails/?id=3845593063>

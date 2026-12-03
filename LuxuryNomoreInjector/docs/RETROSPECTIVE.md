@@ -1,7 +1,7 @@
 # 《更好的奥克莫吸注射器 / Luxury Nomore Injector》开发复盘
 
 > 2026-11-22 ~ 11-23 · Probably Stolen 0.46D（Unity 2021.3.45f2 / Mono / netstandard2.1）
-> 进度：代码 / 实机验收 / 封面 / 双语描述 / 打包都已完成，条目 3844271622 已上传但仍是隐藏状态。
+> 进度：代码 / 实机验收 / 封面 / 双语描述 / 打包都已完成，条目 3844271622 **已公开**（`visibility 0`，2026-11-27 实查），最新 **v1.1.1**。写这段时还是隐藏状态，后补。
 > 平台通用经验（Hook、打包、SteamCMD、封面流水线）见仓库根 `docs/RETROSPECTIVE.md`，本文只写**这个「一行补丁」的 mod 带来的新东西**。
 
 ## 0. 一句话
@@ -21,7 +21,7 @@
 | 封面 | ✅ | `mod/preview.png` 1280×720 / 718 KB；包内 640×360 / 238 KB |
 | 双语描述 | ✅ | `packaging/workshop_description.txt`（中文用户定稿，英文按中文重写，5.8 KB） |
 | 打包 | ✅ | `dist/LuxuryNomoreInjector-v1.0.0.zip` 249 KB（包内 4 个文件，preview 640×360 / 238 KB） |
-| 上架 | 🟡 已上传隐藏 | 工坊条目 **3844271622**，`visibility 2`；剩「页面粘贴全文描述 + 改公开」两步 |
+| 上架 | ✅ 已公开 | 工坊条目 **3844271622**，`visibility 0`（2026-11-27 实查）；v1.1.1 已上线 |
 
 ## 2. 三条平台事实（这个 mod 的全部技术含量）
 
@@ -151,7 +151,7 @@ if (val != null) {
 ## 10. 待办
 
 - **打包**：✅ `scripts/package.sh` 已跑通，产物见 `dist/`（zip 249 KB / 4 个文件 / 包内 preview 640×360）。
-- **上架**：条目 **3844271622** 已上传，`visibility 2`。剩两步：在页面粘贴 `dist/workshop_description.txt` 全文；`VIS_OVERRIDE=0 bash scripts/package.sh` 后重传改成公开。
+- **上架**：✅ 条目 **3844271622** 已公开（`visibility 0`，2026-11-27 实查），最新 v1.1.1。当时写的两步（粘描述 + 改公开）都做完了。
 - **可选的旧档迁移**：`onLoaded` 里遍历已存在的 `pink_alt_injector` 实例，补类型 + 改价（一次性，写个标记避免反复）。目前没做，描述里按"接受原价"写的。
 - **英文界面验收**：交给玩家反馈（系列约定：无人反馈即视为通过）。
 - **源码公开**：六个模组的源码在 https://github.com/zszzlzm/probably-stolen-mods（Apache-2.0），
