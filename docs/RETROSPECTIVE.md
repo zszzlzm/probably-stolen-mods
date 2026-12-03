@@ -1,5 +1,10 @@
 # Probably Stolen 模组开发复盘（六个模组 + 一条发布流水线）
 
+> **覆盖范围：2026-11-15 ~ 2026-11-23，六个模组。**
+> 之后新增的模组（咖啡工艺 / Coffee Craft、下层药房 1.0.3、滤芯打印机 1.2.1 等）不在这份复盘里，各有自己的文档：
+> 咖啡工艺见 `CoffeeCraft/RETROSPECTIVE.md`（代号 T），其余见各自模组的 `docs/RETROSPECTIVE.md`。
+> **仍然现行的是 §4.3 的工坊封面统一版式**——它被 `CoffeeCraft/APPENDIX_D_art_audio.md`、`CoffeeCraft/packaging/UPLOAD.md` 当作现值引用，改封面照它做。
+
 > 2026-11-15 ~ 2026-11-23 · 游戏 0.46D（Unity 2021.3.45f2 / Mono / netstandard2.1）
 > 本文整合了 `ScavGame/RETROSPECTIVE.md`（拾荒手记专项复盘）与另外三个模组的经验，按"平台 → 各模组 → 流水线 → 验证 → 清单"重排。
 > 2026-11-22 追加：第五个模组《还原蕨 / Reduction Fern》（新植物），专项复盘在 `ReductionFern/RETROSPECTIVE.md`，本文 §3.5 与 §7 只留跨模组的结论。

@@ -20,14 +20,16 @@ Steam 工坊条目的标识和本机部署目录名，改名的收益远小于�
 
 | 目录 | 放什么 | 不许放什么 |
 |---|---|---|
-| `<模组名>/` ×8 | 每个模组一个，见 §3 | 跨模组共用脚本 |
-| `docs/` | 项目级文档：构建、贴图、复盘、合规审计、本文件 | 模组专属文档（放 `<模组名>/docs/`） |
+| `<模组名>/` ×9 | 每个模组一个，见 §3 | 跨模组共用脚本 |
+| `docs/` | 项目级文档：构建、贴图、复盘、合规审计、本文件；`docs/archive/` 放项目级的一次性记录（快照、排查日志、已完成的计划） | 模组专属文档（放 `<模组名>/docs/`） |
 | `tools/` | 跨模组共用脚本（`trust_local.py`、`make_zip.sh`、`qwen_gen.py`、`qwen_edit.py`…） | 某个模组专用的脚本 |
 | `research/` | 本机抓取的资料、日志、临时实验（gitignore） | 任何发布物 |
 | `tmp/` | 一次性草稿（gitignore） | 要长期留的东西 |
 | `probably_stolen_decomp/` | 游戏反编译源码（gitignore，**版权不属于我们，永远不提交**） | 任何被引用的代码 |
 
 根目录只留 `README.md`、`LICENSE`、`NOTICE`、`.gitignore`。
+
+**不是模组的独立项目不放在这里**（2026-12-03 定）：小米云相册迁移（`MiCloudAlbum/`）已移到 `deepseek-harness/MiCloudAlbum/`，与本仓库平级。它有自己的 `AGENTS.md` 与目录体系，混在模组仓库里既不合 §1，也会被 `.gitignore` 之外的检查当成模组扫。
 
 ## 3. 模组目录（统一结构）
 
@@ -69,6 +71,7 @@ Steam 工坊条目的标识和本机部署目录名，改名的收益远小于�
 | 版本号 | `_v{N}`，不写日期 | `镜头表_v2` 式的写法 |
 
 **禁止**：文件名带空格、带日期（`2026-11-25-xxx`）、带模型名（`qwen_xxx.png`——脚本名 `qwen_gen.py` 是工具名，不算）；
+**日期写正文首行**，不写进文件名。根 `docs/` 同样受这条约束（2026-12-03 改：`2026-12-02-workshop-comments-report.md` → `docs/archive/workshop-comments-report.md`，`2026-12-02-bilibili-entry-plan.md` → `docs/entry-plan.md`）。
 `mod/` 里出现 `.bak`、`.bak2`、`newloot.txt` 这类工作文件。
 
 ## 5. 草稿与定稿

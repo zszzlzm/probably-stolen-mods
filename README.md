@@ -63,7 +63,8 @@ Source for nine mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0](
   docs/              这个模组的 PLAN / HANDOFF / RETROSPECTIVE / ART_SPEC / spec
   refs/ dist/        草稿与产物（不进 git）
 tools/               跨模组共用脚本（信任记录、打包 zip、生图入口、几何自检）
-docs/                项目级文档：BUILDING、SPRITES、RETROSPECTIVE、LAYOUT、AI_ART_LICENSE_AUDIT
+docs/                项目级文档：BUILDING、SPRITES、RETROSPECTIVE、LAYOUT、AI_ART_LICENSE_AUDIT、entry-plan
+                    一次性记录（快照 / 排查日志 / 已完成的计划）在 docs/archive/
 ```
 
 ## 许可证与免责
