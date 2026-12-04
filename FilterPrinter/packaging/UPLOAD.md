@@ -4,7 +4,7 @@
 > 上传回执：`Committing update...Success.`（steamcmd，2026-12-02 00:56）。
 > **v1.2.2**：解锁过、但手上已经没有 `fp_printer` 时，杰克逊的柜台会补一台新机（1200）——
 > 和咖啡工艺 v1.0.3 同一套 `ModHook.OnPlaceInventorInventoryItemEarly` 做法（见 `src/Restock.cs`）。
-> 本地已打好 **v1.2.2**：contentfolder 7 文件 753,820 字节，zip 734,672 字节，**还没上传**。
+> **v1.2.2 已上传**（2026-12-04 23:20，`Committing update...Success.`）：contentfolder 7 文件 753,820 字节，zip 734,672 字节；API 回查 `file_size=753820`、`visibility=0`，工坊下载 7 个文件与本地逐字节一致。
 > v1.1.4 已上传（2026-11-27 15:00，英文文案按中文审阅稿重写；删掉 `printer.status.converter`
 > 与 `printer.status.hypertech` 各一条早先的重复条目）。
 > v1.1.1 修了两件事：老存档的机器显示成「？」（§5），以及贴图背景不透明导致的黑色边框（§6）。
