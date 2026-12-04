@@ -180,6 +180,14 @@ Turbo LoRA 那条路 `qwen_img.py` 没有包装，仍用 `ScavGame/scripts/comfy
 | `Failed to connect to github.com:443 after 21 s` / `Connection was reset` | 链路当时的解析或出口不通 | 直连重试 2~3 次，间隔十几秒；通常有一次会过 |
 | 同时 `api.github.com` 正常、`github.com` 不通 | 两个域名不是同一条路，不代表整体断网 | 同上，别据此判断「网没问题」 |
 
+- **一次 `Connection was reset` 不等于「必须走代理」**：2026-12-04 实测，代理客户端没开时
+  `git ls-remote` 和 `git push` 直连都成功（`61d8084..abbe285` 就是这么推的）。先按上表直连重试，
+  别急着下「不挂代理推不了」的结论——那只是把当时那一次失败记成了规则。
+- **git 会读环境变量里的代理**：直连测试要把 `http_proxy` / `https_proxy` / `HTTP_PROXY` / `HTTPS_PROXY`
+  都清掉；`git -c http.proxy=` 只覆盖 git 自己的配置，管不了环境变量。
+- **查 Steam 条目也走直连**：`curl --noproxy "*" -X POST https://api.steampowered.com/...`，
+  否则死掉的 `http_proxy` 会先把请求带偏（报 `Failed to connect ... over proxy`，看着像 Steam 不通）。
+
 重试几次仍失败就**停下来问用户**（他会检查代理是否开启、地址是否正确），不要自己改 hosts、
 不要写临时代理、不要动系统网络配置——试过，收益为零，还会留下需要收尾的东西。
 
