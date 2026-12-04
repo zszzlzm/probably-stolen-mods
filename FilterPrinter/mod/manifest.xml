@@ -3,7 +3,7 @@
   <ID>harness.filter-printer</ID>
   <Name>滤芯打印机 / Filter Cartridge Printer</Name>
   <Author>harness</Author>
-  <ModVersion>1.2.1</ModVersion>
+  <ModVersion>1.2.2</ModVersion>
   <Description>增加一台滤芯打印机：在机器面板上按五类选择截留物质（污染物、食品成分、药物前体、原料药、化学品），打印出只拦截该物质的专用滤芯；水滤芯只截留水，可用于脱水与浓缩。
 Adds a Filter Cartridge Printer: pick exactly which substance a cartridge should retain, then print it.</Description>
   <GameVersions><Version>0.46D</Version></GameVersions>

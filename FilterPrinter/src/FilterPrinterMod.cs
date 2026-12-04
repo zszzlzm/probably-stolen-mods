@@ -69,6 +69,8 @@ namespace FilterPrinterMod
                 ModHook.OnNewGameStarted += OnNewGameStarted;
                 ModHook.OnModAssetsLoaded += OnModAssetsLoaded;
             }
+            // 防丢：解锁过、但手上已经没有机器时，进店补到杰克逊的柜台上。
+            Restock.Hook();
             log.Log("Enabled. Printer item registered: " + DirectoryMaster.Has<GameItem>(FilterPrinterMachine.ItemId));
         }
 
@@ -83,6 +85,7 @@ namespace FilterPrinterMod
                 ModHook.OnNewGameStarted -= OnNewGameStarted;
                 ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
             }
+            Restock.Unhook();
             ModHelper.RemoveNetworkUpgrades(ModId);
             ModHelper.RemoveDebugFunctions(ModId);
             upgradeRegistered = false;

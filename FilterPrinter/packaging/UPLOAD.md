@@ -2,6 +2,9 @@
 
 > **当前状态（2026-12-02 00:56）**：条目 id **3840097356**，`visibility 0`（公开）。**v1.2.1 已上传工坊**（贴图顶面提亮 + 「全部污染物」组合滤芯 + 耗电设置修复，见 §9–§11；包在 `dist/FilterPrinter-v1.2.1.zip`）。
 > 上传回执：`Committing update...Success.`（steamcmd，2026-12-02 00:56）。
+> **v1.2.2**：解锁过、但手上已经没有 `fp_printer` 时，杰克逊的柜台会补一台新机（1200）——
+> 和咖啡工艺 v1.0.3 同一套 `ModHook.OnPlaceInventorInventoryItemEarly` 做法（见 `src/Restock.cs`）。
+> 本地已打好 **v1.2.2**：contentfolder 7 文件 753,820 字节，zip 734,672 字节，**还没上传**。
 > v1.1.4 已上传（2026-11-27 15:00，英文文案按中文审阅稿重写；删掉 `printer.status.converter`
 > 与 `printer.status.hypertech` 各一条早先的重复条目）。
 > v1.1.1 修了两件事：老存档的机器显示成「？」（§5），以及贴图背景不透明导致的黑色边框（§6）。
