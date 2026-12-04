@@ -114,7 +114,8 @@ namespace CoffeeCraft
             machine.name = Text.Get("cc.machine.cc_grinder.name");
             machine.shortDescription = Text.Get("cc.machine.cc_grinder.short");
             machine.flavorText = Text.Get("cc.machine.cc_grinder.flavor");
-            machine.unitValue = 0L;
+            // 原价；套件发的那台打「破旧」（−75 %）后剩 175。
+            machine.unitValue = Balance.CostGrinder;
             machine.SetGameItemType("MACHINE");
             machine.EnableTag("CONTAINER_TAG");
             // 不参与「模块仓扩建」：写 2 让它判定为不可升级（A§2.2）。

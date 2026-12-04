@@ -1,9 +1,10 @@
 # 工坊上传步骤（咖啡工艺）
 
-> **当前状态（2026-12-02 21:40）**：**已上传，公开**。条目 **3849588348**，`visibility=0`；v1.0.2 内容 3,092,964 字节（手册模块说明改为四级）。
+> **当前状态（2026-12-04 23:20）**：**已上传，公开**。条目 **3849588348**，`visibility=0`；v1.0.2 内容 3,092,964 字节。
+> 本地已打好 **v1.0.3**（3,094,813 字节，42 文件），**还没上传**——杰克逊补货表见 §4a。
 > `dist/` 不进仓库，所以 id 另记在 **`packaging/workshop_id.txt`**（入库，权威）；`package.sh` 优先读 dist 里的 vdf，
 > vdf 丢了就从这份文件恢复，避免重建时再新建一个重复条目。
-> 包在 `dist/CoffeeCraft-v1.0.2/`（42 文件，3.1 MB）与 `dist/CoffeeCraft-v1.0.2.zip`（2.68 MB）。
+> 包在 `dist/CoffeeCraft-v1.0.3/`（42 文件，3,094,813 字节）与 `dist/CoffeeCraft-v1.0.3.zip`（2,679,805 字节）。
 
 ## 1. 打包
 
@@ -18,8 +19,8 @@ bash scripts/package.sh
 
 | 文件 | 用途 |
 |---|---|
-| `CoffeeCraft-v1.0.2/` | 上传给 Steam 的 contentfolder |
-| `CoffeeCraft-v1.0.2.zip` | 给不在工坊下载的人手动安装 |
+| `CoffeeCraft-v1.0.3/` | 上传给 Steam 的 contentfolder |
+| `CoffeeCraft-v1.0.3.zip` | 给不在工坊下载的人手动安装 |
 | `SHA256SUMS.txt` | 每个文件 + zip 的校验和 |
 | `harness.coffee-craft.vdf` | SteamCMD 用的条目配置 |
 | `workshop_description.txt` | 工坊描述全文（4 725 字节，上限 8 000） |
@@ -73,9 +74,23 @@ bash scripts/package.sh
 另外这轮改过的三处面板值得顺手看一眼：两栏高度是否接近、磨豆机/咖啡机空仓（0 模块）能不能正常出活、
 悬停红字是否随模块数切换。
 
+## 4a. v1.0.3 的新东西：杰克逊补货（K-122）
+
+原版夜里进店时 `StoreClientList.PlaceInventorInventory` 会摆「你现在没有的东西」，模组靠
+`ModHook.OnPlaceInventorInventoryItemEarly` 插进同一张柜台（`src/InventorStock.cs`）：
+
+- 只有**买过「咖啡工艺套件」**（`harness.coffee_craft.kit` 已解锁）才摆，没买过一件不摆；
+- 三台机器各缺一台补一台，手册 `cc_book` 缺了补一本；
+- 机器 `unitValue` 从 0 改成原价 900 / 700 / 1200，补的是**新机、不打破旧**，实付原价；
+  手册按 json 的 **50**；
+- `isOwend: false` 摆柜台，要谈价；买走即 owned，下次进店不再摆；没买就走会被 `Leave()` 清掉。
+
+实机验收：进一次杰克逊 → 柜台上应出现缺的机器/手册 → 买一台 → 再进一次确认不重复摆。
+**这台机器是真花 225 的，别在原版存档里试**。
+
 ## 5. 版本号
 
-`mod/manifest.xml` 现在是 **1.0.2**（2026-12-02：手册第 4 页化学模块说明改成四级）。之后每次改动：
+`mod/manifest.xml` 现在是 **1.0.3**（2026-12-04：杰克逊补货表，K-122）。之后每次改动：
 
 | 改了什么 | 升哪一位 |
 |---|---|

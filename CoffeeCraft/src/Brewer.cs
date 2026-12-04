@@ -131,7 +131,8 @@ namespace CoffeeCraft
             machine.name = Text.Get("cc.machine.cc_brewer.name");
             machine.shortDescription = Text.Get("cc.machine.cc_brewer.short");
             machine.flavorText = Text.Get("cc.machine.cc_brewer.flavor");
-            machine.unitValue = 0L;
+            // 原价；套件发的那台打「破旧」（−75 %）后剩 300。
+            machine.unitValue = Balance.CostBrewer;
             machine.SetGameItemType("MACHINE");
             machine.EnableTag("CONTAINER_TAG");
             machine.ModifyTag(MachineHelper.MODULE_UPGRADE_STAGE_INT, state =>

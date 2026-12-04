@@ -40,6 +40,8 @@ namespace CoffeeCraft
                 ModHook.OnNewGameStarted += OnNewGameStarted;
             }
             MachineTooltips.Hook();
+            // 防丢：买过套件但手上丢了的机器/手册，进店时补到杰克逊的柜台上。
+            InventorStock.Hook();
             // 起始专精：必须在加载时就注册，新游戏界面的图标栏读完就固定了（Scenario 类头注释）。
             Scenario.Ensure();
             Log.Log("Enabled: vanilla coffee beans use the green (unroasted) sprite; coffee pulp exists as 4 liquids");
@@ -49,6 +51,7 @@ namespace CoffeeCraft
         {
             ModHook.OnModItemDirectoryInit -= OnItemDirectoryInit;
             MachineTooltips.Unhook();
+            InventorStock.Unhook();
             if (hooksInstalled)
             {
                 hooksInstalled = false;
