@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod>
+  <ID>harness.nutrifruit-slim</ID>
+  <Name>营养果瘦身 / Nutrifruit Slim</Name>
+  <Author>harness</Author>
+  <ModVersion>1.0.0</ModVersion>
+  <Description>把巨型营养果从 3×3 格缩到 2×2 格（贴图 48→32 同步缩），价值 32 cr、成分 800 g、卡路里都不动；只影响之后新收获的果子，老存档里已有的巨型果保持原样。
+Shrinks the Huge Nutrifruit from 3×3 to 2×2 grid cells (sprite 48→32 as well), with value, composition and calories unchanged. Only newly harvested fruits are affected.</Description>
+  <GameVersions><Version>0.46D</Version></GameVersions>
+  <Prerequisites />
+  <Assemblies><Assembly>NutrifruitSlimMod.dll</Assembly></Assemblies>
+  <Capabilities />
+</Mod>
