@@ -106,7 +106,7 @@ cat > "$VDF" <<EOF
 	"contentfolder"		"$WIN_OUT"
 	"previewfile"		"$WIN_PREVIEW"
 	"visibility"		"$VIS"
-	"title"			"营养果瘦身 / Nutrifruit Slim"
+	"title"			"小营养果 / Small Nutrifruit"
 	"description"		"把巨型营养果从 3×3 格缩到 2×2 格，和大型营养果一样占地；价值 32 cr、成分 800 g、卡路里都不变，只影响之后新收获的果子。Shrinks the Huge Nutrifruit from 3×3 to 2×2 cells, same footprint as the Large one; value, composition and calories unchanged, only newly harvested fruits are affected."
 	"changenote"		"$CHANGENOTE"
 }

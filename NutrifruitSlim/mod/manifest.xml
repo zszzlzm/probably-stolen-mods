@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Mod>
   <ID>harness.nutrifruit-slim</ID>
-  <Name>营养果瘦身 / Nutrifruit Slim</Name>
+  <Name>小营养果 / Small Nutrifruit</Name>
   <Author>harness</Author>
   <ModVersion>1.0.0</ModVersion>
   <Description>把巨型营养果从 3×3 格缩到 2×2 格（贴图 48→32 同步缩），价值 32 cr、成分 800 g、卡路里都不动；只影响之后新收获的果子，老存档里已有的巨型果保持原样。
