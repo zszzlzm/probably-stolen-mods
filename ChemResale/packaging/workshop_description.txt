@@ -19,6 +19,8 @@
 [/list]
 覆盖的液体：酒精、甲基化碱、还原剂、酸、碱、稳定剂、亲脂结合剂、氯。污染物（化学污染物、物理杂质等）不在内，脏水不会被当成化学用品卖掉。
 
+另外修掉一个误判：液体容器出厂自带「补水」用途标签，卖出去后游戏会按补水产品评估毒性，酸和碱的致死值早就过线，于是判成「买家被毒死」——扣声望、塞投诉纸条。试剂现在退出这套化学反馈：卖试剂是卖原料，不是卖饮料。
+
 [h2]经济位置[/h2]
 普通化学用品包 50 点，拆出来的 5 瓶按这个价格卖约 61 点（+22%）。这个差价落在游戏自带的批发折扣区间（供应商卖你 −15%~−33%）里，属于正常贸易利润，不是新印钞机——化学品包没有批量补货渠道，都是拾荒、易货、委托来的。
 把试剂做成药（澄心剂、消痛片……）再卖，赚得比散装多得多。所以“拆包→做产品”仍然是最优解，“卖散装”只是止损退路。
@@ -53,6 +55,8 @@ Chemical supplies are sold as a sealed bag. Unpack it and you get five reagent b
 This mod fixes all three: reagent bottles are priced at the game's own water rate (40 credits per litre, so a 250 ml bottle is about 13), they carry the chemical-supplies type so the vanilla chemical buyers take them, and they are taken out of water grading so the gutterflow penalty no longer applies.
 
 Covered liquids: alcohol, methylol, reducing agent, acid, base, stabilizing agent, lipobond agent, chlorine. Contaminants are deliberately excluded.
+
+One more fix: every liquid container is created with the hydration intent tag, so after a sale the game graded the bottle as a drink — acid and base are far past the lethal threshold, which produced killed-the-buyer complaint notes and a reputation hit. Reagent bottles now opt out of that chemical-feedback system: selling a reagent is selling a raw material, not a drink.
 
 Economics: a 50-credit bag unpacks into bottles worth about 61, a +22% margin that sits inside the game's own wholesale range. Chemical supply bags have no bulk supplier, so this is not a money loop. Crafting the reagents into medicine still pays far more — selling them loose is a way to stop losing money on a bag you should not have opened, not a new way to get rich.
 

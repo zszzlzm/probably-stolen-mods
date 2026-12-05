@@ -1,8 +1,9 @@
 # 工坊上传步骤（试剂可售）
 
-> **当前状态（2026-11-25 13:22）**：**已发布** →
+> **当前状态（2026-12-05 20:50）**：**已发布** →
 > <https://steamcommunity.com/sharedfiles/filedetails/?id=3845593063>（公开，`visibility 0`）。
-> 1.0.0 已上线，长描述与封面都由 vdf 自动写入，无需再手动粘贴。
+> **v1.0.1 已上线**：试剂瓶退出化学反馈，不会再出现「买家被毒死」的投诉纸条（见 §0a）。
+> 长描述与封面都由 vdf 自动写入，无需再手动粘贴。
 
 ## 0. 已发布条目
 
@@ -21,6 +22,19 @@ curl -s -X POST "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFi
   -d "itemcount=1&publishedfileids[0]=3845593063" | grep -o '"visibility":[0-9]*'
 ```
 
+
+## 0a. v1.0.1：试剂的「致死」误判
+
+`WaterHelper.InitLiquidContainerItem` 给每个液体容器出厂打上 `CHEMICAL_INTENT_TAG = HYDRATION`，
+卖出后 `ChemicalFeedbackHelper.GenerateReaction` 会把它当**补水产品**评估毒性：酸 / 碱的 lethality
+远超 1000，直接命中 `mech_chem_lethal_killed_friend`——扣 15 声望并塞投诉纸条（「买家被毒死了」）。
+
+修法（`src/ReagentPricing.cs`）：`Apply()` 认定是试剂瓶时 `DisableTag("CHEMICAL_INTENT_TAG")`，
+试剂退出整套化学反馈（死亡 / 中毒 / 纯度纸条、化学罚款都随之不再触发）；倒空或换成水时
+`RestoreHydrationIntent` 把出厂标签还回去。
+
+验收：卖一瓶酸给化学买家 → 次日不应出现死亡/中毒纸条，也不应扣声望；
+把同一瓶倒空装水再卖 → 补水反馈路径恢复原样。
 
 ## 1. 打包
 

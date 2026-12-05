@@ -82,6 +82,17 @@ namespace ChemResale
             }
         }
 
+        /// <summary>倒空或换成别的液体后，把液体容器出厂自带的「补水」意图还回去。</summary>
+        private static void RestoreHydrationIntent(GameItem item)
+        {
+            if (item.IsTag(ChemicalFeedbackHelper.CHEMICAL_INTENT_TAG))
+            {
+                return;
+            }
+            ChemicalFeedbackHelper.InitChemicalIntentItem(
+                item, ChemicalFeedbackHelper.ChemicalIntent.HYDRATION);
+        }
+
         /// <summary>Full normalisation. Idempotent, safe to call from any hook.</summary>
         internal static void Apply(GameItem item)
         {
@@ -100,6 +111,7 @@ namespace ChemResale
                     if (item.IsTag(ReagentTag))
                     {
                         item.DisableTag(ReagentTag);
+                        RestoreHydrationIntent(item);
                     }
                     return;
                 }
@@ -126,6 +138,14 @@ namespace ChemResale
                 }
 
                 SilenceWaterGrading(item);
+
+                // 试剂不是给人喝的。每个液体容器出厂时都带 CHEMICAL_INTENT_TAG = HYDRATION
+                // （WaterHelper.InitLiquidContainerItem），卖出去以后 ChemicalFeedbackHelper 会把它
+                // 当成「补水产品」评估毒性：酸、碱的 lethality 早就过 1000，直接命中
+                // mech_chem_lethal_killed_friend —— 买家「被毒死」、扣 15 声望、柜台塞投诉纸条。
+                // 摘掉意图标签，试剂就不进化学反馈（没有死亡/中毒/纯度纸条，也不计化学罚款）；
+                // 倒空或换成水时由 RestoreHydrationIntent 还回出厂状态。
+                item.DisableTag(ChemicalFeedbackHelper.CHEMICAL_INTENT_TAG);
 
                 if (first || repriced || retagged)
                 {
