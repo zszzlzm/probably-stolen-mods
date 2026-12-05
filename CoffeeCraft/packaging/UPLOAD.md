@@ -4,6 +4,7 @@
 > `dist/` 不进仓库，所以 id 另记在 **`packaging/workshop_id.txt`**（入库，权威）；`package.sh` 优先读 dist 里的 vdf，
 > vdf 丢了就从这份文件恢复，避免重建时再新建一个重复条目。
 > 包在 `dist/CoffeeCraft-v1.0.3/`（42 文件，3,094,813 字节）与 `dist/CoffeeCraft-v1.0.3.zip`（2,679,805 字节）。
+> **v1.0.4**（水培种子预览兼容，K-123）已本地打好：`dist/CoffeeCraft-v1.0.4/` 42 文件 3,097,857 字节，zip 2,681,085 字节，**还没上传**。
 
 ## 1. 打包
 

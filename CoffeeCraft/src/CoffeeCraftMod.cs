@@ -25,6 +25,8 @@ namespace CoffeeCraft
         {
             Log = new ModLog(manifest);
             ModHook.OnModItemDirectoryInit += OnItemDirectoryInit;
+            // 预览 mod 的程序集可能在我们的 Init 之后才加载；OnGameLoadedInit 里会再试一次。
+            SeedPreviewCompat.Install();
             Log.Log("Initialized");
         }
 
@@ -61,6 +63,7 @@ namespace CoffeeCraft
                 ModHook.OnNewGameStarted -= OnNewGameStarted;
             }
             Upgrade.Remove();
+            SeedPreviewCompat.Uninstall();
             Scenario.Remove();
             ModHelper.RemoveDebugFunctions(ModId);
             debugRegistered = false;
@@ -69,6 +72,8 @@ namespace CoffeeCraft
         private static void OnGameLoadedInit()
         {
             Upgrade.Ensure();
+            // 幂等：预览 mod 先加载的话 Init 那次就已经挂上了。
+            SeedPreviewCompat.Install();
         }
 
         private static void OnNewGameStarted(string scenarioId)

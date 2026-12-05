@@ -28,6 +28,7 @@ Q 满分 100，三项乘出来：研磨度（45 %）、剂量（25 %）、水质
 [list]
 [*]搅拌阶段不加水，水在萃取阶段加。
 [*]焦豆仍可研磨、萃取，只是卖不上价，别扔。
+[*]与「水培种子预览 | Hydroponic Seed Preview」兼容：水培机里还没发芽的咖啡豆，预览层显示的是原版咖啡树苗，不是我们换的青绿豆贴图。
 [*]本模组不声明任何 Steam / 文件 / 网络能力。
 [/list]
 
@@ -60,5 +61,6 @@ Subscribe, enable it in the Mods menu, restart once. Requires game version 0.46D
 [list]
 [*]Do not add water while blending; water goes in at the brewing stage.
 [*]Burnt beans still grind and brew, they just do not sell for much — do not throw them away.
+[*]Compatible with Hydroponic Seed Preview: the ghost of an un-sprouted coffee bean shows the vanilla coffee plant, not the recoloured green bean sprite.
 [*]The mod declares no Steam, file or network capabilities.
 [/list]
