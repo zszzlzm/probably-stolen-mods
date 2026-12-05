@@ -75,4 +75,5 @@ python tools/trust_local.py --folder "/f/SteamLibrary/steamapps/common/Probably 
 - `HydroponicDirectory.Nutrifruit` 的 postfix 只登记 `onLoaded`：读档时 `SaveManager` 只调
   `SetSprite(atlas, path)`，`useSpriteFromMod` 不写进存档，不补一次就会落到占位图。handler 里
   只处理 `spritePath == nf_huge` 的果子，老存档的原版巨型果（`nutrifruit_xl`）跳过。
-- `mod/Textures/Items/nf_huge.png` 是原版 48×48 的最近邻缩小，不是另画的图。
+- `mod/Textures/Items/nf_huge.png` 不是另画的图：32×32 的轮廓取自原版**大型果**（那张本来就是按 32 格手绘的，边线干净），配色与阴影按巨型果 48×48 原图的归一化坐标映射，再压一圈 1px 深色描边。直接 2/3 缩放会把 1px 手绘边线压成 2px 高的台阶（就是第一版那个「刺猬」），所以没有用缩放。
+- 生成脚本 `scripts/make_sprite.py`：先从游戏资产导出两张原版图到 `refs/vanilla/`（命令见脚本 docstring），再跑一次即可复现；`refs/` 不进仓库，PNG 本身入库。
