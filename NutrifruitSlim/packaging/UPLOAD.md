@@ -1,9 +1,10 @@
 # 工坊上传步骤（小营养果）
 
-> **当前状态（2026-12-05）**：**本地已打好 v1.0.0，还没上传**。vdf 里 `publishedfileid=0`、
-> `visibility=2`（首次按隐藏上传，确认后改公开）。包在 `dist/NutrifruitSlim-v1.0.0/`（5 文件）
-> 与 `dist/NutrifruitSlim-v1.0.0.zip`。
-> 首次上传后 SteamCMD 会把真实 id 写回 `dist/harness.nutrifruit-slim.vdf`，之后 `package.sh` 沿用。
+> **当前状态（2026-12-05 18:59）**：**已发布，公开**。条目 **3851092529**，`visibility=0`，
+> v1.0.0 内容 **101,194 字节**（5 文件，`Committing update...Success.`）；API 回查
+> `file_size=101194`、描述 1,254 字符（整段写进 vdf，中英都在），工坊下载 5 个文件与本地逐字节一致。
+> id 同时记在 **`packaging/workshop_id.txt`**（入库，权威）；`package.sh` 优先读 dist 里的 vdf，
+> vdf 丢了就从那份文件恢复，避免重建时再新建一个重复条目。
 
 ## 1. 打包
 

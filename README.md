@@ -1,9 +1,9 @@
 # Probably Stolen 模组源码 / Mod Sources
 
-《Probably Stolen》（0.46D，Unity 2021.3.45f2 / Mono / netstandard2.1）的九个模组源码。
+《Probably Stolen》（0.46D，Unity 2021.3.45f2 / Mono / netstandard2.1）的十个模组源码。
 每个模组都对应一个创意工坊条目，源码放在这里，方便后来的人改数值、修 bug、或者接着往下做。
 
-Source for nine mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0](LICENSE).
+Source for ten mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0](LICENSE).
 
 ## 模组列表
 
@@ -18,6 +18,7 @@ Source for nine mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0](
 | 删除种类多样 / No More Variety | [3845143246](https://steamcommunity.com/sharedfiles/filedetails/?id=3845143246) | 1.0.0 | 「种类多样」去掉「每种只买一件」，规则改名为「慷慨」，+15% 柜台加成保留 | [`GenerousBuyer/`](GenerousBuyer/) |
 | 试剂可售 / Reagent Resale | [3845593063](https://steamcommunity.com/sharedfiles/filedetails/?id=3845593063) | 1.0.0 | 拆包后的化学试剂按水价计价、可作为化学用品出售，并修掉原版把非水液体判成「沟渠水 −90%」的兜底 | [`ChemResale/`](ChemResale/) |
 | 咖啡工艺 / Coffee Craft | [3849588348](https://steamcommunity.com/sharedfiles/filedetails/?id=3849588348) | 1.0.4 | 三台机器（烘焙 / 研磨 / 萃取）+ 咖啡师起始专精 + 九页手册；化学模块四级解锁 | [`CoffeeCraft/`](CoffeeCraft/) |
+| 小营养果 / Small Nutrifruit | [3851092529](https://steamcommunity.com/sharedfiles/filedetails/?id=3851092529) | 1.0.0 | 把巨型营养果从 3×3 格缩到 2×2 格（贴图 32×32），价值 / 成分 / 卡路里不变；只影响之后新收获的果子 | [`NutrifruitSlim/`](NutrifruitSlim/) |
 
 ## 玩家：怎么装
 

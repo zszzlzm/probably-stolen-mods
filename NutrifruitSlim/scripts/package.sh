@@ -97,7 +97,35 @@ if [ -f "$VDF" ]; then
 	[ -n "${PREV_VIS:-}" ] && VIS="$PREV_VIS"
 fi
 VIS="${VIS_OVERRIDE:-$VIS}"
+# dist/ 不进仓库：vdf 丢了（换机 / 清理）时从入库的 workshop_id.txt 恢复 id，
+# 否则首次发布之后重新打包会再新建一个重复条目。
+if [ "$PUB_ID" = "0" ] && [ -s "$ROOT/packaging/workshop_id.txt" ]; then
+	PUB_ID="$(grep -oE '^[0-9]+$' "$ROOT/packaging/workshop_id.txt" | head -1)"
+fi
 CHANGENOTE="${CHANGENOTE:-v$VER 更新。}"
+
+TITLE="$(grep -o '<Name>[^<]*' "$MANIFEST" | head -1 | sed 's/<Name>//')"
+
+# 工坊长描述整段写进 vdf。KeyValues 没有转义：值里出现 ASCII 双引号会提前截断、
+# 整份 vdf 解析失败，所以命中就报错退出（CoffeeCraft 同一个做法）。
+DESC_FILE="$ROOT/packaging/workshop_description.txt"
+[ -s "$DESC_FILE" ] || { echo "ERROR: $DESC_FILE missing" >&2; exit 1; }
+DESC_ESC="$("$PY" -c '
+import sys
+t = open(sys.argv[1], encoding="utf-8").read().rstrip()
+bad = [i + 1 for i, l in enumerate(t.split("\n")) if chr(34) in l]
+if bad:
+    sys.stderr.write("ERROR: ASCII double quote in %s at line(s) %s; use \u201c \u201d instead\n"
+                     % (sys.argv[1], ", ".join(map(str, bad))))
+    raise SystemExit(1)
+size = len(t.encode("utf-8"))
+if size > 7900:
+    sys.stderr.write("ERROR: %s is %d UTF-8 bytes; Steam rejects over 8000\n" % (sys.argv[1], size))
+    raise SystemExit(1)
+sys.stderr.write("  description  %d bytes\n" % size)
+sys.stdout.write(t)
+' "$DESC_FILE")" || exit 1
+
 cat > "$VDF" <<EOF
 "workshopitem"
 {
@@ -106,8 +134,8 @@ cat > "$VDF" <<EOF
 	"contentfolder"		"$WIN_OUT"
 	"previewfile"		"$WIN_PREVIEW"
 	"visibility"		"$VIS"
-	"title"			"小营养果 / Small Nutrifruit"
-	"description"		"把巨型营养果从 3×3 格缩到 2×2 格，和大型营养果一样占地；价值 32 cr、成分 800 g、卡路里都不变，只影响之后新收获的果子。Shrinks the Huge Nutrifruit from 3×3 to 2×2 cells, same footprint as the Large one; value, composition and calories unchanged, only newly harvested fruits are affected."
+	"title"			"$TITLE"
+	"description"		"$DESC_ESC"
 	"changenote"		"$CHANGENOTE"
 }
 EOF
