@@ -1,8 +1,14 @@
-# 工坊上传步骤（下层药房）
+# 工坊上传步骤（合法药品）
 
 > **当前状态（2026-12-03 13:23）**：**已发布** →
 > <https://steamcommunity.com/sharedfiles/filedetails/?id=3840842240>（公开，`visibility 0`）。
 > 最新版本 1.0.3（澄心剂新 16×16 精灵 + 换封面），线上 `file_size` 与本地 contentfolder 逐字节一致。
+
+> **2026-12-06 12:55 改名记录**：工坊页面标题已手动从「下层药房」改为「合法药品 / Lower-District Pharmacy」
+> （起因：同类模组「合法药物拓展」名字更直观）。v1.0.3 已上传包里的 `manifest.xml`、封面、描述正文仍是旧名，
+> 页面描述也还是那条短 vdf 文案。本次只同步仓库记录，**没有重新上传**；下次跑 `package.sh` 时
+> vdf 标题会按新名生成、封面会重绘，描述正文才会换成 `workshop_description.txt` 的全文。
+> 本地 `Mods/Pharmacy` 里的 manifest 仍是旧名，重新 `build.sh` 后要重跑 `trust_local.py`。
 
 ## 0. 已发布条目
 

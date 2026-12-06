@@ -106,7 +106,7 @@ cat > "$VDF" <<EOF
 	"contentfolder"		"$WIN_OUT"
 	"previewfile"		"$WIN_PREVIEW"
 	"visibility"		"$VIS"
-	"title"			"下层药房 / Lower-District Pharmacy"
+	"title"			"合法药品 / Lower-District Pharmacy"
 	"description"		"两种可以在化学精制机上自制的合法药品：澄心剂（0.8ml 梦帽菇萃取液，价值 12）与消痛片（0.08ml 芬太，价值 20）。带医疗品/麻醉品/烟酒类标签，没有违禁品标签。Two legal medicines for the chem finisher: Calming Agent (0.8 ml dream-cap extract, value 12) and Pain Relief Tablet (0.08 ml fentanyl, value 20)."
 	"changenote"		"$CHANGENOTE"
 }

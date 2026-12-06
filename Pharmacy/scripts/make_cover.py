@@ -81,7 +81,7 @@ def cover(keyart, out=OUT):
     # 标题区
     d = ImageDraw.Draw(img)
     d.text((margin, 70), "PROBABLY STOLEN   ·   模组", font=font(FONT_BOLD, 24), fill=ACCENT + (255,))
-    d.text((margin - 6, 116), "下层药房", font=font(FONT_BOLD, 96), fill=TEXT + (255,))
+    d.text((margin - 6, 116), "合法药品", font=font(FONT_BOLD, 96), fill=TEXT + (255,))
     d.text((margin, 236), "LOWER-DISTRICT PHARMACY", font=font(FONT_REG, 30), fill=ACCENT + (255,))
     d.line([(margin, 288), (margin + 660, 288)], fill=(232, 163, 61, 120), width=2)
 
