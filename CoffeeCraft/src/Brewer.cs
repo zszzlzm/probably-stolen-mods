@@ -807,6 +807,12 @@ namespace CoffeeCraft
                 loopStarted = false;
                 elapsed = 0f;
                 gapLeft = 0f;
+                // 新一批的第一杯：把上一批的「已出 N 杯」清零。`EndBatch` 只清 cupIndex，
+                // 不清 cupsMade；不在这里清，连续模式第二茬会从旧数字接着数（K-124）。
+                if (cupIndex == 0)
+                {
+                    cupsMade = 0;
+                }
                 cupIndex++;
                 nextRefresh = 0f;
                 progress.SetValue(0f);
