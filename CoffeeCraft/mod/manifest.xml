@@ -3,7 +3,7 @@
   <ID>harness.coffee-craft</ID>
   <Name>咖啡工艺 / Coffee Craft</Name>
   <Author>harness</Author>
-  <ModVersion>1.0.4</ModVersion>
+  <ModVersion>1.0.5</ModVersion>
   <Description>用原版搅拌机把咖啡豆打成糊，再用三台机器把它做成一杯能卖能喝的咖啡：烘焙机定档、研磨机定细度与用量、咖啡机配水萃取。
 Blend coffee beans into a mash, then roast it, grind and dose it, and brew it into a finished cup you can sell or drink.</Description>
   <GameVersions><Version>0.46D</Version></GameVersions>

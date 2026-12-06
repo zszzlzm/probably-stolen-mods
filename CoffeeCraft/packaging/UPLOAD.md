@@ -1,9 +1,9 @@
 # 工坊上传步骤（咖啡工艺）
 
-> **当前状态（2026-12-04 23:11）**：**已上传，公开**。条目 **3849588348**，`visibility=0`；v1.0.3 内容 **3,094,813 字节**（42 文件），SteamCMD 报 `Committing update...Success.`，API 回查 `file_size=3094813`、`time_updated` 2026-12-04 23:11（+08）。杰克逊补货表见 §4a。
+> **当前状态（2026-12-06 16:21）**：**已上传，公开**。条目 **3849588348**，`visibility=0`；最新 **v1.0.5** 内容 **3,098,021 字节**（42 文件），SteamCMD 报 `Committing update...Success.`，API 回查 `file_size=3098021`，工坊下载 42 个文件与本地逐字节一致；描述 3,713 字符（5,061 字节）。本次改动只有 K-124（连续萃取按批清零）。杰克逊补货表见 §4a。
 > `dist/` 不进仓库，所以 id 另记在 **`packaging/workshop_id.txt`**（入库，权威）；`package.sh` 优先读 dist 里的 vdf，
 > vdf 丢了就从这份文件恢复，避免重建时再新建一个重复条目。
-> 包在 `dist/CoffeeCraft-v1.0.3/`（42 文件，3,094,813 字节）与 `dist/CoffeeCraft-v1.0.3.zip`（2,679,805 字节）。
+> 包在 `dist/CoffeeCraft-v1.0.5/`（42 文件，3,098,021 字节）与 `dist/CoffeeCraft-v1.0.5.zip`（2,681,209 字节）。
 > **v1.0.4 已上传**（2026-12-05 18:09，`Committing update...Success.`）：contentfolder 42 文件 **3,097,857 字节**，zip 2,681,085 字节；API 回查 `file_size=3097857`、`visibility=0`，工坊下载 42 个文件与本地逐字节一致，描述 3,713 字符（含中英两条水培种子预览兼容说明）。
 
 ## 1. 打包
@@ -19,11 +19,11 @@ bash scripts/package.sh
 
 | 文件 | 用途 |
 |---|---|
-| `CoffeeCraft-v1.0.3/` | 上传给 Steam 的 contentfolder |
-| `CoffeeCraft-v1.0.3.zip` | 给不在工坊下载的人手动安装 |
+| `CoffeeCraft-v1.0.5/` | 上传给 Steam 的 contentfolder |
+| `CoffeeCraft-v1.0.5.zip` | 给不在工坊下载的人手动安装 |
 | `SHA256SUMS.txt` | 每个文件 + zip 的校验和 |
 | `harness.coffee-craft.vdf` | SteamCMD 用的条目配置 |
-| `workshop_description.txt` | 工坊描述全文（4 725 字节，上限 8 000） |
+| `workshop_description.txt` | 工坊描述全文（5,061 字节，上限 8 000） |
 
 带变更说明重打：`CHANGENOTE="v1.0.1：…" bash scripts/package.sh`。
 首次就想公开：`VIS_OVERRIDE=0 bash scripts/package.sh`（建议先按默认的 2 上传，进游戏看过再改）。
