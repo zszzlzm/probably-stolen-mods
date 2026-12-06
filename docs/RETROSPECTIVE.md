@@ -127,6 +127,7 @@ release `builds-2026-11-23` 附了六个可直接安装的 zip。仓库里只放
 - 登录：`+login <账号>` 会优先用缓存凭据；失败才要求密码（输入无回显）和 Steam Guard。
 - 首次发布要在浏览器里接受创意工坊协议，否则提交会失败。
 - `visibility`：`2` 隐藏 / `1` 好友 / `0` 公开。稳妥流程是先用 2 上传、检查页面、再改 0 重传。
+- **工坊标签：本游戏没有定义**（2026-12-06 查清）：Steam 的 Workshop 标签由开发商在 Steamworks 后台配置（`/apps/workshoptags/<appid>`），作者不能自建；`/workshop/tags/4348910` 没有列表、工坊主页也没有标签筛选，我们和别的作者的条目 API `tags` 全为空。**不要再写「手动加标签」**。
 - **`Access Denied` 不一定是权限问题**：拾荒手记在"审核中"状态下，内容能传、提交被拒；审核通过后同样的 VDF 直接 `OK`。遇到就等一会儿重试，别急着改 id。
 - 上传后以 `[AppID 4348910] Upload finished for workshop item <id> : OK` 和 `Uploaded new workshop preview file ...` 作为成功证据；可用 `ISteamRemoteStorage/GetPublishedFileDetails` 查询 `visibility` / `file_size` / `time_updated`（私有条目会返回 `result: 9`）。
 - **安全**：`C:\steamcmd\logs\console_log.txt` 会把 `+login<账号><密码>` 明文写进日志。事后要脱敏（`(\+login<[^<>]*><)[^<>]*>` → `\1REDACTED>`），并建议改密码。

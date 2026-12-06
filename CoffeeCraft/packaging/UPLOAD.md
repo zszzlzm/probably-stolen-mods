@@ -59,7 +59,7 @@ bash scripts/package.sh
 
 1. 看 `dist/harness.coffee-craft.vdf` 里的 `publishedfileid` 是否已从 `0` 变成真实 id，
    并把同一个 id 写进 `packaging/workshop_id.txt`（已做：`3849588348`）；
-2. 在工坊页面确认封面、描述、标签（要手动加：Utilities / Gameplay，语言 Chinese + English）；
+2. 在工坊页面确认封面与描述；本游戏没有定义工坊标签（API `tags` 为空属正常），不用管；
 3. 进游戏订阅一次，确认从工坊下载的版本和本地 `Mods/CoffeeCraft` 行为一致。
 
 ## 4. 首次发布前必须实机过一遍

@@ -22,7 +22,7 @@
 | 首次发布 | 2026-11-16 19:24（+08，`time_created 1794828254`） |
 | 最近更新 | 2026-12-02 20:12（+08，`time_updated 1796213557`） |
 | 封面 | 1280×720 `mod/preview.png`（564,623 B，sha256 `E32735DA…`）；包内也带同一张，`file_size` 含它 |
-| 标签 | API `tags` 为空——工坊页标签要手动加 |
+| 标签 | 本游戏没有定义工坊标签；API `tags` 为空是正常的，无需处理 |
 | 描述 | 线上 `description` 就是 vdf 里那两句摘要；`packaging/workshop_description.txt`（5,024 B 长文）**没有**写进页面 |
 
 发布后回查（匿名 GET 即可，公开条目）：
@@ -79,7 +79,7 @@ bash Pharmacy/scripts/package.sh
 - [x] 线上 `file_size` = 本地 contentfolder 之和（580929 = 580929）
 - [x] 可见性 `0` 公开
 - [x] 封面 1280×720，564,623 B
-- [ ] 工坊标签：API `tags` 为空，需在页面手动加（建议 Utilities / Gameplay，中英各一份）
+- [x] 工坊标签：本游戏未定义标签，API `tags` 为空属正常，无需处理
 - [ ] 长描述：页面现在只有 vdf 的两句摘要；`packaging/workshop_description.txt`（5,024 B，中文正文 + 英文附录）要手动粘进页面。它不走 vdf，所以第 62 行英文里的 ASCII 引号无妨；真正写进 vdf `description` 的文本才不能有 ASCII 双引号（会截断 KeyValues）
 - [ ] `changenote` 是否已显示为 v1.0.3：API 不返回该字段，未核实
 - [ ] 本机部署后重启游戏：模组列表显示 1.0.3，化学精制机上有澄心剂与消痛片两条配方，澄心剂是新贴图

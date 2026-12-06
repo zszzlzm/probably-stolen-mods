@@ -4,8 +4,7 @@
 > **v1.0.1** 内容 **127,758 字节**（6 文件，`Committing update...Success.`）；API 回查
 > `file_size=127758`、描述 1,506 字符（2,003 UTF-8 字节，整段写进 vdf，中英都在），
 > 标题、描述 h1、封面、包内 manifest 全部是「简单热度」；工坊下载 6 个文件与本地逐字节一致。
-> **tags 仍为空**，需要在页面上手动加
-> （建议 Utilities / Gameplay，中英各一份）——SteamCMD 不能设置标签。
+> **tags 为空是正常的**：本游戏没有定义工坊标签（页面无入口、别的模组也全是空），无需处理。
 > id 同时记在 **`packaging/workshop_id.txt`**（入库，权威）；`package.sh` 优先读 dist 里的 vdf，
 > vdf 丢了就从那份文件恢复，避免重建时再新建一个重复条目。
 

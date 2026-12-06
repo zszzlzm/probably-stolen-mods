@@ -47,7 +47,7 @@ curl -sS --noproxy "*" -X POST "https://api.steampowered.com/ISteamRemoteStorage
   -d "itemcount=1&publishedfileids[0]=<新 id>"
 ```
 
-工坊标签要手动加（建议 Utilities / Gameplay，中英各一份）。内容 CDN 比元数据慢几分钟，
+本游戏没有定义工坊标签，API `tags` 为空是正常的，不用处理。内容 CDN 比元数据慢几分钟，
 刚传完用 `workshop_download_item 4348910 <id>` 可能还是旧包。
 
 ## 4. 本地部署
