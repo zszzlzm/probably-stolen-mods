@@ -109,6 +109,8 @@ EXPECT = {
     "cc_roaster.png": (48, 64), "cc_grinder.png": (32, 48), "cc_brewer.png": (48, 64),
     "cc_coffee.png": (16, 32), "cc_book.png": (32, 48), "cc_bean_green.png": (16, 16),
     "cc_icon_barista.png": (19, 19),
+    "cc_coffee_light.png": (16, 32), "cc_coffee_medium.png": (16, 32),
+    "cc_coffee_dark.png": (16, 32), "cc_coffee_burnt.png": (16, 32),
 }
 d = pathlib.Path(sys.argv[1])
 names = {p.name for p in d.glob("*.png")}

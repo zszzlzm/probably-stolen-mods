@@ -209,6 +209,10 @@ namespace CoffeeCraft
             Check("case single", cups == 1 && quality == 100 && roast == 0 && value == 205,
                 "cups=" + cups + " Q=" + quality + " roast=" + roast + " value=" + value + " (expected 205)");
 
+            // 浅烘成品的内框图必须是 cc_coffee_light（K-125：四档各一张，按 CC_ROAST 选）。
+            Check("case sprite", cup != null && cup.spritePath == "cc_coffee_light",
+                "sprite=" + (cup == null ? "-" : cup.spritePath));
+
             // 工具提示的「（未拥有）」只有当 IS_OWNED_TAG 在时才不出现（还原蕨 §3.1 同一个坑）。
             Check("case owned", cup != null && GeneralHelper.IsItemOwned(cup),
                 "IS_OWNED_TAG=" + (cup == null ? "-" : cup.IsTag("IS_OWNED_TAG").ToString()));

@@ -27,6 +27,7 @@
 |---|---|---|---|---|---|---|
 | `cc_bean_green.png` | 16×16 | 1×1 | 5 | 3/255 | 原版 `coffee_bean` 逐像素改色（剪影不动） | `make_bean_green.py` / `check_bean.py` |
 | `cc_coffee.png` | 16×32 | 1×2 | 10 | 1/255 | 原版 `water_ration_small` 去水滴 + 贴豆 + 换青条 | `make_coffee_item.py` / — |
+| `cc_coffee_{light,medium,dark,burnt}.png` | 16×32 ×4 | 1×2 | 10 | 1/255 | 由 `cc_coffee.png` 派生：只把内框 42 px 的 `#79746e` 换成四档熟浆色（K-125） | `make_coffee_roasts.py` / `package.sh` 尺寸断言 |
 | `cc_roaster.png` | 48×64 | 3×4 | 16 | 3/255 | 手绘（照实物照片分件） | `draw_roaster.py` / `check_roaster.py` |
 | `cc_grinder.png` | 32×48 | 2×3 | 16 | 3/255 | 手绘（同上） | `draw_grinder.py` / `check_grinder.py` |
 | `cc_brewer.png` | 48×64 | 3×4 | 14 | 3/255 | 手绘（同上） | `draw_brewer.py` / `check_brewer.py` |
@@ -34,6 +35,7 @@
 | 合计 | — | — | 71 色（各图独立调色板） | — | 6 个文件，**4,418 字节** | — |
 
 > 16 px/格。尺寸、色数、alpha、判格四项都能用 `check_*.py` 一次核对完；`cc_coffee` 与 `cc_book` 是从原版图改的，没有自检脚本（改法本身就是逐像素 remap，见 §3.2 / §3.6）。
+> `cc_coffee_*` 四张派生图不计入上面的合计：它们和 `cc_coffee.png` 只差内框那 42 px，生成脚本里逐像素断言「框外一个字节都没动」。
 
 ---
 

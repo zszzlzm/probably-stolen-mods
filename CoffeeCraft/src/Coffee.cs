@@ -23,6 +23,26 @@ namespace CoffeeCraft
         internal const string ItemId = "cc_coffee";
 
         private const string Sprite = "cc_coffee";
+
+        /// <summary>
+        /// 四档成品图，顺序对应 <c>CC_ROAST</c> 的 0 浅 / 1 中 / 2 深 / 3 焦（K-125）。
+        /// 四张图只有内框那条深灰线（#79746e）换成浆色，其余像素和 `cc_coffee.png` 完全相同；
+        /// 生成脚本是 `scripts/make_coffee_roasts.py`。
+        /// </summary>
+        private static readonly string[] RoastSprites =
+        {
+            "cc_coffee_light",
+            "cc_coffee_medium",
+            "cc_coffee_dark",
+            "cc_coffee_burnt",
+        };
+
+        /// <summary>按烘焙度取图；越界（老档/异常）退回基图，不把物品弄成占位图。</summary>
+        private static string SpriteForRoast(int roast)
+        {
+            return (roast >= 0 && roast < RoastSprites.Length) ? RoastSprites[roast] : Sprite;
+        }
+
         private const string RegionFeatureId = "cc_roast_region";
         private const string FactionUpper = "FACTION_UPPER_LEVEL";
         private const string FactionLower = "FACTION_LOWER_LEVEL";
@@ -114,6 +134,8 @@ namespace CoffeeCraft
             item.unitValue = price;
             Tags.SetInt(item, Tags.Quality, (int)Math.Round(quality));
             Tags.SetInt(item, Tags.Roast, roast);
+            // 内框颜色跟着烘焙度走（K-125）。`CreateBase` 先用基图，这里再换成四档之一。
+            item.SetSpriteAndShapeFromMod(CoffeeCraftMod.ModId, SpriteForRoast(roast));
 
             // 拥有标记（读档时由 `OnLoaded` 再补一次）。
             MarkOwned(item);
@@ -135,6 +157,7 @@ namespace CoffeeCraft
         /// 读档补丁：贴图 + 拥有标记。存档只存了 `spriteAtlasPath` / `spritePath` 两个字符串，
         /// `useSpriteFromMod` 不在存档里（`SaveManager.DecodeNodesInternal` 用 `SetSprite` 还原），
         /// 所以这里用 `SetSpriteAndShapeFromMod` 重新设一次；形状也从贴图重算（同 `BeanRecolor`）。
+        /// 贴图按 `CC_ROAST` 取（K-125）——老存档里写成 `cc_coffee` 的成品也会在这里换成四档之一。
         /// </summary>
         private static void OnLoaded(GameItem item)
         {
@@ -142,7 +165,7 @@ namespace CoffeeCraft
             {
                 return;
             }
-            item.SetSpriteAndShapeFromMod(CoffeeCraftMod.ModId, Sprite);
+            item.SetSpriteAndShapeFromMod(CoffeeCraftMod.ModId, SpriteForRoast(Tags.GetInt(item, Tags.Roast)));
             MarkOwned(item);
         }
 
