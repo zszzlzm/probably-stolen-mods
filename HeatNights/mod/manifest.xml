@@ -3,7 +3,7 @@
   <ID>harness.heat-nights</ID>
   <Name>简单热度 / Heat in Nights</Name>
   <Author>harness</Author>
-  <ModVersion>1.0.0</ModVersion>
+  <ModVersion>1.0.1</ModVersion>
   <Description>把赃物提示里的「25% 热度」换成「剩余 2 晚」：25 / 50 / 75 / 100 热度分别显示 2 / 3 / 5 / 6 晚，每晚仍按 −18 衰减。只改显示，检测率、销赃犯罪额、买入折扣和声望倍率一概不动。
 Shows stolen-item heat as nights left to become clean (25/50/75/100 heat → 2/3/5/6 nights) instead of a percentage. Display only — detection chance, crime value, buying discounts and reputation are untouched.</Description>
   <GameVersions><Version>0.46D</Version></GameVersions>

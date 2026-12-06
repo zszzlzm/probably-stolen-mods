@@ -1,19 +1,17 @@
 # 工坊上传步骤（简单热度）
 
-> **当前状态（2026-12-06 10:12）**：**已发布，公开**。条目 **3851546048**，`visibility=0`，
-> v1.0.0 内容 **127,770 字节**（6 文件，`Committing update...Success.`）；API 回查
-> `file_size=127770`、描述 1,507 字符（2,006 UTF-8 字节，整段写进 vdf，中英都在），
-> 工坊下载 6 个文件与本地逐字节一致。**tags 仍为空**，需要在页面上手动加
+> **当前状态（2026-12-06 21:46）**：**已发布，公开**。条目 **3851546048**，`visibility=0`，
+> **v1.0.1** 内容 **127,758 字节**（6 文件，`Committing update...Success.`）；API 回查
+> `file_size=127758`、描述 1,506 字符（2,003 UTF-8 字节，整段写进 vdf，中英都在），
+> 标题、描述 h1、封面、包内 manifest 全部是「简单热度」；工坊下载 6 个文件与本地逐字节一致。
+> **tags 仍为空**，需要在页面上手动加
 > （建议 Utilities / Gameplay，中英各一份）——SteamCMD 不能设置标签。
 > id 同时记在 **`packaging/workshop_id.txt`**（入库，权威）；`package.sh` 优先读 dist 里的 vdf，
 > vdf 丢了就从那份文件恢复，避免重建时再新建一个重复条目。
 
-> **2026-12-06 改名记录**：工坊页面标题已手动从「热度归一化」改为「简单热度 / Heat in Nights」
-> （「归一化」太术语，玩家看不懂）。按要求**没有重新上传**：v1.0.0 已上传包里的
-> `manifest.xml`、封面、描述正文仍是旧名，页面描述里的 h1 也还是旧标题。
-> 仓库里的 manifest / README / 描述文本 / 封面脚本已同步改成新名，**下次 `package.sh` + 上传时生效**；
-> `mod/preview.png` 仍是旧图，重打包会按新名重绘。本地 `Mods/HeatNights` 里部署的也还是旧 manifest，
-> 重新 `build.sh` 后要再跑一次 `trust_local.py`。
+> **2026-12-06 改名收尾**：v1.0.1 已把工坊的描述 h1、封面、包内 manifest 全部刷成「简单热度」；
+> 页面标题本来就是新名。本地 `Mods/HeatNights` 也同步到 1.0.1（combined `49c1aedc…`），
+> 旧的 v1.0.0 包不再保留。
 
 ## 1. 打包
 
@@ -30,8 +28,8 @@ VIS_OVERRIDE=0 CHANGENOTE='v1.0.0 首次发布：赃物热度按剩余晚数显�
 
 | 文件 | 用途 |
 |---|---|
-| `HeatNights-v1.0.0/` | 上传给 Steam 的 contentfolder（DLL / manifest / preview / README / `Localization/{zh,en}.csv`） |
-| `HeatNights-v1.0.0.zip` | 给不在工坊下载的人手动安装 |
+| `HeatNights-v1.0.1/` | 上传给 Steam 的 contentfolder（DLL / manifest / preview / README / `Localization/{zh,en}.csv`） |
+| `HeatNights-v1.0.1.zip` | 给不在工坊下载的人手动安装 |
 | `SHA256SUMS.txt` | 每个文件 + zip 的校验和 |
 | `harness.heat-nights.vdf` | SteamCMD 用的条目配置 |
 | `workshop_description.txt` | 工坊描述全文（中文正文 + 英文附录） |
@@ -40,7 +38,7 @@ VIS_OVERRIDE=0 CHANGENOTE='v1.0.0 首次发布：赃物热度按剩余晚数显�
 
 | 检查 | 判据 |
 |---|---|
-| 封面 | 1280×720、< 1 MB（现在 119,145 B） |
+| 封面 | 1280×720、< 1 MB（现在 118,983 B） |
 | 本地化 | `Localization/{zh,en}.csv` 必须存在，且都含 `heat.tooltip.many` / `heat.tooltip.one` |
 | manifest | 必须有 `<Capabilities>`、`<Assembly>HeatNightsMod.dll</Assembly>`、ID 不变 |
 | 必需文件 | README.txt / preview.png / DLL 都不能缺 |
@@ -62,7 +60,7 @@ curl -sS --max-time 25 --noproxy "*" -X POST "https://api.steampowered.com/IStea
 ```
 
 内容 CDN 比元数据慢几分钟，刚传完用 `workshop_download_item 4348910 <id>` 可能还是旧包；
-下载后逐文件比 SHA256，本条的 6 个文件与 `dist/HeatNights-v1.0.0/` 完全一致。
+下载后逐文件比 SHA256，本条的 6 个文件与 `dist/HeatNights-v1.0.1/` 完全一致。
 
 ## 4. 本地部署
 
@@ -71,7 +69,7 @@ bash HeatNights/scripts/build.sh      # 需先关游戏（DLL 被占用）
 python tools/trust_local.py --folder "/f/SteamLibrary/steamapps/common/Probably Stolen/Mods/HeatNights" --id harness.heat-nights --dll HeatNightsMod.dll
 ```
 
-`trust_local.py` 在仓库根的 `tools/`；本次 combined `e7d85cf4f80016cd75ef5be2320e499fc5157ebbb96099abef660f72ff4e0192`。
+`trust_local.py` 在仓库根的 `tools/`；v1.0.1 本地 combined `49c1aedcb71e1282b5dbb10518e30cbe4afe1d891a8887f076c138798c05046f`。
 `build.sh` 会一起复制 `mod/Localization/*.csv` 和 `preview.png`。
 
 ## 5. 实机验收
