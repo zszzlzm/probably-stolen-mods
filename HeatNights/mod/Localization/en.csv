@@ -1,0 +1,3 @@
+# Stolen tooltip: show heat as nights left (display only, values unchanged)
+heat.tooltip.many,"[Stolen ({0} nights left)]"
+heat.tooltip.one,"[Stolen ({0} night left)]"

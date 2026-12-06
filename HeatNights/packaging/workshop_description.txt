@@ -1,0 +1,42 @@
+[h1]热度归一化 / Heat in Nights[/h1]
+
+[b]「25% 热度」到底还剩几晚？[/b]
+赃物提示现在只写百分比。25 / 50 / 75 / 100 这四个数同时也决定了「还要几晚才变干净」，但数字本身不告诉你答案。这个模组把提示换成晚数，数字自己会倒数。
+
+[h2]改了什么[/h2]
+[list]
+[*]25% 热度 → 「剩余 2 晚」
+[*]50% → 3 晚；75% → 5 晚；100% → 6 晚
+[*]每晚仍然下降 18 点，提示里的晚数每次减 1
+[*]变干净后提示消失，和原版一样
+[/list]
+
+[h2]只改显示[/h2]
+存档里的热度还是原来的 0–100，一个字节都没有改：
+[list]
+[*]检查时被查出的几率不变
+[*]销赃 / 交付的犯罪额不变
+[*]赃物买入折扣、卖赃声望倍率不变
+[/list]
+所以老存档不需要迁移，装上或卸下都只是提示文字不同。
+
+[h2]安装[/h2]
+订阅后在「模组」菜单里启用，可能要重启一次。需要游戏版本 0.46D。不声明任何 Steam / 文件 / 网络能力。
+
+[h2]English[/h2]
+[b]How many nights does 25% heat actually mean?[/b]
+A stolen item's tooltip only shows a percentage. That number doubles as the countdown to becoming clean — 25 / 50 / 75 / 100 heat means 2 / 3 / 5 / 6 nights — but the tooltip never says so. This mod shows the countdown directly.
+
+[h2]What changes[/h2]
+[list]
+[*]25% heat → Stolen, 2 nights left
+[*]50% → 3 nights; 75% → 5 nights; 100% → 6 nights
+[*]Heat still drops by 18 per night, so the number counts down by one
+[*]The line disappears once the item is clean, as in vanilla
+[/list]
+
+[h2]Display only[/h2]
+The stored heat is still the same 0–100 value; nothing is rewritten. Detection chance, fencing crime value, buying discounts and reputation multipliers are all unchanged. Old saves need no migration, and removing the mod only changes the wording back.
+
+[h2]Install[/h2]
+Subscribe, enable it in the Mods menu, restart once. Requires game version 0.46D. The mod declares no Steam, file or network capabilities.

@@ -1,9 +1,9 @@
 # Probably Stolen 模组源码 / Mod Sources
 
-《Probably Stolen》（0.46D，Unity 2021.3.45f2 / Mono / netstandard2.1）的十个模组源码。
+《Probably Stolen》（0.46D，Unity 2021.3.45f2 / Mono / netstandard2.1）的十一个模组源码。
 每个模组都对应一个创意工坊条目，源码放在这里，方便后来的人改数值、修 bug、或者接着往下做。
 
-Source for ten mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0](LICENSE).
+Source for eleven mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0](LICENSE).
 
 ## 模组列表
 
@@ -19,6 +19,7 @@ Source for ten mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0](L
 | 试剂可售 / Reagent Resale | [3845593063](https://steamcommunity.com/sharedfiles/filedetails/?id=3845593063) | 1.0.1 | 拆包后的化学试剂按水价计价、可作为化学用品出售，并修掉原版把非水液体判成「沟渠水 −90%」的兜底；试剂退出化学反馈，不会再有「买家被毒死」的纸条 | [`ChemResale/`](ChemResale/) |
 | 咖啡工艺 / Coffee Craft | [3849588348](https://steamcommunity.com/sharedfiles/filedetails/?id=3849588348) | 1.0.4 | 三台机器（烘焙 / 研磨 / 萃取）+ 咖啡师起始专精 + 九页手册；化学模块四级解锁 | [`CoffeeCraft/`](CoffeeCraft/) |
 | 小营养果 / Small Nutrifruit | [3851092529](https://steamcommunity.com/sharedfiles/filedetails/?id=3851092529) | 1.0.0 | 把巨型营养果从 3×3 格缩到 2×2 格（贴图 32×32），价值 / 成分 / 卡路里不变；只影响之后新收获的果子 | [`NutrifruitSlim/`](NutrifruitSlim/) |
+| 热度归一化 / Heat in Nights | [3851546048](https://steamcommunity.com/sharedfiles/filedetails/?id=3851546048) | 1.0.0 | 赃物提示把「25% 热度」显示成「剩余 2 晚」（25 / 50 / 75 / 100 → 2 / 3 / 5 / 6 晚）；只改显示，检测率 / 犯罪额 / 折扣 / 声望不变 | [`HeatNights/`](HeatNights/) |
 
 ## 玩家：怎么装
 
