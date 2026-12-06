@@ -596,10 +596,12 @@ namespace CoffeeCraft
                 {
                     return Text.Get("cc.status.grinder.zero_dose");
                 }
+                // 按钮悬停 / 待机原因用 tooltip 键（和烘焙机、咖啡机一致，附录 C §3.8）；
+                // 运行中掉电的 message 仍用 cc.status.grinder.no_power。
                 GameItem cell = battery.childItem;
                 if (cell == null)
                 {
-                    return Text.Get("cc.status.grinder.no_power", Balance.PowerGrind);
+                    return Text.Get("cc.tooltip.grinder.no_power", Balance.PowerGrind);
                 }
                 bool enough;
                 try
@@ -611,7 +613,7 @@ namespace CoffeeCraft
                     CoffeeCraftMod.Log.Warning("CanDrawPowerSource threw: " + e.Message);
                     enough = false;
                 }
-                return enough ? null : Text.Get("cc.status.grinder.no_power", Balance.PowerGrind);
+                return enough ? null : Text.Get("cc.tooltip.grinder.no_power", Balance.PowerGrind);
             }
 
             /// <summary>「料不对」——按钮照亮，按下去空转 1.50 s（G§3.4）。null = 有料可磨。</summary>
