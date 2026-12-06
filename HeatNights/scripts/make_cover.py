@@ -117,7 +117,7 @@ def main():
     # ---- 左：文字（统一版式）----
     d.text((MARGIN, 70), "PROBABLY STOLEN   ·   模组",
            font=font(FONT_BOLD, 24), fill=ACCENT + (255,))
-    d.text((MARGIN - 6, 112), "热度归一化",
+    d.text((MARGIN - 6, 112), "简单热度",
            font=font(FONT_BOLD, 96), fill=TEXT + (255,))
     d.text((MARGIN, 234), "Heat in Nights",
            font=font(FONT_REG, 28), fill=ACCENT + (255,))

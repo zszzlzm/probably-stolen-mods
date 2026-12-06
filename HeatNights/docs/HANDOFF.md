@@ -1,4 +1,4 @@
-# HANDOFF — 热度归一化 / Heat in Nights
+# HANDOFF — 简单热度 / Heat in Nights
 
 ## 1. 一句话
 

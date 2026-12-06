@@ -1,3 +1,3 @@
-# 热度归一化 / Heat in Nights — Steam 创意工坊条目 id
+# 简单热度 / Heat in Nights — Steam 创意工坊条目 id
 # 入库的权威记录：dist/ 里的 vdf 不进仓库，package.sh 在 vdf 缺失时从这里恢复
 3851546048

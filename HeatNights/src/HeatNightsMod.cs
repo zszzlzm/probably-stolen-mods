@@ -3,7 +3,7 @@ using System;
 namespace HeatNights
 {
     /// <summary>
-    /// 热度归一化：把赃物提示里的「25% 热度」换算成「剩余 N 晚」。
+    /// 简单热度：把赃物提示里的「25% 热度」换算成「剩余 N 晚」。
     ///
     /// 只改显示。`STOLEN_VALUE_INT` 仍然是 0–100 的百分比，每晚仍由
     /// `StolenHelper.UpdateStolenItem` 扣 18；检测率（`GetFoundChance`）、销赃犯罪额
