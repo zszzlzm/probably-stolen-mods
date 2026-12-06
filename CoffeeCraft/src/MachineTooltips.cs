@@ -81,13 +81,48 @@ namespace CoffeeCraft
         {
             int modules = Modules.Count(machine);
             builder.AddLine(Text.Get("cc.tooltip.machine.power_roast", Balance.PowerRoast), true, Red);
+            AddPowerLine(builder, machine, Balance.PowerRoast);
             builder.AddLine(Text.Get("cc.panel.roaster.heat_cap", Roaster.HeatCap(modules)), true, Red);
+        }
+
+        /// <summary>
+        /// 「能量不足」——和原版水培机/机器同一行红字。
+        /// 原版 `MachineryHelper.CreatePowerInsufficientTooltip` 只对带 `machinery` /
+        /// `machinery_drawn_power` 的机器生效，我们的机器没走 `InitMachinery`（那会接进原版
+        /// 每晚耗电那套），所以这里自己查电池槽补一行（K-126）。
+        /// </summary>
+        private static void AddPowerLine(RichTextBuilder builder, GameItem machine, int cost)
+        {
+            GameSlotInventory battery = MachineHelper.GetBatterySlot(machine);
+            if (battery == null)
+            {
+                return;
+            }
+            GameItem cell = battery.childItem;
+            bool enough = false;
+            if (cell != null)
+            {
+                try
+                {
+                    enough = PowerHelper.CanDrawPowerSource(cell, cost);
+                }
+                catch (Exception e)
+                {
+                    CoffeeCraftMod.Log.Warning("CanDrawPowerSource threw in tooltip: " + e.Message);
+                    enough = false;
+                }
+            }
+            if (!enough)
+            {
+                builder.AddLine(LocHelper.GetLocalizedMechanic("mech_machinery_power_insufficient"), true, Red);
+            }
         }
 
         private static void AddBrewer(RichTextBuilder builder, GameItem machine)
         {
             int modules = Modules.Count(machine);
             builder.AddLine(Text.Get("cc.tooltip.machine.power_brew", Balance.PowerBrew), true, Red);
+            AddPowerLine(builder, machine, Balance.PowerBrew);
             builder.AddLine(Text.Get("cc.tooltip.machine.brew_cap",
                 Balance.WaterMinMl, Balance.WaterMaxMl), true, Red);
             // 四级门槛（K-119）：和磨豆机同一个写法，插满 4 个不显示红字。
@@ -125,6 +160,7 @@ namespace CoffeeCraft
         {
             int modules = Modules.Count(machine);
             builder.AddLine(Text.Get("cc.tooltip.machine.power_grind", Balance.PowerGrind), true, Red);
+            AddPowerLine(builder, machine, Balance.PowerGrind);
             builder.AddLine(Text.Get("cc.tooltip.machine.grind_max",
                 Text.Decimal1(Balance.GrindMaxMl)), true, Red);
             // 四级门槛（K-118）：红字只提示「下一个还差什么」，插满 4 个就不显示。
