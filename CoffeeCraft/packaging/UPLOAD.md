@@ -1,9 +1,9 @@
 # 工坊上传步骤（咖啡工艺）
 
-> **当前状态（2026-12-07 01:47）**：**已上传，公开**。条目 **3849588348**，`visibility=0`；最新 **v1.0.6** 内容 **3,100,526 字节**（46 文件），SteamCMD 报 `Committing update...Success.`，API 回查 `file_size=3100526`，工坊下载 46 个文件与本地逐字节一致；描述 3,713 字符（5,061 字节）。本次改动：K-125 成品内框四档换色、研磨机按钮文案键、K-126 三台机器悬停「能量不足」。杰克逊补货表见 §4a。
+> **当前状态（2026-12-07 20:37）**：**已上传，公开**。条目 **3849588348**，`visibility=0`；最新 **v1.0.7** 内容 **3,100,986 字节**（46 文件），SteamCMD 报 `Committing update...Success.`，API 回查 `file_size=3100986`，工坊下载 46 个文件与本地逐字节一致；描述 3,713 字符（5,061 字节）。本次改动：K-128 搬液 1 s / 读数 0.25 s 固定节拍、K-129 连续研磨每秒 20 %。杰克逊补货表见 §4a。
 > `dist/` 不进仓库，所以 id 另记在 **`packaging/workshop_id.txt`**（入库，权威）；`package.sh` 优先读 dist 里的 vdf，
 > vdf 丢了就从这份文件恢复，避免重建时再新建一个重复条目。
-> 包在 `dist/CoffeeCraft-v1.0.6/`（46 文件，3,100,526 字节）与 `dist/CoffeeCraft-v1.0.6.zip`（2,684,222 字节）。
+> 包在 `dist/CoffeeCraft-v1.0.7/`（46 文件，3,100,986 字节）与 `dist/CoffeeCraft-v1.0.7.zip`（2,684,207 字节）。
 > **v1.0.4 已上传**（2026-12-05 18:09，`Committing update...Success.`）：contentfolder 42 文件 **3,097,857 字节**，zip 2,681,085 字节；API 回查 `file_size=3097857`、`visibility=0`，工坊下载 42 个文件与本地逐字节一致，描述 3,713 字符（含中英两条水培种子预览兼容说明）。
 
 ## 1. 打包
@@ -19,8 +19,8 @@ bash scripts/package.sh
 
 | 文件 | 用途 |
 |---|---|
-| `CoffeeCraft-v1.0.6/` | 上传给 Steam 的 contentfolder |
-| `CoffeeCraft-v1.0.6.zip` | 给不在工坊下载的人手动安装 |
+| `CoffeeCraft-v1.0.7/` | 上传给 Steam 的 contentfolder |
+| `CoffeeCraft-v1.0.7.zip` | 给不在工坊下载的人手动安装 |
 | `SHA256SUMS.txt` | 每个文件 + zip 的校验和 |
 | `harness.coffee-craft.vdf` | SteamCMD 用的条目配置 |
 | `workshop_description.txt` | 工坊描述全文（5,061 字节，上限 8 000） |
