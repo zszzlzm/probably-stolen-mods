@@ -10,7 +10,7 @@ Source for eleven mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0
 | 模组 | 工坊 ID | 版本 | 做什么 | 目录 |
 |---|---|---|---|---|
 | 滤芯打印机 / Filter Cartridge Printer | [3840097356](https://steamcommunity.com/sharedfiles/filedetails/?id=3840097356) | 1.2.2 | 一台新机器：按五类截留物质打印 37 种专用滤芯（含「全部污染物」组合芯），打印一次 120 电；水滤芯用于脱水；自带机身贴图 | [`FilterPrinter/`](FilterPrinter/) |
-| 合法药品 / Lower-District Pharmacy | [3840842240](https://steamcommunity.com/sharedfiles/filedetails/?id=3840842240) | 1.0.3 | 化学精制机两条配方：澄心剂（价值 12）、消痛片（价值 20）；v1.0.3 换澄心剂贴图 | [`Pharmacy/`](Pharmacy/) |
+| 合法药品 / Lower-District Pharmacy | [3840842240](https://steamcommunity.com/sharedfiles/filedetails/?id=3840842240) | 1.0.4 | 化学精制机两条配方：澄心剂（价值 12）、消痛片（价值 20）；v1.0.4 改名并换新封面 | [`Pharmacy/`](Pharmacy/) |
 | 净化无上限 / Purifying Uncapped | [3841246322](https://steamcommunity.com/sharedfiles/filedetails/?id=3841246322) | 1.0.0 | 一个 Prefix，把净化上限从 95% 提到 100% | [`PurifyingUncapped/`](PurifyingUncapped/) |
 | 更好的拾荒 / Scavenger's Notes | [3841523504](https://steamcommunity.com/sharedfiles/filedetails/?id=3841523504) | 0.3.0 | 6×4 拾荒小游戏：线索、手电、放大镜（工坊条目原名「拾荒手记」） | [`ScavGame/`](ScavGame/) |
 | 还原剂蕨 / Reduction Fern | [3844217940](https://steamcommunity.com/sharedfiles/filedetails/?id=3844217940) | 0.1.4 | 新作物还原蕨：种出来、割下来、搅碎就是还原剂；解锁后每天可补孢子 | [`ReductionFern/`](ReductionFern/) |
