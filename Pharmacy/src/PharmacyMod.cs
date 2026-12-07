@@ -127,5 +127,13 @@ namespace PharmacyMod
                 log.Log(message);
             }
         }
+
+        internal static void LogWarning(string message)
+        {
+            if (log != null)
+            {
+                log.Warning(message);
+            }
+        }
     }
 }

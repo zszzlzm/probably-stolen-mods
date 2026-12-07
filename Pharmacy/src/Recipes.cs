@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace PharmacyMod
 {
     internal sealed class RecipeDef
@@ -28,6 +30,12 @@ namespace PharmacyMod
             new RecipeDef(Items.PainkillerId, "item.painkiller_pill.name", Balance.PainkillerVolume, "fanta")
         };
 
+        /// <summary>本进程里由本模组实际加进表的 id；Uninstall 只删这些，避免误删同 id 的别人配方。</summary>
+        private static readonly HashSet<string> installedIds = new HashSet<string>();
+
+        /// <summary>每个 id 的冲突只警告一次，别因为 Install 被调三次刷屏。</summary>
+        private static readonly HashSet<string> warnedCollisions = new HashSet<string>();
+
         /// <summary>把缺失的配方加进去，返回新增条数。</summary>
         internal static int Install()
         {
@@ -38,8 +46,23 @@ namespace PharmacyMod
                 ChemFinisherRecipe existing = ChemFinisherRecipe.GetRecipeById(def.Id);
                 if (existing != null)
                 {
-                    // 已在表里（例如切换语言后重新执行），只刷新显示名
+                    if (!installedIds.Contains(def.Id))
+                    {
+                        // 同 id 但不是本模组加的（原版、别的模组、或旧进程残留）：
+                        // 不改名、不覆盖、不删除，只警告一次。
+                        if (warnedCollisions.Add(def.Id))
+                        {
+                            PharmacyMod.LogWarning("Chem recipe id '" + def.Id
+                                + "' is already registered by another source (displayName='"
+                                + existing.displayName + "'); leaving it untouched.");
+                        }
+                        continue;
+                    }
+                    // 本模组自己加的（重复 Install，例如读档 / 切换语言）：刷新全部字段。
                     existing.displayName = Text.Get(def.NameKey);
+                    existing.requiredVolume = def.Volume;
+                    existing.isRequireDry = Balance.RequireDry;
+                    existing.activeIngredientId = def.IngredientId;
                     continue;
                 }
                 ChemFinisherRecipe recipe = new ChemFinisherRecipe
@@ -51,6 +74,7 @@ namespace PharmacyMod
                     activeIngredientId = def.IngredientId
                 };
                 ChemFinisherRecipe.chemFinisherRecipes.Add(recipe);
+                installedIds.Add(def.Id);
                 added++;
             }
             return added;
@@ -58,11 +82,13 @@ namespace PharmacyMod
 
         internal static void Uninstall()
         {
-            for (int i = 0; i < All.Length; i++)
+            foreach (string id in installedIds)
             {
-                string id = All[i].Id;
-                ChemFinisherRecipe.chemFinisherRecipes.RemoveAll((ChemFinisherRecipe recipe) => recipe.identifier == id);
+                ChemFinisherRecipe.chemFinisherRecipes.RemoveAll(
+                    (ChemFinisherRecipe recipe) => recipe.identifier == id);
             }
+            installedIds.Clear();
+            warnedCollisions.Clear();
         }
 
         internal static int Total()
