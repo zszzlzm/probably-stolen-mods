@@ -132,7 +132,7 @@ cat > "$VDF" <<EOF
 	"previewfile"		"$WIN_PREVIEW"
 	"visibility"		"$VIS"
 	"title"			"还原剂蕨 / Reduction Fern"
-	"description"		"还原剂只能拆化学用品（管制）？现在你可以把它种出来：新作物「还原蕨」种进水培槽，割下叶片搅碎就是还原剂，孢子与叶片全部合法。Grow your own reducing agent: a new hydroponic crop whose legal fronds crush down into the reagent."
+	"description"		"还原剂只能拆化学用品（管制）？现在你可以把它种出来：新作物「还原蕨」种进水培槽，割下叶片搅碎就是还原剂，孢子与叶片全部合法；解锁后每天可再补 2 颗孢子。Grow your own reducing agent: a new hydroponic crop whose legal fronds crush down into the reagent, with a daily spore refill after the unlock."
 	"changenote"		"$CHANGENOTE"
 }
 EOF

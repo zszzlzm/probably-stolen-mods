@@ -1,6 +1,8 @@
 # 工坊上传步骤（还原剂蕨）
 
-> **当前状态（2026-11-27 15:01）**：已上架，条目 id **3844217940**，`visibility 0`（公开），**v0.1.3 已上传**（2026-11-27 15:00，英文文案按中文审阅稿重写）。
+> **当前状态（2026-12-07 21:25）**：已上架，条目 **3844217940**，`visibility 0`（公开），**v0.1.4 已上传**。
+> 内容 11 文件 **262,630 字节**，`Committing update...Success.`，API 回查 `file_size=262630`；工坊下载 11 个文件与本地逐字节一致。
+> 描述 220 字符（vdf 短摘要，已加「解锁后每天可再补 2 颗孢子」）。v0.1.4：新增每日孢子补给、满仓排队补发。
 > `dist/harness.reduction-fern.vdf` 里已经写死这两个值，`package.sh` 每次都会沿用——
 > 更新时只要重跑打包 + 上传，不会新建条目、也不会把公开改回隐藏。
 > 链接：https://steamcommunity.com/sharedfiles/filedetails/?id=3844217940
@@ -15,11 +17,11 @@ bash scripts/package.sh
 
 | 文件 | 用途 |
 |---|---|
-| `ReductionFern-v0.1.3/` | 上传给 Steam 的 contentfolder（只含运行时文件） |
-| `ReductionFern-v0.1.3.zip` | 给不在工坊下载的人手动安装 |
+| `ReductionFern-v0.1.4/` | 上传给 Steam 的 contentfolder（只含运行时文件） |
+| `ReductionFern-v0.1.4.zip` | 给不在工坊下载的人手动安装 |
 | `SHA256SUMS.txt` | 每个文件的校验和 |
 | `harness.reduction-fern.vdf` | SteamCMD 用的条目配置 |
-| `workshop_description.txt` | 工坊描述全文（中文正文 + 英文附录），复制到 Steam 页面 |
+| `workshop_description.txt` | 工坊描述长文（留档；当前 vdf 的 `description` 是 220 字符短摘要，长文没有上传） |
 
 脚本会自己跑：构建、重新生成封面（1280 全画质 + 640 小图）、语言包一致性检查、干净组装、校验（5 张精灵 / 2 个语言包 / 包内 preview 必须是 640×360 / manifest 列了 DLL / 无禁用载荷）、压 zip、算 sha256、写 vdf。
 
