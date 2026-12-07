@@ -20,6 +20,7 @@
 [list]
 [*]网络界面新增一条「还原蕨孢子」：450 信用点，无前置。
 [*]解锁时一次性给 2 颗孢子，留一颗容错（你可以把梦帽菇的繁殖力强转进去想种多少种多少）。
+[*]之后每天可花 56 信用点再补 2 颗「还原蕨孢子补给」；收获会返还 1 颗孢子，种下后 1:1 自持，补给只用来扩种或补回被满仓吞掉的那一次。
 [*]只想先试试的话，也可以在存档里自己找找调试入口——不影响正常存档。
 [/list]
 
@@ -73,6 +74,7 @@ A new hydroponic crop. Treat it like any other: put it in a tray, give it power 
 [list]
 [*]A new network offer, "Reduction Fern Spores": 450 cr, no prerequisites.
 [*]Two spores per unlock, so you keep a spare (splice a [b]Fertile[/b] gene — dream caps carry one — into your spores and you can grow as many as you like).
+[*]After that, a "Reduction Fern Spore Refill" offer adds 2 more spores for 56 cr once per day; a harvest returns 1 spore, so a planting sustains itself 1:1 and the refill is only for expanding or recovering a grant lost to a full store.
 [*]If you just want to try it out, there is a debug spawn entry as well — it does not touch your save.
 [/list]
 
