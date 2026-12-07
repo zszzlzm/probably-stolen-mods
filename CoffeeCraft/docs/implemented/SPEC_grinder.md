@@ -85,8 +85,8 @@
 - 窗口关掉继续磨；机器被拖走/卖掉则作废（浆留在原料瓶）。
 - 瓶内液面每 0.10 s 刷一次（`WaterHelper.AddLiquid` 内部会调 `SpriteHelper.UpdateWaterContainerSprite`，`WaterHelper.AddLiquid`）；
   读数文本同理每 0.10 s 刷一次，别每帧改 `TagElement`。
-- 实现上是 **0.10 s 固定步长**（K-127）：`Step` 里 `FlushMove`、进度条、`SetDoseReading` / `UpdateReadings` 同一拍；
-  预设到时那一帧和按「停止」结算前各 `FlushMove` 一次，补上不足 0.10 s 的最后一截，剂量不差。
+- 实现上是 **搬液 1 s、进度 / 读数 0.25 s**（K-128）：`FlushMove` 按原版化学反应的一秒一拍跑，
+  进度条和读数另走 0.25 s；预设到时那一帧和按「停止」结算前各 `FlushMove` 一次，补上最后一截，剂量不差。
 
 ### 3.3 结束时
 

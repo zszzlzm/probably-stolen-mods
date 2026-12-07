@@ -36,8 +36,11 @@ namespace CoffeeCraft
         /// </summary>
         private const int RoundTolerance = 20;
 
-        /// <summary>搬液 / 进度 / 读数的固定节拍（K-127）。</summary>
-        private const float RefreshSeconds = 0.1f;
+        /// <summary>搬液的固定节拍：和原版化学反应一样 1 秒一拍（K-128）。</summary>
+        private const float MoveSeconds = 1f;
+
+        /// <summary>进度条 / 读数的节拍。搬液是重活，这两样很便宜，留 0.25 s 免得读数一跳一跳。</summary>
+        private const float UiSeconds = 0.25f;
 
         /// <summary>机器实例 → 这一台的状态。</summary>
         private static readonly Dictionary<GameItem, GrindRun> runs = new Dictionary<GameItem, GrindRun>();
@@ -262,6 +265,8 @@ namespace CoffeeCraft
             private float share;
             private bool loopStarted;
             private float nextRefresh;
+
+        private float nextMove;
             private string message;
             private bool messageWarn;
 
@@ -724,6 +729,7 @@ namespace CoffeeCraft
                 movedPulp = 0;
                 loopStarted = false;
                 nextRefresh = 0f;
+                nextMove = 0f;
                 progress.SetValue(0f);
                 source.LockInv();
                 target.LockInv();
@@ -806,14 +812,19 @@ namespace CoffeeCraft
 
                 bool timeUp = !continuous && elapsed >= doseSeconds;
 
-                // 液体搬运 / 进度 / 读数统一按 0.10 s 一步，不跟帧率走（K-127）：
-                // `WaterHelper.AddLiquid` 会更新瓶身贴图和水体特性，逐帧调用是磨豆机卡顿的主因；
-                // 原版化学反应也是走 `onOneSecondItemFunc` 的固定节拍，不是每帧。
+                // 搬液是重活：`WaterHelper.AddLiquid` 会刷新瓶身贴图和水体特性，按原版化学反应的
+                // 1 秒一拍跑（K-128）；进度条 / 读数很便宜，留 0.25 s，别让倒计时按秒跳。
+                nextMove -= dt;
+                if (nextMove <= 0f || timeUp)
+                {
+                    nextMove = MoveSeconds;
+                    FlushMove();
+                }
+
                 nextRefresh -= dt;
                 if (nextRefresh <= 0f || timeUp)
                 {
-                    nextRefresh = RefreshSeconds;
-                    FlushMove();
+                    nextRefresh = UiSeconds;
 
                     // 进度条：预设看时间，连续看「已搬内容物 ÷ 55 ml」作参考刻度（G§4.6）。
                     if (continuous)
