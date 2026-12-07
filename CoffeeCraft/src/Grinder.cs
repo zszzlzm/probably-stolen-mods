@@ -36,6 +36,9 @@ namespace CoffeeCraft
         /// </summary>
         private const int RoundTolerance = 20;
 
+        /// <summary>搬液 / 进度 / 读数的固定节拍（K-127）。</summary>
+        private const float RefreshSeconds = 0.1f;
+
         /// <summary>机器实例 → 这一台的状态。</summary>
         private static readonly Dictionary<GameItem, GrindRun> runs = new Dictionary<GameItem, GrindRun>();
 
@@ -772,6 +775,8 @@ namespace CoffeeCraft
                     FinishIdle();
                     return;
                 }
+                // 停止是「按已搬量立即结算」：先把不足 0.10 s 的最后一截补上，再结算（K-127）。
+                FlushMove();
                 Finish(reason);
             }
 
@@ -799,30 +804,27 @@ namespace CoffeeCraft
                     audio.StartLoop(continuous);
                 }
 
-                int goal = (int)(elapsed * Balance.GrindMlPerSecond * 1000f);
-                if (goal > contentTarget)
-                {
-                    goal = contentTarget;
-                }
-                if (goal > movedContent)
-                {
-                    MoveTo(goal);
-                }
+                bool timeUp = !continuous && elapsed >= doseSeconds;
 
-                // 进度条：预设看时间，连续看「已搬内容物 ÷ 55 ml」作参考刻度（G§4.6）。
-                if (continuous)
-                {
-                    progress.SetValue(movedContent / (Balance.GrindMaxMl * 1000f));
-                }
-                else
-                {
-                    progress.SetValue(doseSeconds <= 0f ? 0f : elapsed / doseSeconds);
-                }
-
+                // 液体搬运 / 进度 / 读数统一按 0.10 s 一步，不跟帧率走（K-127）：
+                // `WaterHelper.AddLiquid` 会更新瓶身贴图和水体特性，逐帧调用是磨豆机卡顿的主因；
+                // 原版化学反应也是走 `onOneSecondItemFunc` 的固定节拍，不是每帧。
                 nextRefresh -= dt;
-                if (nextRefresh <= 0f)
+                if (nextRefresh <= 0f || timeUp)
                 {
-                    nextRefresh = 0.1f;
+                    nextRefresh = RefreshSeconds;
+                    FlushMove();
+
+                    // 进度条：预设看时间，连续看「已搬内容物 ÷ 55 ml」作参考刻度（G§4.6）。
+                    if (continuous)
+                    {
+                        progress.SetValue(movedContent / (Balance.GrindMaxMl * 1000f));
+                    }
+                    else
+                    {
+                        progress.SetValue(doseSeconds <= 0f ? 0f : elapsed / doseSeconds);
+                    }
+
                     SetDoseReading();
                     UpdateReadings();
                     if (continuous)
@@ -843,10 +845,23 @@ namespace CoffeeCraft
                 // ① 预设模式**以时间为准**——剂量是时间定死的（`dose × 5`），不能靠「搬够了」：
                 //    逐相取整时每相最多丢 1 个内部单位，累计量会永远差 0.001~0.007 ml，永远等不到相等。
                 // ② 任何模式：搬够了（原料见底 / 瓶子装满），留 `RoundTolerance` 的取整余量。
-                bool timeUp = !continuous && elapsed >= doseSeconds;
                 if (timeUp || movedContent >= contentTarget - RoundTolerance)
                 {
                     Finish(timeUp ? "time" : "target");
+                }
+            }
+
+            /// <summary>把已经到时间的那一截搬完；每 0.10 s 和结算前各调一次（K-127）。</summary>
+            private void FlushMove()
+            {
+                int goal = (int)(elapsed * Balance.GrindMlPerSecond * 1000f);
+                if (goal > contentTarget)
+                {
+                    goal = contentTarget;
+                }
+                if (goal > movedContent)
+                {
+                    MoveTo(goal);
                 }
             }
 
