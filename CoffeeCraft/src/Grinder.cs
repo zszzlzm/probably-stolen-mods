@@ -39,6 +39,9 @@ namespace CoffeeCraft
         /// <summary>搬液的固定节拍：和原版化学反应一样 1 秒一拍（K-128）。</summary>
         private const float MoveSeconds = 1f;
 
+        /// <summary>连续模式每秒搬「本次总量」的 20%，10 L 五秒搬完；小瓶用 5 ml/s 保底（K-129）。</summary>
+        private const float ContinuousFraction = 0.2f;
+
         /// <summary>进度条 / 读数的节拍。搬液是重活，这两样很便宜，留 0.25 s 免得读数一跳一跳。</summary>
         private const float UiSeconds = 0.25f;
 
@@ -862,10 +865,26 @@ namespace CoffeeCraft
                 }
             }
 
-            /// <summary>把已经到时间的那一截搬完；每 0.10 s 和结算前各调一次（K-127）。</summary>
+            /// <summary>把已经到时间的那一截搬完；每 1 s 和结算前各调一次（K-128 / K-129）。</summary>
             private void FlushMove()
             {
-                int goal = (int)(elapsed * Balance.GrindMlPerSecond * 1000f);
+                int goal;
+                if (continuous)
+                {
+                    // 连续模式：每秒搬「本次总量」的 20%，10 L 五秒见底（K-129）。
+                    // 小瓶 20% 会低于原来的 5 ml/s，用 5 ml/s 保底，免得打标那种 1 ml 反而变慢。
+                    int rate = (int)(contentTarget * ContinuousFraction);
+                    int floorRate = (int)(Balance.GrindMlPerSecond * 1000f);
+                    if (rate < floorRate)
+                    {
+                        rate = floorRate;
+                    }
+                    goal = (int)(elapsed * rate);
+                }
+                else
+                {
+                    goal = (int)(elapsed * Balance.GrindMlPerSecond * 1000f);
+                }
                 if (goal > contentTarget)
                 {
                     goal = contentTarget;
