@@ -1,0 +1,31 @@
+[h1]买垃圾 / Buy Junk[/h1]
+
+在人脉网络里加一张可重复购买的引荐卡：每天下一次单，直接送来 16 份垃圾。
+
+[b]为什么需要它[/b]
+
+当前版本里垃圾只能靠夜里去垃圾场捡或者等随机掉落，量很不稳定。而垃圾是熔炉（装垃圾模块）的原料——6 份垃圾能炼成 4 份废金属。这个模组补一个稳定来源，不改动原有拾荒玩法。
+
+[b]数值[/b]
+
+一次 16 份，默认总价 48（按垃圾面值 3 份价批发）。冷却 1 天，卡片上会显示剩余天数。总价可以在模组设置里改，改完需要重启游戏。
+
+[b]到货位置[/b]
+
+优先塞进船仓库存，船仓满了转后柜台，再满转后夜仓。三处都满时，剩下的不会丢：会记在存档里，下次读档或睡醒自动补发。日志里会写“kept for the next retry”。
+
+[b]注意[/b]
+
+这不是印钞机：48 买 16 份垃圾，直接卖回去是亏的，想赚差价得走熔炉精炼或展示柜。它只是把「垃圾不够用」这个缺口填上。
+
+[h1]Buy Junk[/h1]
+
+Adds a repeatable referral card to the Wild Network: one order per day, 16 junk delivered straight to your ship.
+
+Junk is scarce right now — you can only pick it up at the dumping grounds at night or by chance. It is also the furnace's raw material with the junk module (6 junk into 4 scrap metal). This mod fills that gap without touching scavenging.
+
+16 per order, default 48 total (wholesale at the junk face value of 3), 1 day cooldown. The total price is configurable in the mod settings (restart required). Delivery goes to your ship inventory, then the back counter, then the after-hours store; anything that does not fit is kept in the save and retried after loading or sleeping.
+
+[b]Compatibility[/b]
+
+Probably Stolen 0.46D / 1.0.1.2. Adds one network card only; no vanilla values are changed.
