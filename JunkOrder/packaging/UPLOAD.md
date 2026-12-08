@@ -1,7 +1,33 @@
 # 买垃圾 — 工坊发布清单
 
-> 当前：本地 v1.0.1，**未发布**（`dist/harness.junk-order.vdf` 里 `publishedfileid 0`）。
-> 发布前先确认游戏版本、封面、日志三项。
+> **当前状态（2026-12-08 19:52 +08）**：**已发布，公开**。
+> 条目 **3852851841**，<https://steamcommunity.com/sharedfiles/filedetails/?id=3852851841>，
+> `visibility=0`，版本 **1.0.1**。
+> 首次隐藏上传输出 `Create new workshop item ( PublishFileID 3852851841)`，随后改
+> `visibility 0` 重传，输出 `Committing update...Success.`。
+> API 回查 `file_size=104963`，与 `dist/JunkOrder-v1.0.1/` 7 个文件之和一致；
+> 描述包含「为什么需要它」段落。
+
+## 0. 已发布条目
+
+| 项 | 值 |
+|---|---|
+| publishedfileid | `3852851841` |
+| 页面 | <https://steamcommunity.com/sharedfiles/filedetails/?id=3852851841> |
+| 可见性 | `0` 公开（API 回查） |
+| 版本 | 1.0.1（`mod/manifest.xml`） |
+| file_size | `104963` = `dist/JunkOrder-v1.0.1/` 7 个文件之和 |
+| 首次发布 | 2026-12-08 19:52（+08，`time_created 1796730743`） |
+| 封面 | 1280×720 `mod/preview.png`（94,271 B，sha256 `1b883edf…`）；包内 640×360 缩略图 |
+| 描述 | `packaging/workshop_description.txt`，2,509 UTF-8 字节，整段写进 vdf |
+| 标签 | 本游戏没有定义工坊标签；API `tags` 为空是正常的 |
+
+发布后回查：
+
+```bash
+curl -sS --noproxy "*" -X POST "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/" \
+  -d "itemcount=1&publishedfileids[0]=3852851841"
+```
 
 ## 1. 构建 / 打包
 
@@ -20,7 +46,10 @@ bash scripts/package.sh            # 生成 dist/JunkOrder-v1.0.1 和 .vdf
 - 中英 `order.title` 分别是「买垃圾」「Buy Junk」
 - 包内没有 exe/bat/ps1/额外 dll/压缩包
 
-## 2. 上传（首次）
+## 2. 更新流程
+
+`dist/harness.junk-order.vdf` 已经写回 `publishedfileid 3852851841` 和 `visibility 0`；
+以后更新直接打包上传同一个 vdf：
 
 ```powershell
 & "C:\steamcmd\steamcmd.exe" `
@@ -29,22 +58,23 @@ bash scripts/package.sh            # 生成 dist/JunkOrder-v1.0.1 和 .vdf
   +quit
 ```
 
-首次建议 `VIS_OVERRIDE=2`（隐藏）上传，检查页面后再 `VIS_OVERRIDE=0` 重传公开：
+`CHANGENOTE="v1.0.2 …"` 可覆盖 vdf 里的更新说明。
+
+## 3. 回查
+
+- [x] API `file_size=104963` = 本地 contentfolder 之和
+- [x] `visibility=0`，标题「买垃圾 / Buy Junk」
+- [x] API 描述包含「为什么需要它」段落
+- [x] 包内 `manifest.xml` 的 `<ModVersion>` 为 `1.0.1`
+- [x] 重新下载整包，7 个文件 SHA256 与 `dist/JunkOrder-v1.0.1/` 全部一致（104,963 B）
+- [ ] 页面封面人眼确认：本机直连 `images.steamusercontent.com` 超时；上传日志显示 `Uploading preview image...Success.`
+
+## 4. 本地部署
 
 ```bash
-VIS_OVERRIDE=2 CHANGENOTE="v1.0.1 首次发布。" bash scripts/package.sh
+bash JunkOrder/scripts/build.sh    # 先关游戏
+python tools/trust_local.py --folder "F:/SteamLibrary/steamapps/common/Probably Stolen/Mods/JunkOrder" \
+  --id harness.junk-order --dll JunkOrderMod.dll
 ```
 
-检查点：
-
-- SteamCMD 输出 `Create new workshop item ( PublishFileID <id>)` 或 `Committing update...Success.`
-- `publishedfileid` 写回 vdf；`visibility` 按预期保留
-- 页面封面是 1280×720 新封面，标题「买垃圾 / Buy Junk」
-- 下载工坊条目后，7 个文件 SHA256 与 `dist/JunkOrder-v1.0.1/` 一致
-
-## 3. 发布后
-
-- 用 `ISteamRemoteStorage/GetPublishedFileDetails/v1/` 确认 `visibility`、`file_size`、`title`
-- 工坊标签为空是正常的：本游戏没有定义标签，不要手动加
-- 更新根 `README.md` 的条目链接和版本
-- 把工坊 ID 写进 `packaging/workshop_id.txt`（本文件暂未创建，首次发布后补）
+当前组合信任 `3f8092f4…`。

@@ -1,7 +1,7 @@
 # Probably Stolen 模组源码 / Mod Sources
 
 《Probably Stolen》（0.46D，Unity 2021.3.45f2 / Mono / netstandard2.1）的十三个模组源码。
-每个模组都对应一个创意工坊条目（`买垃圾` 尚未发布），源码放在这里，方便后来的人改数值、修 bug、或者接着往下做。
+每个模组都对应一个创意工坊条目，源码放在这里，方便后来的人改数值、修 bug、或者接着往下做。
 
 Source for thirteen mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0](LICENSE).
 
@@ -21,7 +21,7 @@ Source for thirteen mods for **Probably Stolen** 0.46D. Reusable under [Apache-2
 | 小营养果 / Small Nutrifruit | [3851092529](https://steamcommunity.com/sharedfiles/filedetails/?id=3851092529) | 1.0.0 | 把巨型营养果从 3×3 格缩到 2×2 格（贴图 32×32），价值 / 成分 / 卡路里不变；只影响之后新收获的果子 | [`NutrifruitSlim/`](NutrifruitSlim/) |
 | 简单热度 / Heat in Nights | [3851546048](https://steamcommunity.com/sharedfiles/filedetails/?id=3851546048) | 1.0.1 | 赃物提示把「25% 热度」显示成「剩余 2 晚」（25 / 50 / 75 / 100 → 2 / 3 / 5 / 6 晚）；只改显示，检测率 / 犯罪额 / 折扣 / 声望不变 | [`HeatNights/`](HeatNights/) |
 | 水培芦苇保留有机废物模组 / Hydroreed Organic Waste Retention Module | [3852822120](https://steamcommunity.com/sharedfiles/filedetails/?id=3852822120) | 1.0.1 | 水培模块：这台机器里的水培芦苇净化时保留有机废物、滤掉矿物质（原版正好相反）；解锁后每天可复购一枚；只对芦苇有效，需要「净化」基因 | [`HydroreedMineralFilter/`](HydroreedMineralFilter/) |
-| 买垃圾 / Buy Junk | 未发布 | 1.0.1 | 人脉网络里一张可重复购买的引荐卡：每天一单，48 买 16 份垃圾直接送进库存；回收机靠垃圾产废金属、3D 打印耗材和玻璃料，而垃圾只能靠垃圾场翻；库存 / 后柜台 / 前柜台都满时自动留到下次补发 | [`JunkOrder/`](JunkOrder/) |
+| 买垃圾 / Buy Junk | [3852851841](https://steamcommunity.com/sharedfiles/filedetails/?id=3852851841) | 1.0.1 | 人脉网络里一张可重复购买的引荐卡：每天一单，48 买 16 份垃圾直接送进库存；回收机靠垃圾产废金属、3D 打印耗材和玻璃料，而垃圾只能靠垃圾场翻；库存 / 后柜台 / 前柜台都满时自动留到下次补发 | [`JunkOrder/`](JunkOrder/) |
 
 ## 玩家：怎么装
 
