@@ -1,0 +1,40 @@
+[h1]水培芦苇保留有机废物模组 / Hydroreed Organic Waste Retention Module[/h1]
+
+给水培机加一个专用模块，让水培芦苇净化水质时保留有机废物、把矿物质滤掉——和原版正好相反。
+
+[b]原版是怎么做的[/b]
+
+水培芦苇的「净化」基因会按比例清掉水里的污染物，但矿物质是例外——它永远留着。这个模块把例外换掉：现在被留下的是有机废物，矿物质跟着其他污染物一起被滤掉。
+
+[b]数值[/b]
+
+净化比例和净化下限完全沿用原版，只换保留对象。净化 IV 级 = 每次 28.3%，和原版一致。模块本身不加产量、效率、品质。
+
+[b]怎么拿到[/b]
+
+1. 研究网络里解锁「退休农夫」（原版水培解锁）
+2. 买「有机废物保留模块」（600），买完立刻送一枚
+3. 解锁后研究网络里会出现「有机废物保留模块（复购）」（120），每天可买一次
+
+[b]限制[/b]
+
+· 只对水培芦苇有效，种别的作物装它没用
+· 芦苇身上必须还有「净化」基因，基因被洗掉后模块没有净化可改
+· 种子提示里的「净化上限」是按原版规则算的，装模块后那行数字和实际行为会有出入
+· 卸载前先把模块从机器里取出来，否则那枚模块会变成无效物品
+
+[b]兼容[/b]
+
+· 与「净化无上限」兼容：那个改去除比例，这个改保留对象
+· 与原版「水培芦苇滤芯模组」兼容，可以同时装
+· 不额外调用随机数，和别的模组一起装不会改变原版的随机序列
+
+[h1]Hydroreed Organic Waste Retention Module[/h1]
+
+A hydroponic module that makes a Hydroreed keep organic waste in the water while filtering minerals out—the reverse of vanilla.
+
+Vanilla keeps minerals as an exception. This module swaps the exception: organic waste is what survives now. Removal share and purity floor are untouched, only the retained liquid changes (Purifying IV = 28.3% per cycle, same as vanilla).
+
+Unlock Retired Farmer, then buy the Organic Waste Retention Module (600) for one free module; after that a daily Refill card appears in the network for 120, one purchase per day.
+
+Hydroreed only. Requires the Purifying gene. Pull the module out of the machine before uninstalling.
