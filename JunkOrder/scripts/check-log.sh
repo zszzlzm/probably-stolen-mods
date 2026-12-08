@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 启动游戏、在 Mod 菜单里启用「垃圾订购」后运行本脚本，
+# 启动游戏、在 Mod 菜单里启用「买垃圾」后运行本脚本，
 # 确认 ModLoader 真的加载了 DLL、模组完成了初始化、人脉网络卡注册成功。
 set -uo pipefail
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 构建 + 部署垃圾订购模组。部署前请先关游戏：运行中 DLL 会被锁。
+# 构建 + 部署买垃圾模组。部署前请先关游戏：运行中 DLL 会被锁。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
