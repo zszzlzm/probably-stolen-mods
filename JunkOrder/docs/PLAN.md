@@ -7,8 +7,9 @@
 
 ## 1. 为什么是这张卡
 
-玩家的判断（2026-12-08）：当前版本垃圾获取受限，作者大概率打算用「雇拾荒者探险队」补这个缺口，
-但那是 2027 年 2 月以后的事；在那之前需要一个临时来源。
+玩家的判断（2026-12-08）：当前版本垃圾获取受限，基本只能靠自己去垃圾场翻；倒霉时一直受伤还什么都拿不到，
+就算翻出东西，也可能在需要垃圾的时候一直不出。新更新的回收机又把垃圾拆成废金属、3D 打印耗材和玻璃料，
+尤其是玻璃料，来源几乎只能靠垃圾。作者之后大概会用「雇拾荒者探险队」补这个缺口，但在那之前需要一个临时来源。
 
 原版有两条路子能仿：
 
@@ -29,6 +30,7 @@
 | 卡片图标：`iconKey` 优先，找不到退到 `frame.FindIcon(id)`，再退到 `BUY_REFERAL` | `WildNetworkUI.cs:371-392` |
 | 垃圾是单个物品 id `junk`，价值 3，精灵 `items_material/scrap_metal_2` | `MaterialDirectory.cs:264-284` |
 | 熔炉垃圾模块：6 份垃圾 → 4 份废金属（价值 10） | `ModuleDirectory.cs:861-867`、`MaterialDirectory.cs:178-188` |
+| 回收机 `Recycler` 把垃圾拆成废金属 / 3D 打印耗材 / 玻璃料（`Glass Cullet`） | `item_recycler_*`、`item_printer_plastic_*`、`item_glass_cullet_*` |
 | **`GraphUtils.TryAcceptAll` 返回「剩余未接收数量」，0 才是全部接收** | `GraphUtils.cs:166-204` |
 | 投递失败不能靠 `TryAcceptAll` 返回值判断；用 `item.parentInventory != null` 复核 | 本次修复 |
 | 网络推荐卡会被 `NetworkUpgradeLayout.Build` 再放进本来的 subtitle 分组，推荐位和网格各出现一次 | `NetworkUpgradeLayout.cs:70-97`；原版推荐卡也如此 |

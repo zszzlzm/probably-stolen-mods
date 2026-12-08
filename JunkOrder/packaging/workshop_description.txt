@@ -4,7 +4,9 @@
 
 [b]为什么需要它[/b]
 
-当前版本里垃圾只能靠夜里去垃圾场捡或者等随机掉落，量很不稳定。而垃圾是熔炉（装垃圾模块）的原料——6 份垃圾能炼成 4 份废金属。这个模组补一个稳定来源，不改动原有拾荒玩法。
+游戏里垃圾的获取很受限：基本上只能靠自己去垃圾场翻，倒霉时一直受伤还什么都拿不到；就算翻出东西，也可能在你需要垃圾的时候一直不出。新更新的回收机又会把垃圾拆成废金属、3D 打印耗材和玻璃料，尤其是玻璃料，来源几乎只能靠垃圾。垃圾因此成了非常重要的原料，但在官方补上更稳定的来源之前，短缺会一直卡住这条生产线。
+
+这个模组在人脉网络里加一张每天一单的回收站引荐卡，给垃圾补一个稳定来源，不改动原有拾荒玩法。
 
 [b]数值[/b]
 
@@ -22,7 +24,9 @@
 
 Adds a repeatable referral card to the Wild Network: one order per day, 16 junk delivered straight to your stock.
 
-Junk is scarce right now — you can only pick it up at the dumping grounds at night or by chance. It is also the furnace's raw material with the junk module (6 junk into 4 scrap metal). This mod fills that gap without touching scavenging.
+Junk is badly supply-limited: you mostly have to scavenge the dumping grounds yourself. A bad run can leave you injured with nothing, and even a good run may not give junk when you need it. The new Recycler turns junk into scrap metal, 3D printing filament and glass cullet—and glass cullet is almost entirely junk-derived. That makes junk a critical feedstock, and the shortage blocks the whole line until a steadier source exists.
+
+This mod adds a daily recycling-depot referral card to the Wild Network, filling that gap without touching scavenging.
 
 16 per order, default 48 total (wholesale at the junk face value of 3), 1 day cooldown. The total price is configurable in the mod settings (restart required). Delivery goes to your stock, then the back counter, then the front counter; anything that does not fit is kept in the save and retried after loading or sleeping.
 
