@@ -16,6 +16,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 ICON = ROOT / "mod" / "Textures" / "Items" / "hmf_module.png"
 OUT = ROOT / "mod" / "preview.png"
+# 包内缩略图：和 ReductionFern / JunkOrder 一样，由 make_cover.py 一次生成。
+SMALL = ROOT / "build" / "preview_640.png"
+SMALL_SIZE = (640, 360)
 VER = re.search(r"<ModVersion>([^<]+)", (ROOT / "mod" / "manifest.xml").read_text(encoding="utf-8")).group(1)
 
 W, H = 1280, 720
@@ -140,6 +143,11 @@ def main():
 
     img.convert("RGB").save(OUT, "PNG", optimize=True)
     print("wrote", OUT, OUT.stat().st_size, "bytes", img.size)
+
+    small = img.convert("RGB").resize(SMALL_SIZE, Image.LANCZOS)
+    SMALL.parent.mkdir(parents=True, exist_ok=True)
+    small.save(SMALL, "PNG", optimize=True)
+    print("wrote", SMALL, SMALL.stat().st_size, "bytes", small.size)
 
 
 if __name__ == "__main__":

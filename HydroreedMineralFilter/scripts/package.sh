@@ -34,12 +34,7 @@ cp "$ROOT/build/HydroreedMineralFilterMod.dll" "$OUT/"
 cp "$MANIFEST" "$OUT/"
 cp "$ROOT/packaging/README.txt" "$OUT/"
 # 包内只放 640x360 缩略图；工坊封面仍用 mod/preview.png 的 1280x720 原图。
-"$PY" - "$ROOT/mod/preview.png" "$OUT/preview.png" <<'PYEOF'
-import sys
-from PIL import Image
-im = Image.open(sys.argv[1]).convert("RGB")
-im.resize((640, 360), Image.LANCZOS).save(sys.argv[2], "PNG", optimize=True)
-PYEOF
+cp "$ROOT/build/preview_640.png" "$OUT/preview.png"
 cp "$ROOT/mod/Localization/"*.csv "$OUT/Localization/"
 cp "$ROOT/mod/Textures/Items/"*.png "$OUT/Textures/Items/"
 

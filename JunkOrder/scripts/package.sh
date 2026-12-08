@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 打发布包：构建 -> 生成图标/关键图/封面 -> 组装干净文件夹 -> 校验 -> 压 zip -> 生成 steamcmd 上传用 .vdf
+# 打发布包：构建 -> 生成图标/封面 -> 组装干净文件夹 -> 校验 -> 压 zip -> 生成 steamcmd 上传用 .vdf
 #
 # 包内 preview 是 640×360（游戏内模组列表用）；工坊封面是 mod/preview.png 1280×720，
 # 由 vdf 的 previewfile 单独指过去，不计入 contentfolder 体积。
@@ -27,9 +27,6 @@ echo "== art =="
 PY="$(bash "$ROOT/../tools/find-python.sh" "import PIL, numpy")" || exit 1
 export PYTHONIOENCODING=utf-8
 "$PY" "$ROOT/scripts/gen_icon.py" || { echo "ERROR: icon generation failed" >&2; exit 1; }
-if [ ! -s "$ROOT/refs/gen/keyart.png" ]; then
-	"$PY" "$ROOT/scripts/gen_keyart.py" || { echo "ERROR: keyart generation failed" >&2; exit 1; }
-fi
 "$PY" "$ROOT/scripts/make_cover.py" || { echo "ERROR: cover generation failed" >&2; exit 1; }
 
 echo "== assemble =="

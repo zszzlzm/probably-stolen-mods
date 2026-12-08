@@ -120,7 +120,10 @@
   在睡醒/读档后到账。代码路径已按 `SetModDataInt/GetModDataInt` 写好。
 - 推荐位与「引荐」网格会各出现一次（原版行为）。
 - 未发布到创意工坊（`publishedfileid 0`）。
-- 封面关键图目前是 PIL 拼的游戏素材场景；本机 DSH 的 35B 常驻占约 10.7 GB 显存，
-  Qwen-Image 在 16 GB 卡上会 `CUBLAS_STATUS_EXECUTION_FAILED`。如果之后空出显卡，
-  可以用 `tools/qwen_gen.py` 重生成 `refs/gen/keyart.png`，版式不用改。
+- 封面不依赖 AI 或外部关键图：`scripts/make_cover.py` 用纯 PIL 画回收站场景、再排统一版式，
+  1280×720 工坊封面和 640×360 包内缩略图都由它一次生成。和 `HydroreedMineralFilter`、
+  `ChemResale` 是同一条纯代码路线。
+- 还原蕨的封面是 2026-11-22 用 Qwen-Image 2.1 生成的关键图；2026-11-26 起仓库硬规则
+  **禁止再用 Qwen 出发布图**（许可证不是 Apache-2.0），所以这里不照搬它的生图路线。
+  如果要统一到同一种画面，得先换一个许可已核实的模型，或把还原蕨也改成纯代码封面。
 - 与「以后如果真加了拾荒探险队」不冲突：这是每天 16 份的稳定小额来源，不是替代品。
