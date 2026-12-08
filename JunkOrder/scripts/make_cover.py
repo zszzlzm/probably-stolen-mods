@@ -29,7 +29,7 @@ TITLE = NAME.split("/")[0].strip()
 SUBTITLE = "BUY JUNK"
 BULLETS = [
     "人脉网络 · 每天一单",
-    "16 份垃圾直接送到船仓",
+    "16 份垃圾直接送进库存",
     "48 信用点 · 按面值批发",
 ]
 SELL = "垃圾不够用，就买一单"

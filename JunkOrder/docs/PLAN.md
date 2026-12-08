@@ -1,6 +1,6 @@
 # 买垃圾 — 设计与交接
 
-> 一句话：在人脉网络里加一张**可重复购买、冷却 1 天**的引荐卡，买一次送 16 份垃圾到船仓。
+> 一句话：在人脉网络里加一张**可重复购买、冷却 1 天**的引荐卡，买一次送 16 份垃圾进**库存**。
 > 代码在 `JunkOrder/`，v1.0.1 已编译、已部署到本机 `Mods/`，**尚未发布工坊**。
 
 ---
@@ -33,6 +33,21 @@
 | 投递失败不能靠 `TryAcceptAll` 返回值判断；用 `item.parentInventory != null` 复核 | 本次修复 |
 | 网络推荐卡会被 `NetworkUpgradeLayout.Build` 再放进本来的 subtitle 分组，推荐位和网格各出现一次 | `NetworkUpgradeLayout.cs:70-97`；原版推荐卡也如此 |
 
+### 2.1 这些格子在本地说法里叫什么
+
+| 代码字段 | 本地化 / UI 依据 | 中文叫法 |
+|---|---|---|
+| `EmporiumEntry.invElement` | `ui_tooltip_move_bought_to_inventory_info`：「购买或以物易物得到的物品会直接放进你的**库存**」 | **库存** |
+| `EmporiumEntry.backInvinvElement` | 与 `frontInvinvElement` 相对；游戏里是店内侧后方那排柜台 | **后柜台** |
+| `EmporiumEntry.frontInvinvElement` | `item_lou_locker_flavor`：「关店时把它留在你的**前柜台**上」 | **前柜台** |
+| `EmporiumEntry.afterhourInventory` | `ui_afterhour_ground_title` = 「**地面**」；`SetupAfterhourInv` 把它挂在「地面 / 口袋 / 背包」面板 | **地面（夜间临时格）** |
+
+> 所以旧文案里的「船仓」是错的：这个游戏是空间站店铺，不是飞船货舱；主库存的官方叫法就是「库存」。
+
+**为什么不用 `afterhourInventory` 兜底**：它看起来像第三个仓库，实际是夜间外出的「地面」临时格。
+`EmporiumEntry.TransferAfterhourToInv`（`EmporiumEntry.cs:1852-1874`）回店时只对里面的物品
+`Expel`，并不会送回库存；把垃圾塞进去等于丢在夜外地面上。v1.0.1 已改成用**前柜台**兜底。
+
 ## 3. 定案
 
 | 项 | 值 | 依据 |
@@ -40,7 +55,7 @@
 | 一次数量 | 16 | 玩家指定 |
 | 冷却 | 1 天 | 玩家指定「一天一次」 |
 | 单价 | 一单 48（= 16 × 垃圾面值 3） | 玩家否决了「压到熔炼打平」的思路，理由：原版批发矿石也让人精炼赚差价，得给玩家留利润 |
-| 到货 | 船仓 → 后柜台 → 后夜仓；三处都满进待补发队列 | 玩家要求不能吞货；本次审查补上后夜仓和队列 |
+| 到货 | 库存 → 后柜台 → 前柜台；三处都满进待补发队列 | 玩家要求不能吞货；不能用夜间「地面」当仓库 |
 | 位置 | 人脉网络本页的「推荐」通栏（`recommended: true`） | 玩家反馈：卡埋在 3×N 网格里，每天要往下滚半天 |
 | 图标 | 自绘 48×48「一箱垃圾」，铺 `(0,0,0,3)` 底 | 不传会退到原版「买家推荐」那张脸，和这张卡说的不是一回事 |
 | 名称 | 买垃圾 / Buy Junk | 玩家指定（2026-12-08） |
@@ -58,12 +73,12 @@
 ## 4. 行为细节
 
 - 每次购买跑一次 `DeliverOrder(16)`：逐件 `SpawnItem("junk")` → 设所有权 →
-  船仓 `invElement` → 后柜台 `backInvinvElement` → 后夜仓 `afterhourInventory`。
+  库存 `invElement` → 后柜台 `backInvinvElement` → 前柜台 `frontInvinvElement`。
 - 每个去处用 `GraphUtils.TryAcceptAll` 尝试，再用 `item.parentInventory != null` 确认；
   三处都失败则 `DestroyIfUnplaced`，数量累加进 `pending_junk`。
 - `pending_junk` 通过 `ModHelper.GetModDataInt/SetModDataInt` 存在存档里。
-- `OnGameLoadedInit` 和 `OnWakingUpLate` 调 `DeliverPending`；投递前先清零再重算，
-  避免读档后重复发同一批货。
+- `OnGameLoadedInit`、`OnGameLoadedLate` 和 `OnWakingUpLate` 调 `DeliverPending`；
+  投递前先清零再重算，避免读档后重复发同一批货。
 - 不调用 RNG、不改原版数值、不碰其它系统。
 - 调试按钮「模拟下单」直接跑一遍投递，实机验证不用等一整天。
 
@@ -71,17 +86,17 @@
 
 1. 装模组 → 启动 → Mod 菜单启用 → `bash JunkOrder/scripts/check-log.sh`
    （应看到 `Network upgrade registered (price 48, cooldown 1d)`）
-2. 打开人脉网络 → 找到「买垃圾」→ 点一次 → 船仓应多 16 件垃圾
+2. 打开人脉网络 → 找到「买垃圾」→ 点一次 → 库存应多 16 件垃圾
 3. 卡片上应出现「冷却：1 天」，当天再点买不了
 4. 睡一觉（或等一天）→ 卡片重新可买
-5. 把船仓塞满再下单 → 垃圾应落到后柜台；再把后柜台塞满 → 后夜仓；
+5. 把库存塞满再下单 → 垃圾应落到后柜台；再把后柜台塞满 → 前柜台；
    三处都满 → `Player.log` 里出现 `kept for the next retry`，睡醒/读档后补发
 6. 调试菜单里点「模拟下单」→ 同样应收到 16 件
 
 **已实机看到（2026-12-08 18:50 日志）**：mod 加载、卡片注册、一次下单流程跑通。
 旧日志 `order delivered: 0 to ship, 4 to back counter, 12 lost` 的分布本身就说明计数不可信
 （`TryAcceptAll` 的返回值被当成了“接收数”）；修复后日志改为
-`delivery (order): ... to ship, ... to back counter, ... to after-hours, ... unplaced`，
+`delivery (order): ... to stock, ... to back counter, ... to front counter, ... unplaced`，
 并额外打印 `order settled: x/16 placed, y pending`。
 
 ## 6. 审查结论（2026-12-08）
@@ -89,8 +104,10 @@
 | 项 | 结论 |
 |---|---|
 | 投递判断 | **严重 bug**：`TryAcceptAll` 返回剩余数量，0 才是成功；旧代码 `> 0` 当成功，后柜台回退永远走不到，满仓时还会假报成功。已修 |
-| 到货兜底 | 旧代码只试船仓/后柜台；补后夜仓 |
+| 到货兜底 | 旧代码只试船仓/后柜台；先补后夜仓，发现问题后改为**前柜台** |
+| 夜间「地面」误用 | `afterhourInventory` 是夜间外出的「地面」临时格，回店时只 `Expel`，不是仓库；v1.0.1 已移除 |
 | 吞货 | 旧代码三处满时只写日志、不补发；补 `pending_junk` 存档队列 |
+| 本地化 | 「船仓」不是游戏用词；主库存叫「库存」，前柜台叫「前柜台」，夜间格叫「地面」 |
 | 游戏版本 | manifest 只写 0.46D，但实机是 1.0.1.2；补 1.0.1.2 |
 | 封面 | 旧封面不符合仓库 §4.3 统一版式，且没有 640×360 包内缩略图；已按版式重做 |
 | 打包 | 旧 `package.sh` 把 1280 封面塞进包、vdf 标题写死；已改为 1280 工坊封面 + 640 包内缩略图、标题读 manifest |

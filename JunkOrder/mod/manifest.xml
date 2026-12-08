@@ -4,8 +4,8 @@
   <Name>买垃圾 / Buy Junk</Name>
   <Author>harness</Author>
   <ModVersion>1.0.1</ModVersion>
-  <Description>在人脉网络里加一张可重复购买的引荐卡：每天下单一次，直接送来 16 份垃圾。船仓、后柜台、后夜仓都满时，剩下的会留到下次读档或睡醒补发。
-Adds a repeatable referral card to the Wild Network: one order per day, 16 junk delivered straight to your ship. Anything that does not fit is kept and retried after loading or sleeping.</Description>
+  <Description>在人脉网络里加一张可重复购买的引荐卡：每天下单一次，直接送来 16 份垃圾。库存、后柜台、前柜台都满时，剩下的会留到下次读档或睡醒补发。
+Adds a repeatable referral card to the Wild Network: one order per day, 16 junk delivered straight to your stock. Anything that does not fit is kept and retried after loading or sleeping.</Description>
   <GameVersions><Version>0.46D</Version><Version>1.0.1.2</Version></GameVersions>
   <Prerequisites />
   <Assemblies><Assembly>JunkOrderMod.dll</Assembly></Assemblies>

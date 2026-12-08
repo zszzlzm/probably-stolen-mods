@@ -5,8 +5,13 @@ namespace JunkOrder
     /// <summary>
     /// 把一单垃圾送到玩家手上。
     ///
-    /// 去处按“最常用 → 最不碍事”排：船仓库存 → 后柜台 → 后夜仓。三处都满时不销毁玩家的货，
-    /// 而是记进 `pending_junk`，下次读档/睡醒再补；玩家已经付过钱，不能静默吞掉。
+    /// 去处：库存（`invElement`）→ 后柜台（`backInvinvElement`）→ 前柜台（`frontInvinvElement`）。
+    /// 三处都满时不销毁玩家的货，而是记进 `pending_junk`，下次读档/睡醒再补；玩家已经付过钱，
+    /// 不能静默吞掉。
+    ///
+    /// 注意：**不要**用 `afterhourInventory`。它的窗口标题是「地面」，是夜间外出的临时地面格；
+    /// 回店时 `EmporiumEntry.TransferAfterhourToInv` 只会把它 `Expel` 出去，并不会送回库存，
+    /// 把垃圾塞进去等于丢在夜外地面上。
     ///
     /// 判定成功用 `item.parentInventory != null`，**不能**用 `GraphUtils.TryAcceptAll` 的返回值：
     /// 它返回的是“没塞进去的数量”，0 才是全部接收。之前这里把 0 当失败、把 1 当成功，
@@ -70,9 +75,9 @@ namespace JunkOrder
                 return 0;
             }
 
-            int shipped = 0;
+            int stocked = 0;
             int countered = 0;
-            int stored = 0;
+            int fronted = 0;
             int unplaced = 0;
             for (int i = 0; i < amount; i++)
             {
@@ -86,7 +91,7 @@ namespace JunkOrder
 
                 if (TryPlace(EmporiumEntry.Instance.invElement, item))
                 {
-                    shipped++;
+                    stocked++;
                     continue;
                 }
                 if (TryPlace(EmporiumEntry.Instance.backInvinvElement, item))
@@ -94,24 +99,24 @@ namespace JunkOrder
                     countered++;
                     continue;
                 }
-                if (TryPlace(EmporiumEntry.Instance.afterhourInventory, item))
+                if (TryPlace(EmporiumEntry.Instance.frontInvinvElement, item))
                 {
-                    stored++;
+                    fronted++;
                     continue;
                 }
 
                 // 三处都满：清掉这个没挂进物品图的实例，数量记进待补发队列。
-                GraphUtils.DestroyIfUnplaced(item, "JunkOrder: ship, back counter and after-hours store are full");
+                GraphUtils.DestroyIfUnplaced(item, "JunkOrder: stock, back counter and front counter are full");
                 unplaced++;
             }
 
             JunkOrderMod.LogInfo(
-                $"delivery ({source}): {shipped} to ship, {countered} to back counter, {stored} to after-hours, {unplaced} unplaced");
+                $"delivery ({source}): {stocked} to stock, {countered} to back counter, {fronted} to front counter, {unplaced} unplaced");
             if (unplaced > 0)
             {
-                JunkOrderMod.LogWarning($"delivery: {unplaced} junk kept for the next retry (all three stores full)");
+                JunkOrderMod.LogWarning($"delivery: {unplaced} junk kept for the next retry (stock, back counter and front counter are full)");
             }
-            return shipped + countered + stored;
+            return stocked + countered + fronted;
         }
 
         private static bool TryPlace(GraphNodeStorage node, GameItem item)

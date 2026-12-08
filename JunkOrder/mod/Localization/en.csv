@@ -1,6 +1,6 @@
 order.title,"Buy Junk"
 order.subtitle,"Referral"
-order.desc,"Wilde gets you into a lower-level recycling depot: one order per day, 16 junk delivered straight to your ship. If the ship, back counter and after-hours store are all full, the rest is kept for the next retry. 1 day cooldown."
+order.desc,"Wilde gets you into a lower-level recycling depot: one order per day, 16 junk delivered straight to your stock. If the stock, back counter and front counter are all full, the rest is kept for the next retry. 1 day cooldown."
 config.price,"Junk order: {0}"
 config.price_help,"Total price for 16 junk (default 48, i.e. wholesale at the junk face value of 3). Requires a restart."
 debug.deliver,"Simulate an order (deliver 16 junk)"

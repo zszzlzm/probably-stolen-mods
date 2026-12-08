@@ -12,7 +12,7 @@
 
 [b]到货位置[/b]
 
-优先塞进船仓库存，船仓满了转后柜台，再满转后夜仓。三处都满时，剩下的不会丢：会记在存档里，下次读档或睡醒自动补发。日志里会写“kept for the next retry”。
+优先塞进库存，库存满了转后柜台，再满转前柜台。三处都满时，剩下的不会丢：会记在存档里，下次读档或睡醒自动补发。日志里会写“kept for the next retry”。
 
 [b]注意[/b]
 
@@ -20,11 +20,11 @@
 
 [h1]Buy Junk[/h1]
 
-Adds a repeatable referral card to the Wild Network: one order per day, 16 junk delivered straight to your ship.
+Adds a repeatable referral card to the Wild Network: one order per day, 16 junk delivered straight to your stock.
 
 Junk is scarce right now — you can only pick it up at the dumping grounds at night or by chance. It is also the furnace's raw material with the junk module (6 junk into 4 scrap metal). This mod fills that gap without touching scavenging.
 
-16 per order, default 48 total (wholesale at the junk face value of 3), 1 day cooldown. The total price is configurable in the mod settings (restart required). Delivery goes to your ship inventory, then the back counter, then the after-hours store; anything that does not fit is kept in the save and retried after loading or sleeping.
+16 per order, default 48 total (wholesale at the junk face value of 3), 1 day cooldown. The total price is configurable in the mod settings (restart required). Delivery goes to your stock, then the back counter, then the front counter; anything that does not fit is kept in the save and retried after loading or sleeping.
 
 [b]Compatibility[/b]
 
