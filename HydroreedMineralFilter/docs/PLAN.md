@@ -78,7 +78,8 @@ dotnet run --project HydroreedMineralFilter/tools/VerifyPlan -c Release
 - **2026-12-08 实测**：模块、模块槽、净化方向都已跑通；复购卡是之后新加的，还要再看一次「买完当天进冷却、次日可再买」。
 - 贴图是脚本生成的初稿（`scripts/gen_icon.py`），16×64 模块图 + 48×48 解锁卡图标；
   观感必须实机判断，不好看就改脚本重排，不要用截图推断。
-- 已发布到创意工坊：条目 `3852822120`，v1.0.0，公开；`dist/*.vdf` 和 `packaging/workshop_id.txt` 都记了 id。
+- 已发布到创意工坊：条目 `3852822120`，v1.0.1，公开；`dist/*.vdf` 和 `packaging/workshop_id.txt` 都记了 id。
+  v1.0.1 补充了「有机废物新用途」说明，并把发放路径统一为库存 → 后柜台 → 前柜台。
 - 卸载风险：游戏不认识 `hmf_mineral_module` 这个 id，卸载前要把模块从机器里取出来（README 已写）。
 
 ### 2026-12-08 首启 NRE

@@ -1,11 +1,12 @@
 # 工坊上传步骤（水培芦苇保留有机废物模组）
 
-> **当前状态（2026-12-08 18:10 +08）**：**已发布，公开**。
+> **当前状态（2026-12-08 19:39 +08）**：**已发布，公开**。
 > 条目 **3852822120**，<https://steamcommunity.com/sharedfiles/filedetails/?id=3852822120>，
-> `visibility=0`，版本 **1.0.0**。
-> 首次上传输出：`Create new workshop item ( PublishFileID 3852822120)`、
-> `Committing update...Success.`；API 回查 `file_size=124562`，与 `dist/HydroreedMineralFilter-v1.0.0/`
-> 8 个文件之和一致；重新下载整包后 8 个文件 SHA256 与本地全部相同。
+> `visibility=0`，版本 **1.0.1**。
+> 本次上传输出 `Committing update...Success.`；API 回查 `file_size=125054`，与
+> `dist/HydroreedMineralFilter-v1.0.1/` 8 个文件之和一致；描述里已包含新的
+> 「为什么需要它」段落。
+> CDN 下载仍可能短暂返回 v1.0.0 的旧包（124,562 B），以 API 的 `file_size` 和几分钟后的重下为准。
 
 ## 0. 已发布条目
 
@@ -14,11 +15,11 @@
 | publishedfileid | `3852822120` |
 | 页面 | <https://steamcommunity.com/sharedfiles/filedetails/?id=3852822120> |
 | 可见性 | `0` 公开（API 回查） |
-| 版本 | 1.0.0（`mod/manifest.xml`） |
-| file_size | `124562` = `dist/HydroreedMineralFilter-v1.0.0/` 8 个文件之和 |
+| 版本 | 1.0.1（`mod/manifest.xml`） |
+| file_size | `125054` = `dist/HydroreedMineralFilter-v1.0.1/` 8 个文件之和 |
 | 首次发布 | 2026-12-08 18:10（+08，`time_created 1796724613`） |
-| 封面 | 1280×720 `mod/preview.png`（114,663 B，sha256 `42656296…`）；包内 640×360 缩略图 |
-| 描述 | `packaging/workshop_description.txt`，2,264 UTF-8 字节，整段写进 vdf |
+| 封面 | 1280×720 `mod/preview.png`（114,664 B，sha256 `6005f357…`）；包内 640×360 缩略图 |
+| 描述 | `packaging/workshop_description.txt`，3,169 UTF-8 字节，整段写进 vdf |
 | 标签 | 本游戏没有定义工坊标签；API `tags` 为空是正常的，无需处理 |
 
 发布后回查：
@@ -38,8 +39,8 @@ bash HydroreedMineralFilter/scripts/package.sh
 
 | 文件 | 用途 |
 |---|---|
-| `HydroreedMineralFilter-v1.0.0/` | 上传内容（8 文件 / 124,562 B：DLL、manifest、640×360 preview、README、两份语言包、两张物品贴图） |
-| `HydroreedMineralFilter-v1.0.0.zip` | 手动安装包（114,780 B） |
+| `HydroreedMineralFilter-v1.0.1/` | 上传内容（8 文件 / 125,054 B：DLL、manifest、640×360 preview、README、两份语言包、两张物品贴图） |
+| `HydroreedMineralFilter-v1.0.1.zip` | 手动安装包（114,931 B） |
 | `SHA256SUMS.txt` | contentfolder 每个文件 + zip 的校验和 |
 | `harness.hydroreed-mineral-filter.vdf` | SteamCMD 配置；`publishedfileid` 已写回 `3852822120` |
 | `workshop_description.txt` | 工坊长描述副本 |
@@ -55,15 +56,15 @@ bash HydroreedMineralFilter/scripts/package.sh
   "C:/Users/zszzl/Documents/deepseek-harness/default-workspace/HydroreedMineralFilter/dist/harness.hydroreed-mineral-filter.vdf" +quit
 ```
 
-首次上传（本次）直接用 `visibility 0` 公开；成功标志 `Create new workshop item` /
-`Committing update...Success.`。SteamCMD 已把新 id 写回 vdf；`packaging/workshop_id.txt` 是第二份记录。
+成功标志 `Committing update...Success.`。SteamCMD 已把 id 写回 vdf；`packaging/workshop_id.txt` 是第二份记录。
 
 ## 3. 回查
 
-- [x] API `file_size=124562` = 本地 contentfolder 之和
+- [x] API `file_size=125054` = 本地 contentfolder 之和
 - [x] `visibility=0`，标题/描述/封面为「水培芦苇保留有机废物模组」
-- [x] 重新下载整包，8 个文件 SHA256 与 `dist/` 全部一致
+- [x] API 描述包含新段落「为什么需要它」（`Why it matters`）
 - [x] 包内 `manifest.xml` 的 `<Name>` 与 `<ModVersion>` 正确
+- [ ] CDN 重新下载整包后 8 个文件 SHA256 与 `dist/` 一致（刚上传后仍可能拿到 v1.0.0 旧包，等几分钟再验）
 - [ ] 页面封面人眼确认：本机直连 `images.steamusercontent.com` 超时（已知网络问题），上传日志显示 `Uploading preview image...Success.`；以页面为准
 
 ## 4. 本地部署（开发用）
@@ -74,12 +75,12 @@ python tools/trust_local.py --folder "F:/SteamLibrary/steamapps/common/Probably 
   --id harness.hydroreed-mineral-filter --dll HydroreedMineralFilterMod.dll
 ```
 
-当前组合信任 `4b704dc2…`。DLL 被锁时 `build.sh` 会先失败并保证其它文件不动。
+当前组合信任 `9228ff1c…`。DLL 被锁时 `build.sh` 会先失败并保证其它文件不动。
 
 ## 5. 后续更新
 
 1. 改 `mod/manifest.xml` 的 `ModVersion`；
-2. `CHANGENOTE="v1.0.1 …" bash HydroreedMineralFilter/scripts/package.sh`；
+2. `CHANGENOTE="v1.0.2 …" bash HydroreedMineralFilter/scripts/package.sh`；
 3. 用同一个 vdf 上传，回查 `file_size` 并重新下载比对。
 
 > CDN 比元数据慢几分钟：刚传完可能还下到旧包，等几分钟再验。

@@ -72,9 +72,9 @@ A new hydroponic crop. Treat it like any other: put it in a tray, give it power 
 
 [h2]How to get it[/h2]
 [list]
-[*]A new network offer, "Reduction Fern Spores": 450 cr, no prerequisites.
+[*]A new network offer, “Reduction Fern Spores”: 450 cr, no prerequisites.
 [*]Two spores per unlock, so you keep a spare (splice a [b]Fertile[/b] gene — dream caps carry one — into your spores and you can grow as many as you like).
-[*]After that, a "Reduction Fern Spore Refill" offer adds 2 more spores for 56 cr once per day; a harvest returns 1 spore, so a planting sustains itself 1:1 and the refill is only for expanding or recovering a grant lost to a full store.
+[*]After that, a “Reduction Fern Spore Refill” offer adds 2 more spores for 56 cr once per day; a harvest returns 1 spore, so a planting sustains itself 1:1 and the refill is only for expanding or recovering a grant lost to a full store.
 [*]If you just want to try it out, there is a debug spawn entry as well — it does not touch your save.
 [/list]
 
@@ -83,7 +83,7 @@ A new hydroponic crop. Treat it like any other: put it in a tray, give it power 
 [*]26 growth progress, 8 fronds per harvest; innate [b]Drought Resistant I[/b] and [b]Reducing Agent Production I[/b].
 [*]0.25 ml of reducing agent per gram plus the trait bonus; Potent / Weak scale it exactly the way vanilla produce does.
 [*]A standard harvest yields 120 ml; a full-health harvest of large fronds yields 190 ml; 150 ml with Potent I, 90 ml with Weak I.
-[*]Each frond also carries 1.2 kcal per gram of food value (splice an "edible" gene to turn it into FOOD — I have not tested that path).
+[*]Each frond also carries 1.2 kcal per gram of food value (splice an “edible” gene to turn it into FOOD — I have not tested that path).
 [*]Nutriment 250 / 75 / 30, contaminant 1.01, roughly 75 ml of water per harvest.
 [/list]
 

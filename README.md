@@ -1,9 +1,9 @@
 # Probably Stolen 模组源码 / Mod Sources
 
-《Probably Stolen》（0.46D，Unity 2021.3.45f2 / Mono / netstandard2.1）的十一个模组源码。
-每个模组都对应一个创意工坊条目，源码放在这里，方便后来的人改数值、修 bug、或者接着往下做。
+《Probably Stolen》（0.46D，Unity 2021.3.45f2 / Mono / netstandard2.1）的十三个模组源码。
+每个模组都对应一个创意工坊条目（`买垃圾` 尚未发布），源码放在这里，方便后来的人改数值、修 bug、或者接着往下做。
 
-Source for eleven mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0](LICENSE).
+Source for thirteen mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0](LICENSE).
 
 ## 模组列表
 
@@ -13,13 +13,15 @@ Source for eleven mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0
 | 合法药品 / Lower-District Pharmacy | [3840842240](https://steamcommunity.com/sharedfiles/filedetails/?id=3840842240) | 1.0.4 | 化学精制机两条配方：澄心剂（价值 12）、消痛片（价值 20）；v1.0.4 改名并换新封面 | [`Pharmacy/`](Pharmacy/) |
 | 净化无上限 / Purifying Uncapped | [3841246322](https://steamcommunity.com/sharedfiles/filedetails/?id=3841246322) | 1.0.0 | 一个 Prefix，把净化上限从 95% 提到 100% | [`PurifyingUncapped/`](PurifyingUncapped/) |
 | 更好的拾荒 / Scavenger's Notes | [3841523504](https://steamcommunity.com/sharedfiles/filedetails/?id=3841523504) | 0.3.0 | 6×4 拾荒小游戏：线索、手电、放大镜（工坊条目原名「拾荒手记」） | [`ScavGame/`](ScavGame/) |
-| 还原剂蕨 / Reduction Fern | [3844217940](https://steamcommunity.com/sharedfiles/filedetails/?id=3844217940) | 0.1.4 | 新作物还原蕨：种出来、割下来、搅碎就是还原剂；解锁后每天可补孢子 | [`ReductionFern/`](ReductionFern/) |
+| 还原剂蕨 / Reduction Fern | [3844217940](https://steamcommunity.com/sharedfiles/filedetails/?id=3844217940) | 0.1.5 | 新作物还原蕨：种出来、割下来、搅碎就是还原剂；解锁后每天可补孢子 | [`ReductionFern/`](ReductionFern/) |
 | 更好的奥克莫吸注射器 / Luxury Nomore Injector | [3844271622](https://steamcommunity.com/sharedfiles/filedetails/?id=3844271622) | 1.1.1 | 给奥克莫吸注射器加「奢侈品」类型，基础价值 50 → 350 | [`LuxuryNomoreInjector/`](LuxuryNomoreInjector/) |
 | 删除种类多样 / No More Variety | [3845143246](https://steamcommunity.com/sharedfiles/filedetails/?id=3845143246) | 1.0.0 | 「种类多样」去掉「每种只买一件」，规则改名为「慷慨」，+15% 柜台加成保留 | [`GenerousBuyer/`](GenerousBuyer/) |
 | 试剂可售 / Reagent Resale | [3845593063](https://steamcommunity.com/sharedfiles/filedetails/?id=3845593063) | 1.0.1 | 拆包后的化学试剂按水价计价、可作为化学用品出售，并修掉原版把非水液体判成「沟渠水 −90%」的兜底；试剂退出化学反馈，不会再有「买家被毒死」的纸条 | [`ChemResale/`](ChemResale/) |
 | 咖啡工艺 / Coffee Craft | [3849588348](https://steamcommunity.com/sharedfiles/filedetails/?id=3849588348) | 1.0.7 | 三台机器（烘焙 / 研磨 / 萃取）+ 咖啡师起始专精 + 九页手册；化学模块四级解锁；成品内框随烘焙度换色；连续研磨每秒 20% | [`CoffeeCraft/`](CoffeeCraft/) |
 | 小营养果 / Small Nutrifruit | [3851092529](https://steamcommunity.com/sharedfiles/filedetails/?id=3851092529) | 1.0.0 | 把巨型营养果从 3×3 格缩到 2×2 格（贴图 32×32），价值 / 成分 / 卡路里不变；只影响之后新收获的果子 | [`NutrifruitSlim/`](NutrifruitSlim/) |
 | 简单热度 / Heat in Nights | [3851546048](https://steamcommunity.com/sharedfiles/filedetails/?id=3851546048) | 1.0.1 | 赃物提示把「25% 热度」显示成「剩余 2 晚」（25 / 50 / 75 / 100 → 2 / 3 / 5 / 6 晚）；只改显示，检测率 / 犯罪额 / 折扣 / 声望不变 | [`HeatNights/`](HeatNights/) |
+| 水培芦苇保留有机废物模组 / Hydroreed Organic Waste Retention Module | [3852822120](https://steamcommunity.com/sharedfiles/filedetails/?id=3852822120) | 1.0.1 | 水培模块：这台机器里的水培芦苇净化时保留有机废物、滤掉矿物质（原版正好相反）；解锁后每天可复购一枚；只对芦苇有效，需要「净化」基因 | [`HydroreedMineralFilter/`](HydroreedMineralFilter/) |
+| 买垃圾 / Buy Junk | 未发布 | 1.0.1 | 人脉网络里一张可重复购买的引荐卡：每天一单，48 买 16 份垃圾直接送进库存；库存 / 后柜台 / 前柜台都满时自动留到下次补发 | [`JunkOrder/`](JunkOrder/) |
 
 ## 玩家：怎么装
 
@@ -47,7 +49,9 @@ Source for eleven mods for **Probably Stolen** 0.46D. Reusable under [Apache-2.0
 - [`docs/RETROSPECTIVE.md`](docs/RETROSPECTIVE.md) 是跨模组的平台经验（Hook、存档信任、SteamCMD、封面流水线）。
 - 游戏作者更新了、模组要跟着修时，照 **[docs/UPDATE-PLAYBOOK.md](docs/UPDATE-PLAYBOOK.md)** 走：
   先用 `bash tools/build_all.sh` 出编译体检表，再用 `tools/patch_baseline.py` 比补丁数基线
-  （基线在 `baselines/`，0.46D 的程序集快照在 `backups/game-0.46D-2026-12-07/`）。
+  （基线在 `baselines/`，0.46D 的程序集快照在 `backups/game-0.46D-2026-12-07/`）；
+  编译通过但怕「原版偷偷改了方法体」时，用 `python tools/method_diff.py <旧反编译目录> <新反编译目录> 文件.cs 方法名 ...`
+  逐字比对被补丁的那个方法。
 
 ## 接手 / Contributing
 

@@ -122,7 +122,25 @@ if [ -f "$VDF" ]; then
 	[ -n "${PREV_VIS:-}" ] && VIS="$PREV_VIS"
 fi
 VIS="${VIS_OVERRIDE:-$VIS}"
-CHANGENOTE="${CHANGENOTE:-v$VER 首次发布。}"
+CHANGENOTE="${CHANGENOTE:-v$VER 更新。}"
+
+DESC_FILE="$ROOT/packaging/workshop_description.txt"
+[ -s "$DESC_FILE" ] || { echo "ERROR: $DESC_FILE missing" >&2; exit 1; }
+DESC_ESC="$("$PY" -c '
+import sys
+t = open(sys.argv[1], encoding="utf-8").read().rstrip()
+bad = [i + 1 for i, l in enumerate(t.split("\n")) if chr(34) in l]
+if bad:
+    sys.stderr.write("ERROR: ASCII double quote in %s at line(s) %s\n" % (sys.argv[1], ", ".join(map(str, bad))))
+    raise SystemExit(1)
+size = len(t.encode("utf-8"))
+if size > 7900:
+    sys.stderr.write("ERROR: %s is %d UTF-8 bytes; Steam rejects descriptions over 8000\n" % (sys.argv[1], size))
+    raise SystemExit(1)
+sys.stderr.write("  description  %d bytes\n" % size)
+sys.stdout.write(t)
+' "$DESC_FILE")" || exit 1
+
 cat > "$VDF" <<EOF
 "workshopitem"
 {
@@ -132,7 +150,7 @@ cat > "$VDF" <<EOF
 	"previewfile"		"$WIN_PREVIEW"
 	"visibility"		"$VIS"
 	"title"			"还原剂蕨 / Reduction Fern"
-	"description"		"还原剂只能拆化学用品（管制）？现在你可以把它种出来：新作物「还原蕨」种进水培槽，割下叶片搅碎就是还原剂，孢子与叶片全部合法；解锁后每天可再补 2 颗孢子。Grow your own reducing agent: a new hydroponic crop whose legal fronds crush down into the reagent, with a daily spore refill after the unlock."
+	"description"		"$DESC_ESC"
 	"changenote"		"$CHANGENOTE"
 }
 EOF

@@ -4,6 +4,7 @@
 默认：refs/gen/keyart.png -> mod/preview.png
 """
 import pathlib
+import re
 import sys
 
 import numpy as np
@@ -13,6 +14,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 GEN = ROOT / "refs" / "gen"
 OUT = ROOT / "mod" / "preview.png"
+VER = re.search(r"<ModVersion>([^<]+)", (ROOT / "mod" / "manifest.xml").read_text(encoding="utf-8")).group(1)
 # 包内用的小图：工坊条目的 file_size 只统计 contentfolder，把 1280 的封面塞进去会白白多 0.7 MB。
 SMALL = ROOT / "build" / "preview_640.png"
 SMALL_SIZE = (640, 360)
@@ -37,7 +39,7 @@ BULLETS = [
 ]
 SELL = "还原剂，从田里长出来"
 DETAIL = "网络解锁 450 信用点   ·   中英双语"
-FOOTER = "V0.1.0   ·   水培作物   ·   zh / en"
+FOOTER = "V" + VER + "   ·   水培作物   ·   zh / en"
 
 
 def font(path, size):
