@@ -2,6 +2,10 @@
 
 给水培机加一个专用模块，让水培芦苇净化水质时保留有机废物、把矿物质滤掉——和原版正好相反。
 
+[b]为什么需要它[/b]
+
+游戏更新后，有机废物多了两个新用途：净水器插上附件后压成鱼食（污泥饲料粒），以及作为火药原料之一的硝石。但目前有机废物只能靠老鼠粑粑获取——如果玩家只想做点鱼食，却为了火药不得不养两窝老鼠，实在不太方便。这个模块让水培芦苇在净化时把有机废物留下来，给这条链补一个不用养鼠的来源。
+
 [b]原版是怎么做的[/b]
 
 水培芦苇的「净化」基因会按比例清掉水里的污染物，但矿物质是例外——它永远留着。这个模块把例外换掉：现在被留下的是有机废物，矿物质跟着其他污染物一起被滤掉。
@@ -32,6 +36,10 @@
 [h1]Hydroreed Organic Waste Retention Module[/h1]
 
 A hydroponic module that makes a Hydroreed keep organic waste in the water while filtering minerals out—the reverse of vanilla.
+
+[b]Why it matters[/b]
+
+The update gave organic waste two new uses: a Water Purifier attachment presses it into Gutterflow Pellets for fish, and it is also a route to saltpeter, one of the ingredients of gunpowder. Right now the only source is rat droppings, so a player who just wants fish food has to keep two rat colonies for gunpowder. This module lets a Hydroreed keep the organic waste it removes from water, adding a source that does not require rats.
 
 Vanilla keeps minerals as an exception. This module swaps the exception: organic waste is what survives now. Removal share and purity floor are untouched, only the retained liquid changes (Purifying IV = 28.3% per cycle, same as vanilla).
 
