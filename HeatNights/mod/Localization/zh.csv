@@ -1,3 +1,6 @@
 # 赃物提示：把热度百分比显示成剩余晚数（显示层，不改数值）
 heat.tooltip.many,"[赃物（剩余 {0} 晚）]"
 heat.tooltip.one,"[赃物（剩余 {0} 晚）]"
+heat.tooltip.many.boost,"[赃物（剩余 {0} 晚 · 含打包机）]"
+heat.tooltip.one.boost,"[赃物（剩余 {0} 晚 · 含打包机）]"
+repackager.rate,"每晚每格减少约 {0} 晚，{2}格约 {1} 晚"

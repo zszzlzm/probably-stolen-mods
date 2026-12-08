@@ -12,6 +12,13 @@
 > 页面标题本来就是新名。本地 `Mods/HeatNights` 也同步到 1.0.1（combined `49c1aedc…`），
 > 旧的 v1.0.0 包不再保留。
 
+> **2026-12-08 1.0.2（open_beta 专用，未发布）**：本地 1.0.2 已部署并实测通过，
+> 扫描器放行（无反射，直接引用 `RepackagerHelper`）。**工坊仍是 1.0.1（0.46D），这版不要上传**：
+> 0.46D 没有 `RepackagerHelper`，会加载失败。等 open_beta 转正式版后，用正式版 `Managed` 重编，
+> 把 `manifest.xml` 的 `GameVersions` 从 `1.0.1.2` 改成正式版号，`README.txt` /
+> `workshop_description.txt` 里「需要 0.46D」同步改，再按 §1 打包。
+> 原因、改动和验收清单见 `docs/HANDOFF.md` §8；现在 `packaging/README.txt` 仍是 1.0.1 文案。
+
 ## 1. 打包
 
 ```bash

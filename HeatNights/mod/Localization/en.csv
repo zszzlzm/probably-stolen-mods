@@ -1,3 +1,6 @@
 # Stolen tooltip: show heat as nights left (display only, values unchanged)
 heat.tooltip.many,"[Stolen ({0} nights left)]"
 heat.tooltip.one,"[Stolen ({0} night left)]"
+heat.tooltip.many.boost,"[Stolen ({0} nights left · repackager)]"
+heat.tooltip.one.boost,"[Stolen ({0} night left · repackager)]"
+repackager.rate,"Each touching cell: about {0} nights of decay per night; {3} cells: about {1}."
