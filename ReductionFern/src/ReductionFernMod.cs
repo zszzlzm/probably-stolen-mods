@@ -204,7 +204,7 @@ namespace ReductionFernMod
         }
 
         /// <summary>
-        /// 先试柜台下的库存，再试后仓 / 前柜 / 展示柜 / 打烊仓；全满就留在 pending，
+        /// 先试库存，再试后柜台 / 前柜台；全满就留在 pending，
         /// 读档或过夜再发。绝不再出现「扣了钱、孢子被销毁」。
         /// </summary>
         private static void DeliverPending()
@@ -251,14 +251,14 @@ namespace ReductionFernMod
         {
             return TryStorage(store.invElement, item)
                 || TryStorage(store.backInvinvElement, item)
-                || TryStorage(store.frontInvinvElement, item)
-                || TryStorage(store.showcaseElement, item)
-                || TryStorage(store.afterhourInventory, item);
+                || TryStorage(store.frontInvinvElement, item);
         }
 
         private static bool TryStorage(GraphNodeStorage storage, GameItem item)
         {
-            return storage != null && GraphUtils.TryAcceptAll(storage, item) == 0;
+            return storage != null
+                && GraphUtils.TryAcceptAll(storage, item) == 0
+                && item.parentInventory != null;
         }
 
         private static void EnsureItemDirectories()

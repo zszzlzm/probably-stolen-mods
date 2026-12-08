@@ -89,17 +89,17 @@ namespace JunkOrder
                 }
                 ModHelper.SetItemOwnerShip(item, true);
 
-                if (TryPlace(EmporiumEntry.Instance.invElement, item))
+                if (TryStorage(EmporiumEntry.Instance.invElement, item))
                 {
                     stocked++;
                     continue;
                 }
-                if (TryPlace(EmporiumEntry.Instance.backInvinvElement, item))
+                if (TryStorage(EmporiumEntry.Instance.backInvinvElement, item))
                 {
                     countered++;
                     continue;
                 }
-                if (TryPlace(EmporiumEntry.Instance.frontInvinvElement, item))
+                if (TryStorage(EmporiumEntry.Instance.frontInvinvElement, item))
                 {
                     fronted++;
                     continue;
@@ -119,16 +119,13 @@ namespace JunkOrder
             return stocked + countered + fronted;
         }
 
-        private static bool TryPlace(GraphNodeStorage node, GameItem item)
+        private static bool TryStorage(GraphNodeStorage storage, GameItem item)
         {
-            if (node == null || item == null)
-            {
-                return false;
-            }
-            // TryAcceptAll 返回“剩余未接收数量”，但这里再用 parentInventory 确认一次：
-            // 空节点、形状不合、物品已经挂到别处，都不能算成功。
-            GraphUtils.TryAcceptAll(node, item);
-            return item.parentInventory != null;
+            // 和还原蕨 / 水培芦苇同一套判定：TryAcceptAll 返回剩余未接收数量，0 才是全部接收；
+            // 再用 parentInventory 确认物品真的挂进了物品图。
+            return storage != null
+                && GraphUtils.TryAcceptAll(storage, item) == 0
+                && item.parentInventory != null;
         }
 
         private static void AddPending(int amount)

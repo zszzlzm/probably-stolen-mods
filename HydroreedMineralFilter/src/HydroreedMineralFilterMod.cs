@@ -217,7 +217,7 @@ namespace HydroreedMineralFilter
         }
 
         /// <summary>
-        /// 先放后柜台，再放主库存，最后放打烊仓；三个都满就留在 pending，
+        /// 先放库存，再放后柜台、前柜台；三个都满就留在 pending，
         /// 下一夜或读档时再试。没有位置时把这一枚销毁，避免留下无父节点的孤儿物品。
         /// </summary>
         private static void DeliverPending()
@@ -267,14 +267,16 @@ namespace HydroreedMineralFilter
 
         private static bool TryPlace(EmporiumEntry store, GameItem item)
         {
-            return TryStorage(store.backInvinvElement, item)
-                || TryStorage(store.invElement, item)
-                || TryStorage(store.afterhourInventory, item);
+            return TryStorage(store.invElement, item)
+                || TryStorage(store.backInvinvElement, item)
+                || TryStorage(store.frontInvinvElement, item);
         }
 
         private static bool TryStorage(GraphNodeStorage storage, GameItem item)
         {
-            return storage != null && GraphUtils.TryAcceptAll(storage, item) == 0;
+            return storage != null
+                && GraphUtils.TryAcceptAll(storage, item) == 0
+                && item.parentInventory != null;
         }
 
         private static void LoadPending()

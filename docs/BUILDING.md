@@ -82,6 +82,25 @@ bash LuxuryNomoreInjector/scripts/package.sh
 
 两种都能看见当前值；**别用 min/max**，那是唯一看不见的一种。
 
+### 4.2 新增物品的发放路径
+
+奖励/购买得到的物品统一按这个顺序找位置：
+
+```text
+库存 invElement
+  → 后柜台 backInvinvElement
+  → 前柜台 frontInvinvElement
+  → 都满：写进 pending，读档 / 过夜补发
+```
+
+判定用 `GraphUtils.TryAcceptAll(storage, item) == 0`（0 才是全部接收），再用
+`item.parentInventory != null` 确认真的挂进物品图。参考实现：
+`ReductionFern/src/ReductionFernMod.cs`、`HydroreedMineralFilter/src/HydroreedMineralFilterMod.cs`、
+`JunkOrder/src/JunkDelivery.cs`。
+
+**不要用 `afterhourInventory`**：它的窗口标题是「地面」，是夜间外出的临时地面格；
+回店时 `EmporiumEntry.TransferAfterhourToInv` 只把它 `Expel`，不会送回库存，等于把东西丢在夜外。
+
 ## 5. 本地信任（改完代码不出现「未审核」）
 
 游戏会把每个模组的指纹（manifest 哈希 + DLL 哈希 + 整包文件哈希）记在存档里。

@@ -52,7 +52,7 @@
   不推后原版随机序列。
 - **不 patch `DescribePurifying`**：种子提示里的「净化上限 x%」是按全局白名单算的，它不知道机器上装了模块。
   改成正确要反查机器，代价大于收益；README 里写明以实际水质为准。
-- **解锁送的模块不直接塞柜台**：后柜台满时依次试主库存、打烊仓；都满就记在 `pending_modules`，
+- **解锁送的模块先塞库存**：库存满时依次试后柜台、前柜台；都满就记在 `pending_modules`，
   读档 / 过夜补发，避免「扣了 600、东西没了」。
 
 ## 5. 自检
@@ -68,7 +68,7 @@ dotnet run --project HydroreedMineralFilter/tools/VerifyPlan -c Release
 
 1. 装模组 → 启动 → Mod 菜单启用 → `bash HydroreedMineralFilter/scripts/check-log.sh`
    （应看到 `Harmony: 2` 和 `Registered item hmf_mineral_module`）
-2. 研究网络买「有机废物保留模块」→ 后柜台出现一枚 → 再买一次「复购」卡，确认当天第二次点会进冷却
+2. 研究网络买「有机废物保留模块」→ 库存出现一枚 → 再买一次「复购」卡，确认当天第二次点会进冷却
 3. 种芦苇，水罐里放一份**同时含矿物质和有机废物**的水，通宵
 4. 期望：矿物质下降、有机废物基本不动；对照组（不装模块）反过来
 5. 把模块取下来再通宵一次，确认回到原版行为（上下文/状态没有残留）
