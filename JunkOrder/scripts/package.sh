@@ -49,6 +49,12 @@ fail() { echo "VERIFY FAILED: $*" >&2; exit 1; }
 [ -s "$OUT/preview.png" ] || fail "preview.png missing"
 [ -s "$OUT/Textures/Items/jo_scrap.png" ] || fail "Textures/Items/jo_scrap.png missing"
 
+# 网络槽 72x72 + preserveAspect：36x36 才能整数 2x；48 会变成 1.5x 点采样。
+read -r ICON_W ICON_H < <("$PY" -c 'import sys; from PIL import Image; print(*Image.open(sys.argv[1]).size)' "$OUT/Textures/Items/jo_scrap.png" | tr -d '\r')
+[ "$ICON_W" = "36" ] && [ "$ICON_H" = "36" ] || fail "jo_scrap is ${ICON_W}x${ICON_H}, expected 36x36"
+ICON_COLORS=$("$PY" -c 'import sys; from PIL import Image; im=Image.open(sys.argv[1]).convert("RGBA"); print(len({p for p in im.getdata() if p[3] > 0}))' "$OUT/Textures/Items/jo_scrap.png")
+[ "$ICON_COLORS" -le 32 ] || fail "jo_scrap uses $ICON_COLORS colors; UI budget is 32"
+
 read -r COVER_W COVER_H < <("$PY" -c 'import sys; from PIL import Image; print(*Image.open(sys.argv[1]).size)' "$ROOT/mod/preview.png" | tr -d '\r')
 [ "$COVER_W" = "1280" ] && [ "$COVER_H" = "720" ] || fail "workshop cover is ${COVER_W}x${COVER_H}, expected 1280x720"
 read -r SMALL_W SMALL_H < <("$PY" -c 'import sys; from PIL import Image; print(*Image.open(sys.argv[1]).size)' "$OUT/preview.png" | tr -d '\r')
@@ -80,6 +86,7 @@ BAD=$(find "$OUT" -type f \( -iname '*.exe' -o -iname '*.bat' -o -iname '*.cmd' 
 [ -z "$BAD" ] || fail "forbidden files in package: $BAD"
 
 echo "  dll          $(stat -c%s "$OUT/JunkOrderMod.dll") bytes"
+echo "  icon         ${ICON_W}x${ICON_H}, $ICON_COLORS colors"
 echo "  cover        ${COVER_W}x${COVER_H}, $COVER_SIZE bytes"
 echo "  preview      ${SMALL_W}x${SMALL_H}, $SMALL_SIZE bytes"
 echo "  files        $(find "$OUT" -type f | wc -l)"

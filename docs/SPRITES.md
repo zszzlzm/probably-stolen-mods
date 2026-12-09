@@ -32,10 +32,32 @@
 | 光源 | **左上亮、右下暗** | `dream_cap`、机器图集的明暗方向 |
 | 外描边 | 1 px `#292234`；内部不描线，用暗色块分界 | 原版深色外缘 |
 | 抗锯齿 | **禁止**，alpha 只有 0/255 | 原版像素画 |
-| 色数 | 单张 ≤ 8 色（含描边、底色） | `dream_cap` 8 色、`hydroreed_filter` 10 色 |
+| 色数 | **按类别**：小图标/植物 ≤ 8 色；**模块 12–14 色**（均含描边、底色） | `dream_cap` 8 色；原版 `farm_module_l5–l8` 实测 12–14 色，`hmf_module` 13 色 |
 | 文字/投影 | 不画 | 原版物品图没有 |
 
 机器贴图的额外一条：**1 px 纯黑 + 1 px 藏青描边贴着机身轮廓**是外壳的固定结构，`items_tool2` 里每台机器都这么起手；**画布本身透明**，不要把整张 48×48 填成黑底（填了就变成图标外面一圈黑框）。
+
+### 2.1 哪些图不受上面两条约束
+
+16 的整数倍和格心覆盖，**只管物品与机器贴图**——它们要经过 `SetSpriteAndShapeFromMod` 按 16 px 采样占格。UI 图不经过那条路，硬套会把对的图改坏：
+
+| 类别 | 尺寸 | 依据 |
+|---|---|---|
+| 专精图标（`cc_icon_barista`） | **19×19** | 原版 12 个专精图标全是 19×19（实测）；`NewGameUIElements.FitPixelArt` 取 `round(38/19)=2`，19 是唯一能刚好填满 64 槽位的边长。走 `Scenario.cs` 的 `IconKey`，无占格 |
+| 人脉网络图标（`hmf_card` 等） | **36×36** 竖向 | `AddNetworkUpgrade(iconKey:)` 的图标，纯 UI，不经过 `SetSpriteAndShapeFromMod`。`WildNetworkUI.BuildSlot` 的 icon rect 是 72×72 + `preserveAspect`，36 正好 2×；原版 `networkIcons` 也都是 36×36。48 会变成 1.5× 点采样，像素一宽一窄 |
+
+这类图只需守：alpha 只 0/255（或原版约定的 0/3）、单色/少色、硬边、外描边。
+
+验证命令要跟着分叉：
+
+```bat
+:: 物品 / 机器
+python 04_工具/pixel_check.py x.png --grid 16 --alpha-min 3 --min-cells 9
+:: UI 图（图标、卡片）：不查格
+python 04_工具/pixel_check.py x.png --grid 1 --max-colors 32
+```
+
+**判据**：`--grid 1` 时任何尺寸都是 1 的整数倍，等于跳过尺寸与格心判据，只留 alpha / 色数 / 描边。
 
 ---
 

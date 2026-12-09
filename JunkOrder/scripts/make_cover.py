@@ -7,6 +7,7 @@
 用法：python scripts/make_cover.py
 """
 import pathlib
+import re
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -16,6 +17,9 @@ ROOT = HERE.parent
 OUT = ROOT / "mod" / "preview.png"
 SMALL = ROOT / "build" / "preview_640.png"
 SMALL_SIZE = (640, 360)
+
+MANIFEST = ROOT / "mod" / "manifest.xml"
+VER = re.search(r"<ModVersion>([^<]+)</ModVersion>", MANIFEST.read_text(encoding="utf-8")).group(1)
 
 GAME = ROOT.parent / "ScavGame" / "refs" / "game"
 ICON = ROOT / "mod" / "Textures" / "Items" / "jo_scrap.png"
@@ -49,7 +53,7 @@ BULLETS = [
 ]
 SELL = "垃圾不够用，就买一单"
 DETAIL = "王尔德引荐 · 冷却 1 天 · 中英双语"
-FOOTER = "V1.0.1   ·   物资补给   ·   zh / en"
+FOOTER = f"V{VER}   ·   物资补给   ·   zh / en"
 
 
 def font(path, size):

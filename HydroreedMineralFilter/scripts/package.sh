@@ -47,6 +47,10 @@ fail() { echo "VERIFY FAILED: $*" >&2; exit 1; }
 [ -s "$OUT/preview.png" ] || fail "preview.png missing"
 [ -s "$OUT/Textures/Items/hmf_module.png" ] || fail "Textures/Items/hmf_module.png missing"
 [ -s "$OUT/Textures/Items/hmf_card.png" ] || fail "Textures/Items/hmf_card.png missing"
+read -r CARD_W CARD_H < <("$PY" -c 'import sys; from PIL import Image; print(*Image.open(sys.argv[1]).size)' "$OUT/Textures/Items/hmf_card.png" | tr -d '\r')
+[ "$CARD_W" = "36" ] && [ "$CARD_H" = "36" ] || fail "hmf_card is ${CARD_W}x${CARD_H}, expected 36x36"
+CARD_COLORS=$("$PY" -c 'import sys; from PIL import Image; im=Image.open(sys.argv[1]).convert("RGBA"); print(len({p for p in im.getdata() if p[3] > 0}))' "$OUT/Textures/Items/hmf_card.png")
+[ "$CARD_COLORS" -ge 12 ] && [ "$CARD_COLORS" -le 14 ] || fail "hmf_card uses $CARD_COLORS colors; module budget is 12-14"
 PREVIEW_SIZE=$(stat -c%s "$OUT/preview.png")
 [ "$PREVIEW_SIZE" -lt 1048576 ] || fail "preview.png is larger than 1 MB ($PREVIEW_SIZE bytes)"
 "$PY" - "$ROOT/mod/preview.png" "$OUT/preview.png" <<'PYEOF' || fail "preview dimensions are wrong (workshop 1280x720, package 640x360)"
@@ -77,6 +81,7 @@ BAD=$(find "$OUT" -type f \( -iname '*.exe' -o -iname '*.bat' -o -iname '*.cmd' 
 [ -z "$BAD" ] || fail "forbidden files in package: $BAD"
 
 echo "  dll          $(stat -c%s "$OUT/HydroreedMineralFilterMod.dll") bytes"
+echo "  card         ${CARD_W}x${CARD_H}, $CARD_COLORS colors"
 echo "  preview.png  $PREVIEW_SIZE bytes"
 echo "  files        $(find "$OUT" -type f | wc -l)"
 

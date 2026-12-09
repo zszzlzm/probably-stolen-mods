@@ -2,8 +2,8 @@
 
 > 一句话：给水培机加一个模块，装上之后**这台机器里的水培芦苇**净化水质时，
 > 放过有机废物、把矿物质一起滤掉——正好和原版相反。
-> 代码在 `HydroreedMineralFilter/`，已编译、部署、实机验证，并于 2026-12-08 发布工坊
-> （[3852822120](https://steamcommunity.com/sharedfiles/filedetails/?id=3852822120)，公开）。
+> 代码在 `HydroreedMineralFilter/`，已编译、部署、实机验证，并已发布工坊
+> （[3852822120](https://steamcommunity.com/sharedfiles/filedetails/?id=3852822120)，公开，v1.0.2）。
 
 ---
 
@@ -76,10 +76,11 @@ dotnet run --project HydroreedMineralFilter/tools/VerifyPlan -c Release
 ## 6. 未完成 / 风险
 
 - **2026-12-08 实测**：模块、模块槽、净化方向都已跑通；复购卡是之后新加的，还要再看一次「买完当天进冷却、次日可再买」。
-- 贴图是脚本生成的初稿（`scripts/gen_icon.py`），16×64 模块图 + 48×48 解锁卡图标；
-  观感必须实机判断，不好看就改脚本重排，不要用截图推断。
-- 已发布到创意工坊：条目 `3852822120`，v1.0.1，公开；`dist/*.vdf` 和 `packaging/workshop_id.txt` 都记了 id。
-  v1.0.1 补充了「有机废物新用途」说明，并把发放路径统一为库存 → 后柜台 → 前柜台。
+- 贴图由 `scripts/gen_icon.py` 生成：16×64 模块图 + 36×36 解锁卡图标（网络槽 72×72，正好 2×）；
+  2026-12-10 已按新模块的青蓝骨架重画解锁卡。观感仍以实机为准。
+- 已发布到创意工坊：条目 `3852822120`，v1.0.2，公开；`dist/*.vdf` 和 `packaging/workshop_id.txt` 都记了 id。
+  v1.0.1 补充了「有机废物新用途」说明，并把发放路径统一为库存 → 后柜台 → 前柜台；
+  v1.0.2 将解锁卡换成 36×36 青蓝版，API `file_size=126206`。
 - 卸载风险：游戏不认识 `hmf_mineral_module` 这个 id，卸载前要把模块从机器里取出来（README 已写）。
 
 ### 2026-12-08 首启 NRE
