@@ -66,7 +66,7 @@ SMALL_SIZE=$(stat -c%s "$OUT/preview.png")
 
 grep -q "<Name>买垃圾" "$OUT/manifest.xml" || fail "manifest name is not 买垃圾"
 grep -q "<ModVersion>$VER</ModVersion>" "$OUT/manifest.xml" || fail "manifest version mismatch"
-grep -q "<Version>1.0.1.2</Version>" "$OUT/manifest.xml" || fail "manifest does not list 1.0.1.2"
+grep -q "<Version>1.0.1.5</Version>" "$OUT/manifest.xml" || fail "manifest does not list 1.0.1.5"
 grep -q "<Assembly>JunkOrderMod.dll</Assembly>" "$OUT/manifest.xml" || fail "manifest does not list the dll"
 grep -q "<Capabilities" "$OUT/manifest.xml" || fail "manifest has no <Capabilities> element"
 

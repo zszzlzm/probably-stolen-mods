@@ -16,7 +16,7 @@
 只影响之后新收获的果子。已经躺在仓库里的巨型果仍然是 3×3——就地改小有风险（它们可能正卡在容器或货架里），所以不碰，卖掉或吃掉就好。
 
 [h2]安装[/h2]
-订阅后在「模组」菜单里启用，可能要重启一次。需要游戏版本 0.46D / 1.0.1.4 / 1.0.1.5。不声明任何 Steam / 文件 / 网络能力。
+订阅后在「模组」菜单里启用，可能要重启一次。需要游戏版本 1.0.1.5。不声明任何 Steam / 文件 / 网络能力。
 
 [h2]English[/h2]
 [b]The Huge Nutrifruit is too big to store.[/b]
@@ -34,4 +34,4 @@ One fruit takes a 3×3 block of grid space, filling most of a shelf or fridge wh
 Only newly harvested fruits are affected. Huge fruits already in your store stay 3×3 — resizing one in place could break its container slot, so it is left alone; sell or eat it.
 
 [h2]Install[/h2]
-Subscribe, enable it in the Mods menu, restart once. Requires game version 0.46D / 1.0.1.4 / 1.0.1.5. The mod declares no Steam, file or network capabilities.
+Subscribe, enable it in the Mods menu, restart once. Requires game version 1.0.1.5. The mod declares no Steam, file or network capabilities.

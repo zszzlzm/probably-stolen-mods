@@ -5,7 +5,7 @@
   <Author>harness</Author>
   <ModVersion>1.0.1</ModVersion>
   <Description>拆包后的化学试剂按水的费率计价，可作为化学用品出售。/ Unpacked chemical reagents are priced at the water rate and can be sold as chemical supplies.</Description>
-  <GameVersions><Version>0.46D</Version><Version>1.0.1.4</Version><Version>1.0.1.5</Version></GameVersions>
+  <GameVersions><Version>1.0.1.5</Version></GameVersions>
   <Prerequisites />
   <Assemblies><Assembly>ChemResaleMod.dll</Assembly></Assemblies>
   <Capabilities />

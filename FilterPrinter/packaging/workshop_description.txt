@@ -32,7 +32,7 @@
 中文、English。
 
 [h2]兼容性[/h2]
-游戏版本 0.46D / 1.0.1.4 / 1.0.1.5。仅使用官方模组 API 与一个 Harmony 补丁（WaterHelper.HandleFilter），不声明任何能力（files / network / steam 等）。
+游戏版本 1.0.1.5。仅使用官方模组 API 与一个 Harmony 补丁（WaterHelper.HandleFilter），不声明任何能力（files / network / steam 等）。
 
 [h2]反馈[/h2]
 请附上 Player.log：%LOCALAPPDATA%Low\Questing Goose Studio\Probably Stolen\Player.log

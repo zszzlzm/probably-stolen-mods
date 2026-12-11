@@ -41,7 +41,7 @@
 
 [h2]兼容性[/h2]
 [list]
-[*]游戏版本 0.46D / 1.0.1.2 / 1.0.1.4 / 1.0.1.5
+[*]游戏版本 1.0.1.5
 [*]只新增一台机器和一张研究网络卡，不改原版数值
 [*]与「水培芦苇保留有机废物模组」「净化无上限」不冲突：它们改的是水质/净化，这台机器只负责把水从原料槽搬到成品槽
 [/list]
@@ -63,4 +63,4 @@ Optional auto-feed upgrade: drag six electronic parts onto the machine (same dra
 
 Getting one: unlock it for 100 under “Water”; the machine is delivered inventory → back counter → front counter (held for later if all three are full). After unlock, Jackson's shop carries one on 25% of refreshes — guaranteed on the next refresh if you own none.
 
-Game version 0.46D / 1.0.1.2 / 1.0.1.4 / 1.0.1.5. Adds one machine and one research card; no vanilla numbers changed. Compatible with the Hydroreed Organic Waste Retention module and Purifying Uncapped.
+Game version 1.0.1.5. Adds one machine and one research card; no vanilla numbers changed. Compatible with the Hydroreed Organic Waste Retention module and Purifying Uncapped.

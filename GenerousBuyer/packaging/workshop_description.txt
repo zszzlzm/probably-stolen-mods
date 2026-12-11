@@ -30,7 +30,7 @@
 
 [h2]兼容性[/h2]
 [list]
-[*]游戏版本 0.46D / 1.0.1.4 / 1.0.1.5。两个 Harmony 补丁：一个关掉重复购买判定，一个替换四条界面文本。
+[*]游戏版本 1.0.1.5。两个 Harmony 补丁：一个关掉重复购买判定，一个替换四条界面文本。
 [*]不声明任何能力（files / network / steam）；不新增物品、不改配方、不碰存档结构。
 [*]和其它商店/客人类 mod 的冲突概率很低；如果别的 mod 也重命名这条规则，看谁的补丁后执行。
 [/list]
@@ -78,7 +78,7 @@ This mod does one thing: it removes the "one copy only" part and keeps the other
 
 [h2]Compatibility[/h2]
 [list]
-[*]Game version 0.46D / 1.0.1.4 / 1.0.1.5. Two Harmony patches: one disables the duplicate-refusal check, one swaps four UI strings.
+[*]Game version 1.0.1.5. Two Harmony patches: one disables the duplicate-refusal check, one swaps four UI strings.
 [*]No capabilities declared (files / network / steam); no new items, no recipe edits, no save changes.
 [*]If another mod also renames this rule, the patch that runs last wins.
 [/list]

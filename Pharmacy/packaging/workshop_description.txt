@@ -46,7 +46,7 @@
 [/list]
 
 [h2]兼容性[/h2]
-游戏版本 0.46D / 1.0.1.4 / 1.0.1.5。只用官方模组 API，不声明任何能力（files / network / steam），无 Harmony 补丁，不影响其他配方。
+游戏版本 1.0.1.5。只用官方模组 API，不声明任何能力（files / network / steam），无 Harmony 补丁，不影响其他配方。
 
 [h2]语言[/h2]
 中文、English。

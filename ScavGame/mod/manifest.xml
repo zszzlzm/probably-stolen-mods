@@ -5,7 +5,7 @@
   <Author>harness</Author>
   <ModVersion>0.3.0</ModVersion>
   <Description>A 6x4 scavenging grid with compass clues, flashlight and magnifier, sealed crates, machines, extra loot, and bandage-or-quit injuries. Chinese/English. / 6×4 拾荒网格：罗盘线索、手电与放大镜、密封箱、机器、多件掉落，受伤可包扎继续。中英双语。</Description>
-  <GameVersions><Version>0.46D</Version><Version>1.0.1.4</Version><Version>1.0.1.5</Version></GameVersions>
+  <GameVersions><Version>1.0.1.5</Version></GameVersions>
   <Prerequisites />
   <Assemblies><Assembly>ScavArcade.dll</Assembly></Assemblies>
   <Capabilities />

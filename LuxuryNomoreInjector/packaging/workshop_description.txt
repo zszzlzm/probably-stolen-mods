@@ -38,7 +38,7 @@
 
 [h2]兼容性[/h2]
 [list]
-[*]游戏版本 0.46D / 1.0.1.4 / 1.0.1.5。一个 Harmony 补丁（`MedsItemDirectory.Injector`），只改这一件物品的返回值。
+[*]游戏版本 1.0.1.5。一个 Harmony 补丁（`MedsItemDirectory.Injector`），只改这一件物品的返回值。
 [*]不声明任何能力；不新增物品、不改配方表、不碰存档结构。
 [/list]
 
@@ -93,7 +93,7 @@ Take 100 ml of Dream Cap Extract:
 
 [h2]Compatibility[/h2]
 [list]
-[*]Game version 0.46D / 1.0.1.4 / 1.0.1.5. One Harmony patch on `MedsItemDirectory.Injector` that only rewrites this item's return value.
+[*]Game version 1.0.1.5. One Harmony patch on `MedsItemDirectory.Injector` that only rewrites this item's return value.
 [*]No capabilities declared; no new items, no recipe edits, no save format changes.
 [/list]
 
