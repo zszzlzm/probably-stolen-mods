@@ -31,7 +31,7 @@
 
 [h2]兼容性[/h2]
 [list]
-[*]游戏版本 0.46D
+[*]游戏版本 0.46D / 1.0.1.4 / 1.0.1.5
 [*]不改存档结构，装卸自由；卸掉后物品上会留一个无害的未知标记，不影响游戏
 [*]与不修改化学/交易系统的模组基本无冲突
 [*]试剂瓶不能再塞进自动售货机（原版对“化学用品”类型就是这么限制的）
@@ -62,4 +62,4 @@ Economics: a 50-credit bag unpacks into bottles worth about 61, a +22% margin th
 
 A note on design: the vanilla unpack prompt says the supplies become [b]untradable[/b] chemicals. That is deliberate — a one-way choice between selling the bag and using its contents. This mod removes that choice, which makes the prompt a lie; we have not overridden that string because it lives in Unity's localization assets. If that matters to you, skip this mod.
 
-Game version 0.46D. No save-format change; safe to install and remove.
+Game version 0.46D / 1.0.1.4 / 1.0.1.5. No save-format change; safe to install and remove.

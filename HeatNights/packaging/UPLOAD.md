@@ -19,6 +19,12 @@
 > `workshop_description.txt` 里「需要 0.46D」同步改，再按 §1 打包。
 > 原因、改动和验收清单见 `docs/HANDOFF.md` §8；现在 `packaging/README.txt` 仍是 1.0.1 文案。
 
+> **2026-12-11 正式版已到（1.0.1.5，Junker 更新），上述待办已处理**：对正式版 `Managed` 重编（14/14 PASS）并部署；
+> `manifest.xml` 的 `GameVersions` 是**追加** `<Version>1.0.1.5</Version>`、保留 `1.0.1.2` / `1.0.1.4`
+> （前缀匹配新旧都认，见 `docs/UPDATE-PLAYBOOK.md` §8.4，不是「替换」）；
+> `README.txt` / `workshop_description.txt` 的版本行已同步为 `1.0.1.2 / 1.0.1.4 / 1.0.1.5`。
+> 工坊上传按 §8.7 与其余 13 个模组一起做，一次弹完「重新审核」。
+
 ## 1. 打包
 
 ```bash

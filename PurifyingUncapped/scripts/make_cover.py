@@ -1,5 +1,6 @@
 """把生成的关键图排版成创意工坊封面（1280x720），版式与 Pharmacy 封面保持一致。"""
 import pathlib
+import re
 import sys
 
 import numpy as np
@@ -7,6 +8,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
+MANIFEST = ROOT / "mod" / "manifest.xml"
+VER = re.search(r"<ModVersion>([^<]+)</ModVersion>", MANIFEST.read_text(encoding="utf-8")).group(1)
 GEN = ROOT / "refs" / "gen"
 OUT = ROOT / "mod" / "preview.png"
 
@@ -72,7 +75,7 @@ def cover(keyart, out=OUT):
     d.text((margin, 550), "21 级 98%   ·   22 级起 100%   ·   26 级全清", font=font(FONT_REG, 24), fill=DIM + (255,))
 
     d.line([(margin, 620), (margin + 620, 620)], fill=(255, 255, 255, 30), width=1)
-    d.text((margin, 640), "V1.0.0   ·   净化基因数值补丁   ·   中英双语", font=font(FONT_REG, 22), fill=DIM + (255,))
+    d.text((margin, 640), f"V{VER}   ·   净化基因数值补丁   ·   中英双语", font=font(FONT_REG, 22), fill=DIM + (255,))
 
     # 右下角数据牌：95% -> 100%
     badge_w, badge_h = 232, 132

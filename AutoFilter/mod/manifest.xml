@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod>
+  <ID>harness.auto-filter</ID>
+  <Name>自动滤水机 / Auto Water Filter</Name>
+  <Author>harness</Author>
+  <ModVersion>0.1.7</ModVersion>
+  <Description>一台自动滤水机：把两个水箱接上，装四枚滤芯，按下开关，A 水箱的水会经过全部四枚滤芯流进 B 水箱。滤芯按原版耐久消耗，失效后放行（不过滤）。可选装自动上料升级（6 个电子元件）：面板「上料模式」开关（默认开）控制，成品水箱的原料糊低于 250 毫升时自动补一整瓶（全部组份按原料罐当前配比等比搬）。
+An automatic water filter: connect two tanks, load four cartridges, press Run, and water flows from the source tank into the target tank through all four cartridges. Optional auto-feed upgrade (6 electronic parts): toggle with the Auto-Feed button on the panel (on by default); pours 250 ml of the feed tank's full liquid mix (all components, proportionally, like the grinder) into the product tank whenever its mash drops below 250 ml.
+</Description>
+  <GameVersions><Version>0.46D</Version><Version>1.0.1.2</Version><Version>1.0.1.4</Version><Version>1.0.1.5</Version></GameVersions>
+  <Prerequisites />
+  <Assemblies><Assembly>AutoFilterMod.dll</Assembly></Assemblies>
+  <Capabilities />
+</Mod>

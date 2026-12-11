@@ -9,7 +9,7 @@ Source for thirteen mods for **Probably Stolen** 0.46D. Reusable under [Apache-2
 
 | 模组 | 工坊 ID | 版本 | 做什么 | 目录 |
 |---|---|---|---|---|
-| 滤芯打印机 / Filter Cartridge Printer | [3840097356](https://steamcommunity.com/sharedfiles/filedetails/?id=3840097356) | 1.2.2 | 一台新机器：按五类截留物质打印 37 种专用滤芯（含「全部污染物」组合芯），打印一次 120 电；水滤芯用于脱水；自带机身贴图 | [`FilterPrinter/`](FilterPrinter/) |
+| 滤水器打印机 / Filter Cartridge Printer | [3840097356](https://steamcommunity.com/sharedfiles/filedetails/?id=3840097356) | 1.2.3 | 一台新机器：按五类截留物质打印 37 种专用滤水器（含「全部污染物」组合滤水器），打印一次 120 电；水滤水器用于脱水；自带机身贴图 | [`FilterPrinter/`](FilterPrinter/) |
 | 合法药品 / Lower-District Pharmacy | [3840842240](https://steamcommunity.com/sharedfiles/filedetails/?id=3840842240) | 1.0.4 | 化学精制机两条配方：澄心剂（价值 12）、消痛片（价值 20）；v1.0.4 改名并换新封面 | [`Pharmacy/`](Pharmacy/) |
 | 净化无上限 / Purifying Uncapped | [3841246322](https://steamcommunity.com/sharedfiles/filedetails/?id=3841246322) | 1.0.0 | 一个 Prefix，把净化上限从 95% 提到 100% | [`PurifyingUncapped/`](PurifyingUncapped/) |
 | 更好的拾荒 / Scavenger's Notes | [3841523504](https://steamcommunity.com/sharedfiles/filedetails/?id=3841523504) | 0.3.0 | 6×4 拾荒小游戏：线索、手电、放大镜（工坊条目原名「拾荒手记」） | [`ScavGame/`](ScavGame/) |
@@ -22,6 +22,7 @@ Source for thirteen mods for **Probably Stolen** 0.46D. Reusable under [Apache-2
 | 简单热度 / Heat in Nights | [3851546048](https://steamcommunity.com/sharedfiles/filedetails/?id=3851546048) | 1.0.1 | 赃物提示把「25% 热度」显示成「剩余 2 晚」（25 / 50 / 75 / 100 → 2 / 3 / 5 / 6 晚）；只改显示，检测率 / 犯罪额 / 折扣 / 声望不变 | [`HeatNights/`](HeatNights/) |
 | 水培芦苇保留有机废物模组 / Hydroreed Organic Waste Retention Module | [3852822120](https://steamcommunity.com/sharedfiles/filedetails/?id=3852822120) | 1.0.2 | 水培模块：这台机器里的水培芦苇净化时保留有机废物、滤掉矿物质（原版正好相反）；解锁后每天可复购一枚；只对芦苇有效，需要「净化」基因 | [`HydroreedMineralFilter/`](HydroreedMineralFilter/) |
 | 买垃圾 / Buy Junk | [3852851841](https://steamcommunity.com/sharedfiles/filedetails/?id=3852851841) | 1.0.2 | 人脉网络里一张可重复购买的引荐卡：每天一单，48 买 16 份垃圾直接送进库存；回收机靠垃圾产废金属、3D 打印耗材和玻璃料，而垃圾只能靠垃圾场翻；库存 / 后柜台 / 前柜台都满时自动留到下次补发 | [`JunkOrder/`](JunkOrder/) |
+| 自动滤水机 / Auto Water Filter | [3854413862](https://steamcommunity.com/sharedfiles/filedetails/?id=3854413862) | 0.1.7 | 自动滤水机：两个水箱、四枚滤芯串联，电池供电（每次运行 2 电），可装「自动上料」升级（6 个电子元件）；把一趟趟倒水变成等一会儿 | [`AutoFilter/`](AutoFilter/) |
 
 ## 玩家：怎么装
 
@@ -43,7 +44,7 @@ Source for thirteen mods for **Probably Stolen** 0.46D. Reusable under [Apache-2
 
 - 构建、部署、打包的完整步骤见 **[docs/BUILDING.md](docs/BUILDING.md)**；目录与命名规则见 **[docs/LAYOUT.md](docs/LAYOUT.md)**。
 - 要做物品/机器贴图，先读 **[docs/SPRITES.md](docs/SPRITES.md)**：三条画法路线、尺寸与占格规则、原版色板、
-  验收清单，以及还原蕨和滤芯打印机踩过的坑。
+  验收清单，以及还原蕨和滤水器打印机（原滤芯打印机）踩过的坑。
 - 每个模组都有一份 `docs/RETROSPECTIVE.md`，写的是**为什么这么做**：踩过的坑、反编译出来的平台事实、
   哪些数值有原版锚点。改之前建议先读，能省掉一整轮试错。
 - [`docs/RETROSPECTIVE.md`](docs/RETROSPECTIVE.md) 是跨模组的平台经验（Hook、存档信任、SteamCMD、封面流水线）。

@@ -6,6 +6,7 @@
 用法：python scripts/make_cover.py [输出路径]
 """
 import pathlib
+import re
 import sys
 
 import numpy as np
@@ -13,6 +14,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
+MANIFEST = ROOT / "mod" / "manifest.xml"
+VER = re.search(r"<ModVersion>([^<]+)</ModVersion>", MANIFEST.read_text(encoding="utf-8")).group(1)
 OUT = ROOT / "mod" / "preview.png"
 SMALL = ROOT / "build" / "preview_640.png"
 SMALL_SIZE = (640, 360)
@@ -49,8 +52,8 @@ BULLETS = [
     "原版把非水液体判成沟渠水 −90%，已修正",
 ]
 SELL = "拆错的包，不再是纯亏"
-DETAIL = "兼容 0.46D   ·   不改存档结构   ·   中英双语"
-FOOTER = "V1.0.0   ·   交易与定价   ·   zh / en"
+DETAIL = "不改存档结构   ·   中英双语"
+FOOTER = f"V{VER}   ·   交易与定价   ·   zh / en"
 
 
 def font(path, size):

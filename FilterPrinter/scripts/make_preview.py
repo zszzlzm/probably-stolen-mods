@@ -29,6 +29,20 @@ def load_font(path, size):
         return ImageFont.load_default()
 
 
+def mod_version():
+    """从 mod/manifest.xml 读当前版本，免得预览图上的版本号写死过期。"""
+    import re
+    import pathlib
+    try:
+        manifest = pathlib.Path(__file__).resolve().parent.parent / "mod" / "manifest.xml"
+        m = re.search(r"<ModVersion>([^<]+)</ModVersion>", manifest.read_text(encoding="utf-8"))
+        if m:
+            return m.group(1).strip()
+    except OSError:
+        pass
+    return "1.2.3"
+
+
 def background():
     t = np.linspace(0.0, 1.0, H).reshape(H, 1, 1)
     arr = np.array(BG_TOP, dtype=np.float32) * (1.0 - t) + np.array(BG_BOTTOM, dtype=np.float32) * t
@@ -113,7 +127,7 @@ def main():
 
     text(d, (margin, 74), "PROBABLY STOLEN   ·   模组", f_tag, ACCENT + (255,))
 
-    title = "滤芯打印机"
+    title = "滤水器打印机"
     text(d, (margin - 6, 128), title, f_title, TEXT + (255,))
     text(d, (margin, 258), "FILTER CARTRIDGE PRINTER", f_sub, ACCENT + (255,))
 
@@ -121,9 +135,9 @@ def main():
 
     bullets = [
         "自由选择截留物质：重金属 · 微塑料 · 微生物",
-        "药物 · 化学品 · 营养物，共 37 种滤芯",
+        "药物 · 化学品 · 营养物，共 37 种滤水器",
         "打印一次 120 电：电池或电流转换器供电",
-        "滤芯耐久 900 · 中英双语界面 zh / en",
+        "滤水器耐久 900 · 中英双语界面 zh / en",
     ]
     y = 350
     for line in bullets:
@@ -132,7 +146,7 @@ def main():
         y += 56
 
     d.line([(margin, 620), (margin + 700, 620)], fill=(255, 255, 255, 28), width=1)
-    text(d, (margin, 642), "PROBABLY STOLEN  ·  MOD  v1.0.0", f_small, DIM + (255,))
+    text(d, (margin, 642), "PROBABLY STOLEN  ·  MOD  v%s" % mod_version(), f_small, DIM + (255,))
 
     img = img.convert("RGB")
     os.makedirs(os.path.dirname(out), exist_ok=True)

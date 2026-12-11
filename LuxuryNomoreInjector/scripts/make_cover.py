@@ -8,6 +8,7 @@
 下一张图可以直接用 --zoom/--dx/--dy 一步到位，不必再手搓中间文件。
 """
 import pathlib
+import re
 import sys
 
 import numpy as np
@@ -15,6 +16,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
+MANIFEST = ROOT / "mod" / "manifest.xml"
+VER = re.search(r"<ModVersion>([^<]+)</ModVersion>", MANIFEST.read_text(encoding="utf-8")).group(1)
 GEN = ROOT / "refs" / "gen"
 OUT = ROOT / "mod" / "preview.png"
 SMALL_SIZE = (640, 360)
@@ -39,7 +42,7 @@ BULLETS = [
 ]
 SELL = "让好药值得做"
 DETAIL = "一个 Harmony 补丁   ·   无能力声明"
-FOOTER = "V1.0.0   ·   奥克莫吸注射器   ·   zh / en"
+FOOTER = f"V{VER}   ·   奥克莫吸注射器   ·   zh / en"
 
 
 def font(path, size):

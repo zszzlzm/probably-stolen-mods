@@ -1,0 +1,66 @@
+[h1]自动滤水机 / Auto Water Filter[/h1]
+
+[b]接两个水箱、装四枚滤芯，按下开关，水自己流过去。[/b]
+
+[h2]为什么做这个[/h2]
+原版手动滤水只有三升的容量，过滤一罐 50 升储水要一趟趟来回倒，纯体力活——不少人就是被这一步劝退的。
+这台机器把「一趟趟倒」变成「按下开关等一会儿」。
+后来发现化学合成那边的操作量也不小：成品罐的原料糊得一直盯着补。于是又加了自动上料升级——
+拖 6 个电子元件装上，糊一低就自己补，磨豆机同款等比搬。
+
+[h2]它做什么[/h2]
+一台可以放在店里的滤水机。原料水箱的水按瓶内比例逐份取出，经过四枚滤芯（串联）流进成品水箱。
+滤芯按原版耐久消耗；失效后不再过滤，水照样流过去，面板会用红字提示「滤芯已失效」。
+滤掉的那部分不会进入成品水箱——差额就是被截留的污垢。
+
+[h2]数值[/h2]
+[list]
+[*]机器价格：100（物品价值）；研究网络「水处理」解锁 100
+[*]滤芯槽：4 个，接受原版带 WATER_FILTER 标签的物品（滤水器、紫外线灯都算）
+[*]耗电：每次运行 2（电池机，不接电网）
+[*]搬运速率：每秒搬本次总量的 20%，小容量保底 5 ml/s
+[/list]
+
+[h2]可选：自动上料升级[/h2]
+把 6 个电子元件逐个拖到机器上安装（和冰箱升级一样的拖拽方式）。装齐后面板出现「上料模式」开关
+（默认开、灯绿，可关/开，随存档保存）：成品水箱的原料糊低于 250 毫升时，自动从原料水箱补一整瓶——
+250 毫升，全部组份按原料罐当前配比等比搬（磨豆机同款），不是只挑糊。
+滤水与上料互锁：两个都在往成品罐灌液，不会同时跑。
+
+[h2]怎么拿[/h2]
+[list]
+[*]人脉网络「水处理」花 100 解锁，机器按「库存 → 后柜台 → 前柜台」送达；三处都满会留到读档或睡醒补发
+[*]解锁后杰克逊的商店每次刷新有 25% 概率带一台；一台都找不到时，下一次刷新必定有
+[/list]
+
+[h2]安装[/h2]
+订阅后在「模组」菜单启用，然后重启游戏一次。
+
+[h2]语言[/h2]
+中文、English。
+
+[h2]兼容性[/h2]
+[list]
+[*]游戏版本 0.46D / 1.0.1.2 / 1.0.1.4 / 1.0.1.5
+[*]只新增一台机器和一张研究网络卡，不改原版数值
+[*]与「水培芦苇保留有机废物模组」「净化无上限」不冲突：它们改的是水质/净化，这台机器只负责把水从原料槽搬到成品槽
+[/list]
+
+[h2]反馈[/h2]
+请附上 Player.log：%LOCALAPPDATA%Low\Questing Goose Studio\Probably Stolen\Player.log
+
+--- English ---
+
+[h1]Auto Water Filter[/h1]
+In vanilla, hand filtering is limited to a three-litre jug: filtering a 50 L storage tank means pour after pour, pure drudgery — plenty of players bounce right off that step. This machine turns that into “press Run and wait”.
+Chemistry turned out to be just as click-heavy — the product tank's mash has to be topped up constantly — so the auto-feed upgrade was added: install six electronic parts, and whenever the mash drops below 250 ml the machine pours a full bottle from the feed tank (all components, proportionally, like the grinder).
+
+An automatic water filter: connect two tanks, load four cartridges, press Run, and water flows from the feed tank into the product tank through all four cartridges in series. Cartridges wear down by the vanilla durability rules; once spent they let water pass unfiltered, and the panel notes it in red. Whatever the cartridges remove is gone from the output — the difference is the gunk they trapped.
+
+Numbers: machine price 100, unlocked for 100 under “Water” in the research network. Four cartridge slots accept any item with the vanilla WATER_FILTER tag (water filters and UV lamps both qualify). Battery-powered: 2 power per run, not per second. It moves 20% of the run's total per second, with a 5 ml/s floor for small containers.
+
+Optional auto-feed upgrade: drag six electronic parts onto the machine (same drag-and-drop as the fridge upgrade). Once installed, an “Auto-Feed” toggle appears (on by default, green lamp; it saves with your run): whenever the product tank's mash drops below 250 ml, it pours a full 250 ml bottle from the feed tank — all components, proportionally, like the grinder, not just the mash. Filtering and auto-feed interlock, so they never fill the product tank at the same time.
+
+Getting one: unlock it for 100 under “Water”; the machine is delivered inventory → back counter → front counter (held for later if all three are full). After unlock, Jackson's shop carries one on 25% of refreshes — guaranteed on the next refresh if you own none.
+
+Game version 0.46D / 1.0.1.2 / 1.0.1.4 / 1.0.1.5. Adds one machine and one research card; no vanilla numbers changed. Compatible with the Hydroreed Organic Waste Retention module and Purifying Uncapped.

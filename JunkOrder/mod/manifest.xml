@@ -6,7 +6,7 @@
   <ModVersion>1.0.2</ModVersion>
   <Description>在人脉网络里加一张可重复购买的引荐卡：每天下单一次，直接送来 16 份垃圾。回收机把垃圾拆成废金属、3D 打印耗材和玻璃料，但垃圾只能靠垃圾场翻；这个模组补一个稳定来源。库存、后柜台、前柜台都满时，剩下的会留到下次读档或睡醒补发。
 Adds a repeatable referral card to the Wild Network: one order per day, 16 junk delivered straight to your stock. The Recycler turns junk into scrap metal, 3D printing filament and glass cullet, but junk is otherwise limited to scavenging; this mod adds a steady source. Anything that does not fit is kept and retried after loading or sleeping.</Description>
-  <GameVersions><Version>0.46D</Version><Version>1.0.1.2</Version></GameVersions>
+  <GameVersions><Version>0.46D</Version><Version>1.0.1.2</Version><Version>1.0.1.4</Version><Version>1.0.1.5</Version></GameVersions>
   <Prerequisites />
   <Assemblies><Assembly>JunkOrderMod.dll</Assembly></Assemblies>
   <Capabilities />

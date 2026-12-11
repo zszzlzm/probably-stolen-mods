@@ -7,6 +7,7 @@
 默认 zoom=1.02 / dx=-290 是这张关键图定稿时的构图：把三只盒子整体推到右侧，给三条要点让位。
 """
 import pathlib
+import re
 import sys
 
 import numpy as np
@@ -14,6 +15,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
+MANIFEST = ROOT / "mod" / "manifest.xml"
+VER = re.search(r"<ModVersion>([^<]+)</ModVersion>", MANIFEST.read_text(encoding="utf-8")).group(1)
 GEN = ROOT / "refs" / "gen"
 OUT = ROOT / "mod" / "preview.png"
 SMALL_SIZE = (640, 360)
@@ -38,7 +41,7 @@ BULLETS = [
 ]
 SELL = "同一样东西，卖无数次"
 DETAIL = "两个 Harmony 补丁   ·   无能力声明"
-FOOTER = "V1.0.0   ·   删除种类多样   ·   zh / en"
+FOOTER = f"V{VER}   ·   删除种类多样   ·   zh / en"
 
 
 def font(path, size):

@@ -35,7 +35,7 @@
 
 [h2]兼容性[/h2]
 [list]
-[*]游戏版本 0.46D。只用官方模组 API，外加两个 Harmony 补丁（都只做显示层的事）。
+[*]游戏版本 0.46D / 1.0.1.4 / 1.0.1.5。只用官方模组 API，外加两个 Harmony 补丁（都只做显示层的事）。
 [*]不声明任何能力（files / network / steam）。
 [*]不改原版植物、不新增液体：直接复用现成的「还原剂」，所以和其他种田类 mod 冲突概率很低。
 [*][b]与 Hydroponic Seed Preview 兼容[/b]：种子进槽后的预览显示的是蕨叶立绘，不再是孢子图标。
@@ -89,7 +89,7 @@ A new hydroponic crop. Treat it like any other: put it in a tray, give it power 
 
 [h2]Compatibility[/h2]
 [list]
-[*]Game version 0.46D. Official mod API plus two Harmony patches, both presentation-only.
+[*]Game version 0.46D / 1.0.1.4 / 1.0.1.5. Official mod API plus two Harmony patches, both presentation-only.
 [*]No capabilities declared (files / network / steam).
 [*]No vanilla plants are modified and no new liquid is added — it reuses the existing reducing agent, so conflicts with other farming mods are unlikely.
 [*][b]Works with Hydroponic Seed Preview[/b]: the seed preview shows the fern art instead of the spore icon.

@@ -16,6 +16,9 @@ if ! cp "$ROOT/build/ChemResaleMod.dll" "$MODS/" 2>/dev/null; then
 	exit 1
 fi
 cp "$ROOT/mod/manifest.xml" "$MODS/"
+if [ -f "$ROOT/mod/preview.png" ]; then
+	cp "$ROOT/mod/preview.png" "$MODS/"
+fi
 
 echo "deployed -> $MODS"
 echo "  dll: $(stat -c%s "$MODS/ChemResaleMod.dll") bytes"

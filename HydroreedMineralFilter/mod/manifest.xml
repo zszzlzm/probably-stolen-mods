@@ -6,7 +6,7 @@
   <ModVersion>1.0.2</ModVersion>
   <Description>新增一个水培模块：装在水培机上时，水培芦苇净化水质会保留有机废物、把矿物质一起滤掉（原版正好相反）。只对水培芦苇有效，需要芦苇身上还有「净化」基因。
 Adds a hydroponic module: while a Hydroreed in that machine purifies water, organic waste is kept and minerals are filtered out (the reverse of vanilla). Hydroreed only; requires the Purifying gene.</Description>
-  <GameVersions><Version>0.46D</Version><Version>1.0.1.2</Version></GameVersions>
+  <GameVersions><Version>0.46D</Version><Version>1.0.1.2</Version><Version>1.0.1.4</Version><Version>1.0.1.5</Version></GameVersions>
   <Prerequisites />
   <Assemblies><Assembly>HydroreedMineralFilterMod.dll</Assembly></Assemblies>
   <Capabilities />

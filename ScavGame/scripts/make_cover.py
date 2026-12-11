@@ -6,6 +6,7 @@
 用法：python scripts/make_cover.py [关键图路径]
 """
 import pathlib
+import re
 import sys
 
 import numpy as np
@@ -13,6 +14,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
+MANIFEST = ROOT / "mod" / "manifest.xml"
+VER = re.search(r"<ModVersion>([^<]+)</ModVersion>", MANIFEST.read_text(encoding="utf-8")).group(1)
 DEFAULT_KEYART = ROOT / "art" / "cover_final_a.png"
 OUT = ROOT / "mod" / "preview.png"
 ALT_OUT = ROOT / "art" / "preview_series.png"
@@ -37,7 +40,7 @@ BULLETS = [
 ]
 HEADLINE = "不用再受制于运气"
 SUB = "舒心拾荒   ·   6×4 网格   ·   中英双语"
-FOOTER = "V0.3.0   ·   拾荒小游戏   ·   zh / en"
+FOOTER = f"V{VER}   ·   拾荒小游戏   ·   zh / en"
 
 
 def font(path, size):

@@ -29,6 +29,19 @@ def font(path, size):
     return ImageFont.truetype(path, size)
 
 
+def mod_version():
+    """从 mod/manifest.xml 读当前版本，免得封面/预览图上的版本号写死过期。"""
+    import re
+    try:
+        text = (ROOT / "mod" / "manifest.xml").read_text(encoding="utf-8")
+        m = re.search(r"<ModVersion>([^<]+)</ModVersion>", text)
+        if m:
+            return m.group(1).strip()
+    except OSError:
+        pass
+    return "1.2.3"
+
+
 def cover(keyart, out=OUT):
     base = Image.open(keyart).convert("RGB")
     base = cover_fit(base, (W, H))     # 等比铺满后裁切，不拉伸（3:2 关键图 → 16:9 封面）
@@ -56,7 +69,7 @@ def cover(keyart, out=OUT):
     d = ImageDraw.Draw(img)
 
     d.text((margin, 70), "PROBABLY STOLEN   ·   模组", font=font(FONT_BOLD, 24), fill=ACCENT + (255,))
-    d.text((margin - 6, 112), "滤芯打印机", font=font(FONT_BOLD, 96), fill=TEXT + (255,))
+    d.text((margin - 6, 112), "滤水器打印机", font=font(FONT_BOLD, 96), fill=TEXT + (255,))
     d.text((margin, 234), "FILTER CARTRIDGE PRINTER", font=font(FONT_REG, 28), fill=ACCENT + (255,))
     d.line([(margin, 284), (margin + 600, 284)], fill=(232, 163, 61, 120), width=2)
 
@@ -75,7 +88,7 @@ def cover(keyart, out=OUT):
     d.text((margin, 550), "电池或电流转换器供电   ·   中英双语", font=font(FONT_REG, 24), fill=DIM + (255,))
 
     d.line([(margin, 620), (margin + 600, 620)], fill=(255, 255, 255, 30), width=1)
-    d.text((margin, 640), "V1.1.0   ·   37 种可打印滤芯   ·   zh / en",
+    d.text((margin, 640), "V%s   ·   37 种可打印滤水器   ·   zh / en" % mod_version(),
            font=font(FONT_REG, 22), fill=DIM + (255,))
 
     # 关键图里已经有刚打印出来的滤芯，这里不再叠加像素精灵，保持画面干净。

@@ -6,7 +6,7 @@
   <ModVersion>1.0.2</ModVersion>
   <Description>只支持开放测试版（1.0.1.2）。把赃物提示里的「25% 热度」换成「剩余 2 晚」：默认按每晚 −18 的自然衰减计算，25 / 50 / 75 / 100 热度分别显示 2 / 3 / 5 / 6 晚。如果赃物和 Repackager 接触，剩余晚数按「18 + 打包机降热」合计，每件物品每秒最多重算一次。只改显示，检测率、销赃犯罪额、买入折扣和声望倍率一概不动。
 Open-beta only (1.0.1.2). Shows stolen-item heat as nights left to become clean. By default it uses the vanilla −18/night decay; a stolen item touching a Repackager also counts the machine's nightly heat reduction, refreshed at most once per second. Display only — detection chance, crime value, buying discounts and reputation are untouched.</Description>
-  <GameVersions><Version>1.0.1.2</Version></GameVersions>
+  <GameVersions><Version>1.0.1.2</Version><Version>1.0.1.4</Version><Version>1.0.1.5</Version></GameVersions>
   <Prerequisites />
   <Assemblies><Assembly>HeatNightsMod.dll</Assembly></Assemblies>
   <Capabilities />

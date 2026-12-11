@@ -22,7 +22,7 @@ Q 满分 100，三项乘出来：研磨度（45 %）、剂量（25 %）、水质
 新游戏多一张「咖啡师」：三台机器、原版搅拌机、原版水培机、九页手册、六颗生豆、两瓶基础水；代价是现金 −250、周租 +40。
 
 [h2]安装[/h2]
-订阅后在「模组」菜单启用，重启一次。需要游戏版本 0.46D。
+订阅后在「模组」菜单启用，重启一次。需要游戏版本 0.46D / 1.0.1.4 / 1.0.1.5。
 
 [h2]注意[/h2]
 [list]
@@ -55,7 +55,7 @@ The brewer unlocks in four steps: 1 dose, 2 water, 3 panel readouts (estimated Q
 A new Barista card: three machines, the vanilla blender, the vanilla hydroponic system, the nine-page manual, six beans and two bottles of water — at the cost of 250 less cash and 40 more weekly rent.
 
 [h2]Install[/h2]
-Subscribe, enable it in the Mods menu, restart once. Requires game version 0.46D.
+Subscribe, enable it in the Mods menu, restart once. Requires game version 0.46D / 1.0.1.4 / 1.0.1.5.
 
 [h2]Notes[/h2]
 [list]

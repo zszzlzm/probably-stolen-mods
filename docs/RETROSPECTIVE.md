@@ -179,6 +179,7 @@ release `builds-2026-11-23` 附了六个可直接安装的 zip。仓库里只放
 | 加奢侈品标签后，收废品/水客拒收这支药 | `IsRefusingLuxuryItem`：求购表含 `WATER` 的客人拒收奢侈品（游客与上层除外） | 改标签前全库 grep 它被谁读；副作用写进更新说明 |
 | 以为摆进展示柜就会有收藏家 | `MAJOR_TYPES_LIST` 不含 `LUXURY_ITEM`，`CreateClientByStockType` 无奢侈品分支 | 奢侈品客靠 `UL_DISCERNING_TASTE` 特权 + `GetTypeCount`；描述别写过头 |
 | 加了专用贴图的机器，老档里显示成「？」问号图 | 读档顺序：`SaveManager.cs:182` 先用工厂造（工厂把 `useSpriteFromMod` 置 true），**再**用存档里的 `SetSprite(atlas, path)` 覆盖两个路径——覆盖不清标志位。于是旧档（存的是原版 `Items/items_tool2`/`printer_off`）变成「标志说用 mod 贴图、路径却是原版」，`GameItemElement.ResolveSpriteByName` 把 atlas 当 mod id 找，找不到就画 `RenderHandler.unknownSprite`（问号） | 换皮逻辑的判据永远不要只看 `item.useSpriteFromMod`：确认「标志 + atlas + key」三者都对才跳过，否则重指一次；走原版兜底时**手动把 `useSpriteFromMod = false`**，否则原版路径也被塞进 mod 查找 |
+| 自动滤水机 v0.1.4 整个模组加载失败：游戏里机器和研究网络卡全部消失 | Harmony postfix 参数名写成 `part`，原方法是 `CanElectronicPartTarget(GameItem electronicPart, GameItem target)`——Harmony 按**名字**绑定 postfix 参数，`nameof` 只绑方法名不绑参数名；打补丁抛异常 → ModLoader 拒载整个模组（`Player.log` audit 行 `running=False` + `Parameter "part" not found`） | postfix/prefix 参数名必须与反编译原方法一字不差（去 `probably_stolen_decomp/` 查签名）；发版前必须实机进一次游戏看 audit 行——「编译过」≠「补丁打得上」≠「游戏里好用」 |
 
 ## 8. 可复用清单
 

@@ -32,4 +32,4 @@ This mod adds a daily recycling-depot referral card to the Wild Network, filling
 
 [b]Compatibility[/b]
 
-Probably Stolen 0.46D / 1.0.1.2. Adds one network card only; no vanilla values are changed.
+Probably Stolen 0.46D / 1.0.1.2 / 1.0.1.4 / 1.0.1.5. Adds one network card only; no vanilla values are changed.

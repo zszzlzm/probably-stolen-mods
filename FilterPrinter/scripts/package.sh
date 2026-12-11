@@ -164,7 +164,7 @@ cat > "$VDF" <<EOF
 	"contentfolder"		"$WIN_OUT"
 	"previewfile"		"$WIN_PREVIEW"
 	"visibility"		"$VIS"
-	"title"			"滤芯打印机 / Filter Cartridge Printer"
+	"title"			"滤水器打印机 / Filter Cartridge Printer"
 	"description"		"$DESC_ESC"
 	"changenote"		"$CHANGENOTE"
 }
