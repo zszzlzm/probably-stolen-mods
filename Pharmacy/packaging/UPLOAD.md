@@ -111,6 +111,11 @@ python Pharmacy/scripts/make_cover.py Pharmacy/refs/gen/keyart.png
 - 本机坑 4：校验描述那段 python 的 stdout 默认 GBK，长文里的 `−`（U+2212）写不出去直接崩——
   `sys.stdout.reconfigure(encoding="utf-8")`；CoffeeCraft 那份 package.sh 有同样的潜在 bug
 - 本机坑 5：`bash package.sh | tail` 会把退出码吞掉，steamcmd 拿旧 vdf 也照样 Success——判卷别用管道后的 exit
+- 本机坑 6（工坊描述语言槽）：条目描述是**按语言本地化**的（页面右上角 language 下拉 / `?l=` 参数）。
+  steamcmd vdf 的 `description` 只写默认（英文）槽；本条目的简体中文槽早先被旧摘要占住，
+  于是 `?l=english` 是新长文、`?l=schinese` 还是 v1.0.4 旧摘要（加随机参数排除了缓存）。
+  中文槽只能网页编辑粘贴（`packaging/workshop_description.txt` 全文，无反斜杠引号问题）。
+  回查描述要三个语言槽都抓：`?l=schinese` / `?l=english` / `?l=tchinese`
 
 ## 4. 本地部署（开发用）
 
