@@ -20,10 +20,10 @@
 | 页面 | <https://steamcommunity.com/sharedfiles/filedetails/?id=3840842240> |
 | 可见性 | `0` 公开（API 回查，与 `dist/*.vdf` 一致） |
 | 版本 | 1.0.5（`mod/manifest.xml`） |
-| file_size | `589951` = `dist/Pharmacy-v1.0.5/` 9 个文件之和，分毫不差 |
+| file_size | `592302` = `dist/Pharmacy-v1.0.5/` 9 个文件之和，分毫不差 |
 | 首次发布 | 2026-11-16 19:24（+08，`time_created 1794828254`） |
 | 最近更新 | 2026-12-13 13:02（+08） |
-| 封面 | 1280×720 `mod/preview.png`（564,540 B，sha256 `ab24d30c…`）；包内也带同一张，`file_size` 含它 |
+| 封面 | 1280×720 `mod/preview.png`（566,862 B，sha256 `cbacf377…`）；包内也带同一张，`file_size` 含它 |
 | 标签 | 本游戏没有定义工坊标签；API `tags` 为空是正常的，无需处理 |
 | 描述 | vdf `description` 已改为 `packaging/workshop_description.txt` 全文（6,007 B，仓库标准做法，见 docs/BUILDING.md §4），上传即更新页面，不用手动粘 |
 
@@ -86,9 +86,9 @@ python Pharmacy/scripts/make_cover.py Pharmacy/refs/gen/keyart.png
 
 ## 3. 上线前检查
 
-- [x] 线上 `file_size` = 本地 contentfolder 之和（589951 = 589951）
+- [x] 线上 `file_size` = 本地 contentfolder 之和（592302 = 592302）
 - [x] 可见性 `0` 公开
-- [x] 封面 1280×720，564,540 B，sha256 `ab24d30c…`（三件 sprite + 三种药文案版）
+- [x] 封面 1280×720，566,862 B，sha256 `cbacf377…`（三件 sprite：原消痛片 + 改色凝胶）
 - [x] 包内 `manifest.xml` `<Name>`「合法药品 / Lower-District Pharmacy」，`<ModVersion>` 1.0.5
 - [x] 重新下载整包，9 个文件 SHA256 与 `dist/Pharmacy-v1.0.5/` 全部一致
       （CDN 比元数据慢：上传后约 5 分钟内下到的还是旧包，等够再比）
@@ -102,8 +102,9 @@ python Pharmacy/scripts/make_cover.py Pharmacy/refs/gen/keyart.png
 ## v1.0.5 发布记录（2026-12-13）
 
 - 内容：新增治愈凝胶（10 ml 还原剂，价值 8，外敷稳定创口 + 伤级 −1，不限稳定创口）；
-  消痛片贴图改色（与凝胶同 silhouette，玩家拍板）；封面、README、长描述、vdf 摘要同步三种药
-- changenote（写进 vdf）：`v1.0.5 新增治愈凝胶配方（10ml 还原剂，价值 8，外敷稳定创口并减伤）；消痛片贴图改色；封面同步三种药。`
+  治愈凝胶贴图用像素管线改色稿、消痛片保留原贴图（中途一度把消痛片也换成改色稿、封面并排两个同款，
+  玩家纠正后恢复）；封面、README、长描述、vdf 摘要同步三种药
+- changenote（写进 vdf）：`v1.0.5 新增治愈凝胶配方（10ml 还原剂，价值 8，外敷稳定创口并减伤）；治愈凝胶贴图用像素管线改色稿；封面同步三种药。`
 - 本机坑 1：`package.sh` 的 zip 步走 `tools/find-python.sh`，这台机器要 `DSH_PYTHON=C:/Users/zszzl/.py-runtime/python/python.exe`
 - 本机坑 2：`api.steampowered.com` / `steamcommunity.com` 直连被 reset，要带 `-x http://127.0.0.1:10808`（代理在跑时）
 - 本机坑 3：steamcmd 内容 CDN 滞后约 5 分钟，回查下载前先等，别拿旧包比 hash；工坊页描述缓存更慢

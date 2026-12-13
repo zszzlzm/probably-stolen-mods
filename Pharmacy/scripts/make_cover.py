@@ -77,9 +77,10 @@ def cover(keyart, out=OUT):
         img.alpha_composite(shadow, (pos[0] - pad + 5, pos[1] - pad + 7))
         img.alpha_composite(sprite, pos)
 
-    with_shadow(gel_big, (852, 560))
-    with_shadow(vial_big, (980, 512))
-    with_shadow(pill_big, (1108, 560))
+    # 摆位顺序与下面文字行一致：澄心剂 · 消痛片 · 治愈凝胶
+    with_shadow(vial_big, (864, 548))
+    with_shadow(pill_big, (1002, 560))
+    with_shadow(gel_big, (1140, 548))
 
     # 标题区
     d = ImageDraw.Draw(img)
