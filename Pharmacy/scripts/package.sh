@@ -98,6 +98,29 @@ fi
 # 仍然允许命令行临时指定：VIS=0 ./package.sh
 VIS="${VIS_OVERRIDE:-$VIS}"
 CHANGENOTE="${CHANGENOTE:-v$VER 更新。}"
+
+# 工坊长描述写进 vdf，省掉每次手动粘贴（见 docs/BUILDING.md §4）。
+# KeyValues 没有转义：值里出现 ASCII 双引号会提前截断字符串、整份 vdf 解析失败，所以直接拒收。
+PY="$(bash "$ROOT/../tools/find-python.sh" 'import zipfile')"
+DESC_FILE="$ROOT/packaging/workshop_description.txt"
+[ -s "$DESC_FILE" ] || { echo "ERROR: $DESC_FILE missing" >&2; exit 1; }
+DESC_ESC="$("$PY" -c '
+import sys
+sys.stdout.reconfigure(encoding="utf-8")  # 控制台是 GBK，长文里的 − 等字符默认编码写不出去
+t = open(sys.argv[1], encoding="utf-8").read().rstrip()
+bad = [i + 1 for i, l in enumerate(t.split("\n")) if chr(34) in l]
+if bad:
+    sys.stderr.write("ERROR: ASCII double quote in %s at line(s) %s; use \u201c \u201d instead\n"
+                     % (sys.argv[1], ", ".join(map(str, bad))))
+    raise SystemExit(1)
+size = len(t.encode("utf-8"))
+if size > 7900:
+    sys.stderr.write("ERROR: %s is %d UTF-8 bytes; Steam rejects over 8000\n" % (sys.argv[1], size))
+    raise SystemExit(1)
+sys.stderr.write("  description  %d bytes\n" % size)
+sys.stdout.write(t)
+' "$DESC_FILE")" || exit 1
+
 cat > "$VDF" <<EOF
 "workshopitem"
 {
@@ -107,7 +130,7 @@ cat > "$VDF" <<EOF
 	"previewfile"		"$WIN_PREVIEW"
 	"visibility"		"$VIS"
 	"title"			"合法药品 / Lower-District Pharmacy"
-	"description"		"两种可以在化学精制机上自制的合法药品：澄心剂（0.8ml 梦帽菇萃取液，价值 12）与消痛片（0.08ml 芬太，价值 20）。带医疗品/麻醉品/烟酒类标签，没有违禁品标签。Two legal medicines for the chem finisher: Calming Agent (0.8 ml dream-cap extract, value 12) and Pain Relief Tablet (0.08 ml fentanyl, value 20)."
+	"description"		"$DESC_ESC"
 	"changenote"		"$CHANGENOTE"
 }
 EOF

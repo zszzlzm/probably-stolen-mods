@@ -13,6 +13,10 @@ namespace PharmacyMod
         internal const long PainkillerValue = 20L;
         internal const int PainkillerNarcoticLevel = 2;
 
+        // 治愈凝胶：10 ml 还原剂，效果同止血绷带（稳定创口 + woundState -1）
+        internal const int HealingGelVolume = 10000;
+        internal const long HealingGelValue = 8L;
+
         // 与梦尘一致：要求容器里没有水一类的挥发性液体
         internal const bool RequireDry = true;
 

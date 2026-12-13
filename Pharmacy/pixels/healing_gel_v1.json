@@ -1,0 +1,45 @@
+{
+ "version": 2,
+ "size": [
+  16,
+  16
+ ],
+ "palette": {
+  "o": "#292234",
+  "c": "#d6d2b7",
+  "g": "#a8aea5",
+  "m": "#55954a",
+  "s": "#3a6b3f",
+  "x": "#3d823f"
+ },
+ "layers": [
+  {
+   "id": "icon",
+   "name": "healing_gel 1x1 药膏管",
+   "z": 0,
+   "rows": [
+    "......oooo......",
+    ".....ommmmo.....",
+    "....ommmmmmo....",
+    "....ommmmmmo....",
+    "....occcccco....",
+    "....occxxcco....",
+    "....ocxxxxco....",
+    "....occxxcco....",
+    "....occcccco....",
+    "....ommmmmso....",
+    "....ommmmmso....",
+    ".....occcco.....",
+    ".....occcco.....",
+    ".....oggggo.....",
+    ".....oooooo.....",
+    "................"
+   ]
+  }
+ ],
+ "meta": {
+  "source": "Lower-District Pharmacy mod item 'healing_gel', hand-laid for pixel pipeline",
+  "grid": "1x1 (16px cell)",
+  "light": "左上"
+ }
+}

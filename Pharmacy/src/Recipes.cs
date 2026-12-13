@@ -27,7 +27,8 @@ namespace PharmacyMod
         internal static readonly RecipeDef[] All =
         {
             new RecipeDef(Items.CalmAgentId, "item.calm_agent.name", Balance.CalmAgentVolume, "dream_cap_extract"),
-            new RecipeDef(Items.PainkillerId, "item.painkiller_pill.name", Balance.PainkillerVolume, "fanta")
+            new RecipeDef(Items.PainkillerId, "item.painkiller_pill.name", Balance.PainkillerVolume, "fanta"),
+            new RecipeDef(Items.HealingGelId, "item.healing_gel.name", Balance.HealingGelVolume, "reducing_agent")
         };
 
         /// <summary>本进程里由本模组实际加进表的 id；Uninstall 只删这些，避免误删同 id 的别人配方。</summary>

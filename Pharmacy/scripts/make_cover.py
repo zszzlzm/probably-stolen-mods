@@ -54,16 +54,18 @@ def cover(keyart, out=OUT):
     d = ImageDraw.Draw(img)
     margin = 78
 
-    # 物品图标：右下角摆两件成品（16px 原图 8 倍放大，保持像素感）
+    # 物品图标：右下角摆三件成品（16px 原图 8 倍放大，保持像素感）
     sprite_scale = 8
     vial = Image.open(ROOT / "mod/Textures/Items/calm_agent.png").convert("RGBA")
     pill = Image.open(ROOT / "mod/Textures/Items/painkiller_pill.png").convert("RGBA")
+    gel = Image.open(ROOT / "mod/Textures/Items/healing_gel.png").convert("RGBA")
     vial_big = vial.resize((vial.width * sprite_scale, vial.height * sprite_scale), Image.NEAREST)
     pill_big = pill.resize((pill.width * sprite_scale, pill.height * sprite_scale), Image.NEAREST)
+    gel_big = gel.resize((gel.width * sprite_scale, gel.height * sprite_scale), Image.NEAREST)
 
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     gl = ImageDraw.Draw(glow)
-    gl.ellipse([930, 470, 1250, 720], fill=ACCENT + (34,))
+    gl.ellipse([820, 460, 1260, 720], fill=ACCENT + (34,))
     img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(70)))
 
     def with_shadow(sprite, pos):
@@ -75,8 +77,9 @@ def cover(keyart, out=OUT):
         img.alpha_composite(shadow, (pos[0] - pad + 5, pos[1] - pad + 7))
         img.alpha_composite(sprite, pos)
 
-    with_shadow(vial_big, (958, 524))
-    with_shadow(pill_big, (1096, 548))
+    with_shadow(gel_big, (852, 560))
+    with_shadow(vial_big, (980, 512))
+    with_shadow(pill_big, (1108, 560))
 
     # 标题区
     d = ImageDraw.Draw(img)
@@ -96,9 +99,9 @@ def cover(keyart, out=OUT):
         d.text((margin + 26, y), line, font=font(FONT_REG, 30), fill=TEXT + (240,))
         y += 52
 
-    d.text((margin, 496), "两种可自制的合法药品", font=font(FONT_BOLD, 40), fill=TEXT + (255,))
-    d.text((margin, 552), "澄心剂 0.8ml 梦帽菇萃取液   ·   消痛片 0.08ml 芬太",
-           font=font(FONT_REG, 24), fill=DIM + (255,))
+    d.text((margin, 496), "三种可自制的合法药品", font=font(FONT_BOLD, 40), fill=TEXT + (255,))
+    d.text((margin, 552), "澄心剂 0.8ml 梦帽菇萃取液 · 消痛片 0.08ml 芬太 · 治愈凝胶 10ml 还原剂",
+           font=font(FONT_REG, 20), fill=DIM + (255,))
 
     d.line([(margin, 620), (margin + 660, 620)], fill=(255, 255, 255, 30), width=1)
     d.text((margin, 640), "V" + VER + "   ·   化学精制机配方   ·   中英双语", font=font(FONT_REG, 22), fill=DIM + (255,))

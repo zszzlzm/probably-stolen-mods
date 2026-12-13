@@ -25,6 +25,8 @@ namespace PharmacyMod
                 ModHook.OnModAssetsLoaded += OnModAssetsLoaded;
                 ModHook.OnGameLoadedInit += OnGameLoaded;
                 ModHook.OnNewGameStarted += OnNewGameStarted;
+                ModHook.OnGameLoadedLate += OnGameLoadedLate;
+                ModHook.OnShutterOpenedLate += OnShutterOpenedLate;
             }
             log.Log("Enabled");
         }
@@ -38,6 +40,8 @@ namespace PharmacyMod
                 ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
                 ModHook.OnGameLoadedInit -= OnGameLoaded;
                 ModHook.OnNewGameStarted -= OnNewGameStarted;
+                ModHook.OnGameLoadedLate -= OnGameLoadedLate;
+                ModHook.OnShutterOpenedLate -= OnShutterOpenedLate;
             }
             try
             {
@@ -59,7 +63,8 @@ namespace PharmacyMod
             }
             directory.Add(Items.CalmAgentId, Items.CreateCalmAgent);
             directory.Add(Items.PainkillerId, Items.CreatePainkillerPill);
-            log.Log("Registered 2 item ids");
+            directory.Add(Items.HealingGelId, Items.CreateHealingGel);
+            log.Log("Registered 3 item ids");
         }
 
         private static void OnModAssetsLoaded(LoadedMod mod)
@@ -78,6 +83,8 @@ namespace PharmacyMod
                         () => Spawn(Items.CalmAgentId), true);
                     ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN, Text.Get("debug.spawn_pain"),
                         () => Spawn(Items.PainkillerId), true);
+                    ModHelper.AddDebugFunction(ModId, ModHelper.DEBUG_CATEGORY_SPAWN, Text.Get("debug.spawn_gel"),
+                        () => Spawn(Items.HealingGelId), true);
                 }
                 catch (Exception e)
                 {
@@ -94,6 +101,18 @@ namespace PharmacyMod
         private static void OnNewGameStarted(string scenarioId)
         {
             InstallRecipes("new game");
+            SelfTest.TryRun("new game");
+        }
+
+        private static void OnGameLoadedLate()
+        {
+            SelfTest.TryRun("game loaded late");
+        }
+
+        private static void OnShutterOpenedLate()
+        {
+            // 加载时 UI 没就绪的兑底：玩家开闸进店那天再跑。
+            SelfTest.TryRun("shutter opened late");
         }
 
         private static void InstallRecipes(string reason)

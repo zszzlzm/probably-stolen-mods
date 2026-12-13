@@ -1,9 +1,10 @@
 # 工坊上传步骤（合法药品）
 
-> **当前状态（2026-12-07 22:50）**：**已发布 v1.0.4** →
+> **当前状态（2026-12-13 13:02）**：**已发布 v1.0.5** →
 > <https://steamcommunity.com/sharedfiles/filedetails/?id=3840842240>（公开，`visibility 0`）。
-> 本次把页面标题、包内 `manifest.xml`、封面统一为「合法药品 / Lower-District Pharmacy」，
-> 线上 `file_size` 582244 与本地 contentfolder 逐字节一致，重新下载的 8 个文件 SHA256 全部相同。
+> 本次新增第三条配方治愈凝胶，封面 / README / vdf 摘要 / 长描述同步三种药版；
+> 线上 `file_size` 589951 与本地 contentfolder 一致，重新下载的 9 个文件 SHA256 全部相同。
+> 上一版 v1.0.4（2026-12-07 22:42）把页面标题、包内 manifest、封面统一为「合法药品 / Lower-District Pharmacy」。
 
 > **2026-12-06 12:55 改名**：工坊页面标题先手动从「下层药房」改为「合法药品 / Lower-District Pharmacy」
 > （起因：同类模组「合法药物拓展」更直观）。当时包内 manifest、封面、长描述仍是旧名，没有重传。
@@ -18,13 +19,13 @@
 | publishedfileid | `3840842240` |
 | 页面 | <https://steamcommunity.com/sharedfiles/filedetails/?id=3840842240> |
 | 可见性 | `0` 公开（API 回查，与 `dist/*.vdf` 一致） |
-| 版本 | 1.0.4（`mod/manifest.xml`） |
-| file_size | `582244` = `dist/Pharmacy-v1.0.4/` 8 个文件之和，分毫不差 |
+| 版本 | 1.0.5（`mod/manifest.xml`） |
+| file_size | `589951` = `dist/Pharmacy-v1.0.5/` 9 个文件之和，分毫不差 |
 | 首次发布 | 2026-11-16 19:24（+08，`time_created 1794828254`） |
-| 最近更新 | 2026-12-07 22:42（+08，`time_updated 1796654565`） |
-| 封面 | 1280×720 `mod/preview.png`（565,307 B，sha256 `B9744667…`）；包内也带同一张，`file_size` 含它 |
+| 最近更新 | 2026-12-13 13:02（+08） |
+| 封面 | 1280×720 `mod/preview.png`（564,540 B，sha256 `ab24d30c…`）；包内也带同一张，`file_size` 含它 |
 | 标签 | 本游戏没有定义工坊标签；API `tags` 为空是正常的，无需处理 |
-| 描述 | 线上 `description` 就是 vdf 里那两句摘要；`packaging/workshop_description.txt`（5,024 B 长文）**没有**写进页面 |
+| 描述 | vdf `description` 已改为 `packaging/workshop_description.txt` 全文（6,007 B，仓库标准做法，见 docs/BUILDING.md §4），上传即更新页面，不用手动粘 |
 
 发布后回查（匿名 GET 即可，公开条目）：
 
@@ -85,15 +86,30 @@ python Pharmacy/scripts/make_cover.py Pharmacy/refs/gen/keyart.png
 
 ## 3. 上线前检查
 
-- [x] 线上 `file_size` = 本地 contentfolder 之和（582244 = 582244）
+- [x] 线上 `file_size` = 本地 contentfolder 之和（589951 = 589951）
 - [x] 可见性 `0` 公开
-- [x] 封面 1280×720，565,307 B，sha256 `B9744667…`；从 CDN 下载的预览图同 hash
-- [x] 工坊标签：本游戏未定义标签，API `tags` 为空属正常，无需处理
-- [x] 包内 `manifest.xml` 的 `<Name>` 已是「合法药品 / Lower-District Pharmacy」，`<ModVersion>` 1.0.4
-- [x] 重新下载整包，8 个文件 SHA256 与 `dist/Pharmacy-v1.0.4/` 全部一致
-- [ ] 长描述：页面现在只有 vdf 的两句摘要；`packaging/workshop_description.txt`（5,024 B，中文正文 + 英文附录）要手动粘进页面。它不走 vdf，所以文中的 ASCII 引号无妨；真正写进 vdf `description` 的文本才不能有 ASCII 双引号（会截断 KeyValues）
-- [ ] `changenote` 是否已显示为 v1.0.4：API 不返回该字段，未核实
-- [x] 本机部署 1.0.4 并重跑 `trust_local.py`（combined `8f9d8cf4…`）；游戏内实测两条配方正常（2026-12-07）
+- [x] 封面 1280×720，564,540 B，sha256 `ab24d30c…`（三件 sprite + 三种药文案版）
+- [x] 包内 `manifest.xml` `<Name>`「合法药品 / Lower-District Pharmacy」，`<ModVersion>` 1.0.5
+- [x] 重新下载整包，9 个文件 SHA256 与 `dist/Pharmacy-v1.0.5/` 全部一致
+      （CDN 比元数据慢：上传后约 5 分钟内下到的还是旧包，等够再比）
+- [x] 本机部署 1.0.5 并重跑 `trust_local.py`；游戏内自检 20 条全 PASS（`scripts/selftest.sh`，2026-12-13）
+- [x] 长描述：已自动化——`package.sh` 把 `workshop_description.txt` 全文写进 vdf `description`（同
+      CoffeeCraft/FilterPrinter 的做法），上传即更新页面。两条硬校验：≤7,900 UTF-8 字节、不许 ASCII
+      双引号（KeyValues 无转义）；反斜杠路径无所谓（FilterPrinter 先例）。页面 HTML 缓存比内容 CDN
+      还慢几分钟，回查描述时别急着下结论
+- [ ] `changenote`：API 不返回该字段、工坊页静态 HTML 里也看不到（客户端更新历史才有），未核实，同 v1.0.4 的处理
+
+## v1.0.5 发布记录（2026-12-13）
+
+- 内容：新增治愈凝胶（10 ml 还原剂，价值 8，外敷稳定创口 + 伤级 −1，不限稳定创口）；
+  消痛片贴图改色（与凝胶同 silhouette，玩家拍板）；封面、README、长描述、vdf 摘要同步三种药
+- changenote（写进 vdf）：`v1.0.5 新增治愈凝胶配方（10ml 还原剂，价值 8，外敷稳定创口并减伤）；消痛片贴图改色；封面同步三种药。`
+- 本机坑 1：`package.sh` 的 zip 步走 `tools/find-python.sh`，这台机器要 `DSH_PYTHON=C:/Users/zszzl/.py-runtime/python/python.exe`
+- 本机坑 2：`api.steampowered.com` / `steamcommunity.com` 直连被 reset，要带 `-x http://127.0.0.1:10808`（代理在跑时）
+- 本机坑 3：steamcmd 内容 CDN 滞后约 5 分钟，回查下载前先等，别拿旧包比 hash；工坊页描述缓存更慢
+- 本机坑 4：校验描述那段 python 的 stdout 默认 GBK，长文里的 `−`（U+2212）写不出去直接崩——
+  `sys.stdout.reconfigure(encoding="utf-8")`；CoffeeCraft 那份 package.sh 有同样的潜在 bug
+- 本机坑 5：`bash package.sh | tail` 会把退出码吞掉，steamcmd 拿旧 vdf 也照样 Success——判卷别用管道后的 exit
 
 ## 4. 本地部署（开发用）
 
