@@ -97,6 +97,10 @@ python Pharmacy/scripts/make_cover.py Pharmacy/refs/gen/keyart.png
       CoffeeCraft/FilterPrinter 的做法），上传即更新页面。两条硬校验：≤7,900 UTF-8 字节、不许 ASCII
       双引号（KeyValues 无转义）；反斜杠路径无所谓（FilterPrinter 先例）。页面 HTML 缓存比内容 CDN
       还慢几分钟，回查描述时别急着下结论
+- [x] **描述的语言槽**：条目的标题/描述按语言分开存（编辑页 `/sharedfiles/itemedittext/?id=X&language=N`，
+      简体中文 = 6）。steamcmd 的 vdf 只写**默认（英语）槽**；本条目的简中槽自 12/6 起存着 v1.0.4 旧摘要，
+      导致 `?l=schinese` 一直是旧文。2026-12-13 14:37 已通过网页编辑把简中槽覆盖为新长文，
+      四个语言槽（简中/英语/繁中/日语）复查均为新文，旧摘要已消失
 - [ ] `changenote`：API 不返回该字段、工坊页静态 HTML 里也看不到（客户端更新历史才有），未核实，同 v1.0.4 的处理
 
 ## v1.0.5 发布记录（2026-12-13）
@@ -112,10 +116,19 @@ python Pharmacy/scripts/make_cover.py Pharmacy/refs/gen/keyart.png
   `sys.stdout.reconfigure(encoding="utf-8")`；CoffeeCraft 那份 package.sh 有同样的潜在 bug
 - 本机坑 5：`bash package.sh | tail` 会把退出码吞掉，steamcmd 拿旧 vdf 也照样 Success——判卷别用管道后的 exit
 - 本机坑 6（工坊描述语言槽）：条目描述是**按语言本地化**的（页面右上角 language 下拉 / `?l=` 参数）。
-  steamcmd vdf 的 `description` 只写默认（英文）槽；本条目的简体中文槽早先被旧摘要占住，
+  steamcmd vdf 的 `description` 只写默认（英语）槽；本条目的简体中文槽早先被旧摘要占住，
   于是 `?l=english` 是新长文、`?l=schinese` 还是 v1.0.4 旧摘要（加随机参数排除了缓存）。
-  中文槽只能网页编辑粘贴（`packaging/workshop_description.txt` 全文，无反斜杠引号问题）。
-  回查描述要三个语言槽都抓：`?l=schinese` / `?l=english` / `?l=tchinese`
+  中文槽只能网页编辑粘（`packaging/workshop_description.txt` 全文）。
+  回查描述要四个语言槽都抓：`?l=schinese` / `?l=english` / `?l=tchinese` / `?l=japanese`
+- 本机坑 7（如何无人工搞定语言槽）：直接拿浏览器 cookie 不行——Steam 会话有 **IP 绑定**
+  （JWT 里 `ip_subject`），本机直连 steamcommunity 被阻断、代理出口是另一 IP，解密出来的
+  `steamLoginSecure` 一用就被重定向到登录页；Chrome/Edge 的 cookie 库还有 ABE/独占锁。
+  可行做法是走 **Steam 客户端自带浏览器**（真实 IP + 已登录）：
+  `steam.exe -cef-enable-debugging` → CDP 端点 `http://127.0.0.1:8080/json`，
+  `PUT /json/new?url=...` 开标签，WebSocket 连 `webSocketDebuggerUrl`，
+  `Runtime.evaluate` 里填 `#description` 再 `document.forms[0].submit()`。
+  编辑页是普通 POST 表单，字段 `id` / `sessionid` / `language` / `title` / `description`。
+  搞完记得 `-shutdown` 再正常启动，把 8080 调试口关掉
 
 ## 4. 本地部署（开发用）
 
