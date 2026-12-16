@@ -1,0 +1,188 @@
+{
+  "log": "C:\\Users\\zszzl\\AppData\\LocalLow\\Questing Goose Studio\\Probably Stolen\\Player.log",
+  "game": "0.46D",
+  "mods": [
+    {
+      "dll": "FilterPrinterMod.dll",
+      "name": "滤芯打印机 / Filter Cartridge Printer",
+      "version": "1.2.2",
+      "harmony": 1,
+      "warnings": []
+    },
+    {
+      "dll": "PharmacyMod.dll",
+      "name": "合法药品 / Lower-District Pharmacy",
+      "version": "1.0.4",
+      "harmony": 0,
+      "warnings": []
+    },
+    {
+      "dll": "PurifyingUncappedMod.dll",
+      "name": "净化无上限 / Purifying Uncapped",
+      "version": "1.0.0",
+      "harmony": 1,
+      "warnings": []
+    },
+    {
+      "dll": "ScavArcade.dll",
+      "name": "拾荒手记 / Scavenger's Notes",
+      "version": "0.3.0",
+      "harmony": 6,
+      "warnings": []
+    },
+    {
+      "dll": "ReductionFernMod.dll",
+      "name": "还原蕨 / Reduction Fern",
+      "version": "0.1.4",
+      "harmony": 0,
+      "warnings": []
+    },
+    {
+      "dll": "LuxuryNomoreInjectorMod.dll",
+      "name": "奢侈品奥克莫吸注射器 / Luxury Nomore Injector",
+      "version": "1.1.1",
+      "harmony": 0,
+      "warnings": []
+    },
+    {
+      "dll": "GenerousBuyerMod.dll",
+      "name": "删除种类多样 / No More Variety",
+      "version": "1.0.0",
+      "harmony": 2,
+      "warnings": []
+    },
+    {
+      "dll": "ChemResaleMod.dll",
+      "name": "试剂可售 / Reagent Resale",
+      "version": "1.0.1",
+      "harmony": 3,
+      "warnings": []
+    },
+    {
+      "dll": "CoffeeCraftMod.dll",
+      "name": "咖啡工艺 / Coffee Craft",
+      "version": "1.0.7",
+      "harmony": 5,
+      "warnings": []
+    },
+    {
+      "dll": "NutrifruitSlimMod.dll",
+      "name": "小营养果 / Small Nutrifruit",
+      "version": "1.0.0",
+      "harmony": 2,
+      "warnings": []
+    },
+    {
+      "dll": "HeatNightsMod.dll",
+      "name": "简单热度 / Heat in Nights",
+      "version": "1.0.1",
+      "harmony": 1,
+      "warnings": []
+    },
+    {
+      "dll": "StashLegacy.dll",
+      "name": "暗格遗产 / StashLegacy",
+      "version": "1.0.3",
+      "harmony": 2,
+      "warnings": []
+    },
+    {
+      "dll": "ChemFinisherBatch.dll",
+      "name": "化学制剂成型机：批量输出",
+      "version": "1.3.0",
+      "harmony": 1,
+      "warnings": []
+    },
+    {
+      "dll": "ChemFormCards.dll",
+      "name": "Malo的成型机配方展示优化",
+      "version": "0.1.4",
+      "harmony": 2,
+      "warnings": []
+    },
+    {
+      "dll": "LabelBatch.dll",
+      "name": "标签机批量贴标签",
+      "version": "0.4.2",
+      "harmony": 0,
+      "warnings": []
+    },
+    {
+      "dll": "FarewellHatedAffixes.dll",
+      "name": "告别讨厌的模组词条",
+      "version": "1.0.0",
+      "harmony": 1,
+      "warnings": []
+    },
+    {
+      "dll": "BottlePrinterContainers.dll",
+      "name": "水瓶打印机·容器扩展",
+      "version": "1.2.0",
+      "harmony": 3,
+      "warnings": []
+    },
+    {
+      "dll": "BackgroundMute.dll",
+      "name": "Background Mute / 后台静音",
+      "version": "1.0",
+      "harmony": 2,
+      "warnings": []
+    },
+    {
+      "dll": "BottlePrinterWater.dll",
+      "name": "水瓶打印机：可能会自己取水/Auto-Fetch Water Bottle Printer",
+      "version": "0.8.0",
+      "harmony": 14,
+      "warnings": []
+    },
+    {
+      "dll": "HydroponicSeedPreview.dll",
+      "name": "水培种子预览 | Hydroponic Seed Preview",
+      "version": "1.0.5",
+      "harmony": 4,
+      "warnings": []
+    },
+    {
+      "dll": "PhoneLayout.dll",
+      "name": "电话界面优化 Phone Layout",
+      "version": "1.1.0",
+      "harmony": 0,
+      "warnings": []
+    },
+    {
+      "dll": "BackpackSlotMod.dll",
+      "name": "店铺便捷升级：背包挂钩/收纳柜/桌面工具箱/NPC鉴别",
+      "version": "1.8.1",
+      "harmony": 78,
+      "warnings": []
+    },
+    {
+      "dll": "ItemDetails.dll",
+      "name": "Item Details / 物品详情",
+      "version": "0.9.7",
+      "harmony": 0,
+      "warnings": []
+    },
+    {
+      "dll": "NoLostItems.dll",
+      "name": "NoF**kingDropItems",
+      "version": "1.9.12",
+      "harmony": 37,
+      "warnings": []
+    },
+    {
+      "dll": "StockReroll.dll",
+      "name": "商品刷新 / Stock Reroll",
+      "version": "1.0.8",
+      "harmony": 8,
+      "warnings": []
+    },
+    {
+      "dll": "Radio14TapesMod.dll",
+      "name": "磁带播放器扩容",
+      "version": "1.0.2",
+      "harmony": 10,
+      "warnings": []
+    }
+  ]
+}
